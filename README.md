@@ -46,14 +46,37 @@ node server.js
 - **On/off switches:** Account tab (CR) -> "Student portal sections". Turned-off sections disappear for students.
 - New tables are created automatically on the first request after deploy; existing data is kept.
 
-## Groups (new)
-- **Students enter a group name when they sign up** (and can change it any time in Account -> My details).
-  Names are matched case-insensitively and extra spaces are ignored, so "alpha  team" and "Alpha Team" become one group.
-- **Attendance groups are generated automatically for every subject.** In the CR's Attendance tab, the sheet for the chosen
-  subject is split into one section per group, with filter chips, "All present / All absent" per group, and live counts.
-- **Groups tab:** CR sees every group with members and attendance per subject; a student sees only their own group.
-- **Reports:** filter by group, group summary cards, and a Group column in the table and CSV.
-- **Students tab (CR):** set or change any student's group, and set a group when adding an account.
-- Upgrading: the `group_name` column is added automatically on the first request. Existing students show as "No group"
-  until they (or the CR) set one.
-- The page now loads the Plus Jakarta Sans font from Google Fonts (allowed in the CSP in `app.js`); it falls back to system fonts if blocked.
+## Version 3: what's new
+**Leave in attendance**
+- A fourth attendance status, **Leave (Lv)**, next to Present / Late / Absent. Days on leave are *not* counted in anyone's percentage.
+- Approved leave requests show a "Leave approved" badge on the attendance sheet. **Apply approved leave (N)** marks them all in one click, and
+  "All present" / "All absent" automatically mark those students as on leave instead.
+- Leave requests have a type (Sick, Personal, Family, Event, Other), a day count, and CR filters (Pending / Approved / Rejected / All).
+  The CR gets a badge on the Leave tab for pending requests.
+
+**Groups, created by the CR**
+- Groups tab -> **Create a group** (name + description), rename, delete, and add / remove students from the group card.
+- Students **pick their group from a list** at sign-up and in Account. Account -> Attendance rules -> "Students can create new groups" lets you
+  force them to use only groups you made.
+- Group **leaderboard** and rank by attendance. Groups that students typed in older versions are converted automatically.
+
+**Reports**
+- Presets (This week / This month / Last 30 days / All time), filters apply instantly.
+- **Day-by-day register** for one subject (P / L / A / Lv for every class day) and an **"Only below X%"** filter.
+- Summary tiles (average, number below the minimum, classes held, leave marks). CSV and Print include the leave columns.
+
+**More features**
+1. **Light / Dark / Auto theme** (sidebar button or Account).
+2. **Attendance coach** for students: "you can miss N more classes" or "attend the next N classes to reach 75%".
+3. **Monthly attendance calendar** and **day streak** for students.
+4. **Needs attention** list on the CR's Home (students below the minimum).
+5. **Search** on the attendance sheet and the Students tab, plus sort by group / name / lowest attendance.
+6. **Pinned announcements.**
+7. **Configurable minimum attendance %** (default 75, set in Account).
+
+**Smoothness**
+- Marking attendance is instant (optimistic update with automatic rollback), the date has previous / next-day buttons, tapping an active mark clears it.
+- Loading skeletons and fade-in transitions, parallel data loading, no full-page flicker on actions, busy buttons, in-app dialogs instead of browser pop-ups.
+
+Upgrading: nothing to run. On the first request the new `class_groups` table is created, the attendance status rule is widened to allow Leave,
+and existing groups / data are kept.

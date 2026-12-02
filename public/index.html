@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a3d">
+<script>try{var p=localStorage.getItem("cp_theme");document.documentElement.setAttribute("data-theme",p==="dark"||(p!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")}catch(e){}</script>
 <title>Class Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,11 +14,11 @@
 --bg:#f2f3fa;--surface:#fff;--surface2:#f6f7fd;--ink:#151832;--muted:#686d8a;--line:#e5e7f2;
 --brand:#5b4ef0;--brand-soft:#ecebff;--grad:linear-gradient(135deg,#5b4ef0,#8a5cf6);
 --present:#0fa968;--present-soft:#dcf7ea;--absent:#e8455f;--absent-soft:#ffe3e8;--late:#c77d00;--late-soft:#fff0cf;
---shadow:0 1px 2px rgba(21,24,50,.04),0 10px 28px -14px rgba(21,24,50,.16);
+--leave:#0a86c2;--leave-soft:#dcf1fb;--shadow:0 1px 2px rgba(21,24,50,.04),0 10px 28px -14px rgba(21,24,50,.16);
 --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0d0f1f;--surface:#171a31;--surface2:#1d2142;--ink:#eceefb;--muted:#9a9fc0;--line:#2a2e52;
---brand:#928bff;--brand-soft:#26244f;--present:#34d399;--present-soft:#11392d;--absent:#ff7088;--absent-soft:#43202a;--late:#fbbf24;--late-soft:#42330f;--shadow:none;color-scheme:dark}}
+html[data-theme=dark]{--bg:#0d0f1f;--surface:#171a31;--surface2:#1d2142;--ink:#eceefb;--muted:#9a9fc0;--line:#2a2e52;
+--brand:#928bff;--brand-soft:#26244f;--present:#34d399;--present-soft:#11392d;--absent:#ff7088;--absent-soft:#43202a;--late:#fbbf24;--late-soft:#42330f;--leave:#5cc8f5;--leave-soft:#0f3347;--shadow:none;color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
@@ -98,7 +99,7 @@ label.lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
 .gchip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;background:hsl(var(--h) 90% 93%);color:hsl(var(--h) 65% 28%)}
 .gchip::before{content:"";width:8px;height:8px;border-radius:50%;background:hsl(var(--h) 75% 52%)}
 .gchip.none{--h:230;filter:saturate(.2)}
-@media (prefers-color-scheme:dark){.gchip{background:hsl(var(--h) 45% 20%);color:hsl(var(--h) 90% 82%)}}
+html[data-theme=dark] .gchip{background:hsl(var(--h) 45% 20%);color:hsl(var(--h) 90% 82%)}
 .av{--s:40px;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:calc(var(--s)*.36);color:#fff;background:linear-gradient(135deg,hsl(var(--h) 72% 56%),hsl(calc(var(--h) + 45) 72% 44%))}
 .pills{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}
 .pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 16px;font-weight:700;font-size:13.5px;color:var(--muted);cursor:pointer;transition:all .15s}
@@ -118,7 +119,7 @@ label.lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted)}
 .seg .s{display:none}
 .gsec{border-left:5px solid hsl(var(--h) 70% 55%);padding:0;overflow:hidden}
 .gsec>header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 18px;background:hsl(var(--h) 90% 97%)}
-@media (prefers-color-scheme:dark){.gsec>header{background:hsl(var(--h) 35% 15%)}}
+html[data-theme=dark] .gsec>header{background:hsl(var(--h) 35% 15%)}
 .gsec .st{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 18px;border-top:1px solid var(--line)}
 .srow .who{display:flex;align-items:center;gap:12px;min-width:0}.srow h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -197,6 +198,66 @@ th{color:var(--muted);font-weight:700;font-size:12.5px;white-space:nowrap}tr:las
 @media (max-width:480px){.grid2{grid-template-columns:1fr}.mrow .nm{width:92px}.tiles{grid-template-columns:1fr 1fr}.tile{padding:13px;gap:10px}.tile .ti{width:38px;height:38px}.tile b{font-size:21px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{*{color:#000!important;background:#fff!important;box-shadow:none!important}.side,.top,.dock,.sheet,.noprint,.pills,button,#toast{display:none!important}.shell{display:block}.content{padding:0;max-width:none}.card,.tile{border:1px solid #999!important}.scroll{overflow:visible}table{min-width:0}.gchip,.tag{border:1px solid #999}.hero{border:1px solid #999}}
+
+/* ---- v3 additions ---- */
+.tag.leave{background:var(--leave-soft);color:var(--leave)}
+.seg button.on-E{background:var(--leave);border-color:var(--leave);color:#fff}
+.tile.leave .ti{background:var(--leave-soft);color:var(--leave)}
+.tag.pin{background:var(--brand-soft);color:var(--brand)}
+.fade{animation:fadeup .28s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{to{background-position:-200% 0}}
+.sk{border-radius:16px;margin-bottom:12px;background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 1.3s linear infinite;border:1px solid var(--line)}
+.busy{opacity:.55;pointer-events:none}
+html{scroll-behavior:smooth}
+.card,.tile,.btn,.pill,.navb{transition:transform .15s,box-shadow .2s,border-color .15s,background .15s,color .15s,filter .15s}
+@media (hover:hover){.gcard:hover,.tile:hover{transform:translateY(-2px)}}
+/* dialog */
+.dlg-back{position:fixed;inset:0;z-index:90;background:rgba(10,12,30,.55);display:grid;place-items:center;padding:16px;animation:fadein .15s;backdrop-filter:blur(3px)}
+.dlg{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);animation:fadeup .2s ease both}
+.dlg h3{font-size:18px;font-weight:800;margin-bottom:6px}.dlg .meta{margin-bottom:12px;font-size:14px}
+.dlg-act{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.btn.dangerbtn{background:linear-gradient(135deg,#e8455f,#f0657a);box-shadow:0 8px 18px -10px rgba(232,69,95,.9)}
+/* search */
+.search{position:relative;flex:1;min-width:180px}.search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search .field{padding-left:40px;margin:0}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dh{text-align:center;font-size:11.5px;font-weight:700;color:var(--muted);padding-bottom:2px}
+.cal .dn{aspect-ratio:1;min-height:34px;border-radius:11px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--surface2);color:var(--muted);border:1.5px solid transparent;cursor:default;padding:0}
+.cal button.dn:not(:disabled){cursor:pointer}.cal button.dn:disabled{opacity:.75}
+.cal .d-P{background:var(--present-soft);color:var(--present)}.cal .d-L{background:var(--late-soft);color:var(--late)}.cal .d-A{background:var(--absent-soft);color:var(--absent)}.cal .d-E{background:var(--leave-soft);color:var(--leave)}
+.cal .today{border-color:var(--brand)}.cal .sel{outline:2.5px solid var(--brand);outline-offset:1px}
+.cal .blank{visibility:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:600;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+/* register + chips */
+.cellp{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 4px;border-radius:8px;font-size:11.5px;font-weight:800;background:var(--surface2);color:var(--muted)}
+.cellp.c-P{background:var(--present-soft);color:var(--present)}.cellp.c-L{background:var(--late-soft);color:var(--late)}.cellp.c-A{background:var(--absent-soft);color:var(--absent)}.cellp.c-E{background:var(--leave-soft);color:var(--leave)}
+table.reg{min-width:0}table.reg th,table.reg td{padding:7px 6px;text-align:center}table.reg th:nth-child(-n+3),table.reg td:nth-child(-n+3){text-align:left}
+.rk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;font-weight:800;font-size:13px;background:var(--surface2);color:var(--muted)}
+.rk.r1{background:#ffe9a8;color:#7a5200}.rk.r2{background:#e3e6ef;color:#4a4f66}.rk.r3{background:#f6d5bd;color:#7a3f12}
+.mng{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.mem button.rm{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 2px;border-radius:50%;display:inline-grid}
+.mem button.rm:hover{color:var(--absent)}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.seg2{display:flex;gap:6px;flex-wrap:wrap}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--brand-soft);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.hint .ic{color:var(--brand);margin-top:2px}
+.hint.warn{background:var(--late-soft)}.hint.warn .ic{color:var(--late)}
+.navb small.dot{background:var(--absent);color:#fff}
+.printonly{display:none}
+.top .themebtn,.me .themebtn{background:none;border:0;color:inherit;cursor:pointer;padding:6px;border-radius:9px;display:grid}
+.top .themebtn{color:var(--muted)}
+.me .themebtn{color:#aeb2e0;margin-left:auto}.me .themebtn+.out{margin-left:0}
+.me .themebtn:hover{color:#fff;background:rgba(255,255,255,.1)}
+@media (max-width:480px){.cal{gap:4px}.cal .dn{min-height:30px;font-size:12px;border-radius:9px}}
+@media print{.printonly{display:block!important;margin-bottom:12px}.printonly h2{font-size:20px}.dlg-back{display:none!important}}
+
+.tile .av{color:#fff;font-size:calc(var(--s)*.36)}
+.seg button:disabled,.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+h3.hi{display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -211,13 +272,19 @@ th{color:var(--muted);font-weight:700;font-size:12.5px;white-space:nowrap}tr:las
 <div class="sheet" id="sheet" data-act="closesheet"></div>
 <div id="toast" role="status"></div>
 <script>
-var me=null,cfg={maint:false,message:"",features:{}},tab="Home",adate=today(),mode="login",seq=0,asub=null,agrp="",
-rfrom=today().slice(0,8)+"01",rto=today(),rsub="",rgrp="",lastRep=null,lastAtt=null,mexam=null,manage=false,sheetOpen=false;
+var me=null,cfg={maint:false,message:"",min_pct:75,group_create:true,features:{}},tab="Home",adate=today(),mode="login",seq=0,asub=null,agrp="",asearch="",
+rfrom=today().slice(0,8)+"01",rto=today(),rsub="",rgrp="",rview="summary",ronly=false,lastRep=null,lastAtt=null,lastSess=[],lastStu=null,ssearch="",ssort="group",showAdd=false,
+mexam=null,manage=false,sheetOpen=false,gedit=null,lfil="pending",cmonth=today().slice(0,7),cday="",ginfo={names:[],can_create:true},pend=0,shellKey="",themePref="auto";
 function $(i){return document.getElementById(i)}
 function val(i){var x=$(i);return x?x.value.trim():""}
-function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function pad(n){return String(n).padStart(2,"0")}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function shiftDay(ds,n){var d=new Date(ds+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function fmtDay(ds,o){return new Date(ds+"T12:00:00").toLocaleDateString(undefined,o||{day:"numeric",month:"short"})}
+function daysBetween(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)+1}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function toast(m){var t=$("toast");t.textContent=m;t.className="show";clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=""},3200)}
+function toast(m){var t=$("toast");t.textContent=m;t.className="show";clearTimeout(toast.t);toast.t=setTimeout(function(){t.className=""},3000)}
+function MIN(){return cfg.min_pct||75}
 async function api(m,p,b){
   var r=await fetch("/api"+p,{method:m,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"portal"},body:b?JSON.stringify(b):undefined});
   var j={};try{j=await r.json()}catch(e){}
@@ -225,11 +292,26 @@ async function api(m,p,b){
   return j;
 }
 function fail(e){
-  if(e.status===401){me=null;render();return}
-  if(e.status===503&&e.data&&e.data.error==="maintenance"){cfg.maint=true;cfg.message=e.data.message;if(me&&me.role!=="cr"){render();return}}
+  if(e.status===401){me=null;shellKey="";render(true);return}
+  if(e.status===503&&e.data&&e.data.error==="maintenance"){cfg.maint=true;cfg.message=e.data.message;if(me&&me.role!=="cr"){render(true);return}}
   toast(e.message||"Something went wrong");
 }
-async function act(fn){try{await fn()}catch(e){fail(e)}}
+async function act(fn,btn){
+  if(btn){if(btn.classList.contains("busy"))return;btn.classList.add("busy")}
+  try{await fn()}catch(e){fail(e)}finally{if(btn)btn.classList.remove("busy")}
+}
+function debounce(fn,ms){var t;return function(){var a=arguments;clearTimeout(t);t=setTimeout(function(){fn.apply(null,a)},ms)}}
+
+/* ---------- theme (auto / light / dark) ---------- */
+try{themePref=localStorage.getItem("cp_theme")||"auto"}catch(e){}
+function effTheme(){return themePref==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):themePref}
+function applyTheme(){
+  var t=effTheme();document.documentElement.setAttribute("data-theme",t);
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#0d0f1f":"#171a3d";
+}
+function setTheme(p){themePref=p;try{localStorage.setItem("cp_theme",p)}catch(e){}applyTheme()}
+if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(themePref==="auto")applyTheme()})}catch(e){}
+applyTheme();
 
 /* ---------- icons ---------- */
 var IC={
@@ -255,7 +337,19 @@ mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
 alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
 book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
 tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.7 2.7-2.3-.7-.7-2.3z"/>',
-cap:'<path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>'
+cap:'<path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+pin:'<path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"/>',
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+trend:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+chevl:'<path d="m15 18-6-6 6-6"/>',chevr:'<path d="m9 18 6-6-6-6"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>'
 };
 function ic(n,s){return '<svg class="ic" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
 
@@ -263,28 +357,67 @@ function ic(n,s){return '<svg class="ic" width="'+(s||20)+'" height="'+(s||20)+'
 function hue(s){s=String(s||"").toLowerCase();var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function gchip(g){return g?'<span class="gchip" style="--h:'+hue(g)+'">'+esc(g)+'</span>':'<span class="gchip none">No group</span>'}
 function avatar(n,g,sz){var p=String(n||"?").trim().split(/\s+/),t=(p[0]||"?").charAt(0)+(p.length>1?p[p.length-1].charAt(0):"");return '<span class="av" style="--h:'+hue(g||n)+(sz?';--s:'+sz+'px':'')+'">'+esc(t.toUpperCase())+'</span>'}
-function pcol(p){return p===null||p===undefined?"var(--line)":p>=75?"var(--present)":p>=50?"var(--late)":"var(--absent)"}
+function pcol(p){return p===null||p===undefined?"var(--line)":p>=MIN()?"var(--present)":p>=MIN()*2/3?"var(--late)":"var(--absent)"}
 function ring(p,sz){sz=sz||64;var r=sz/2-6,c=2*Math.PI*r,m=sz/2;return '<span class="ring" style="width:'+sz+'px;height:'+sz+'px"><svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="'+pcol(p)+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(c*(p||0)/100)+' '+c+'" transform="rotate(-90 '+m+' '+m+')"/></svg><b'+(sz>80?' style="font-size:22px"':'')+'>'+(p===null||p===undefined?"–":p+"%")+'</b></span>'}
 function bar(p){return '<span class="bar"><i style="width:'+(p||0)+'%;background:'+pcol(p)+'"></i></span>'}
-function pTag(p){return p===null||p===undefined?'<span class="meta">No data</span>':'<span class="tag'+(p<75?' warn':'')+'">'+p+'%</span>'}
-function sTag(s){return s==="P"?'<span class="tag">Present</span>':s==="A"?'<span class="tag warn">Absent</span>':s==="L"?'<span class="tag late">Late</span>':'<span class="meta">Not marked</span>'}
+function pTag(p){return p===null||p===undefined?'<span class="meta">No data</span>':'<span class="tag'+(p<MIN()?' warn':'')+'">'+p+'%</span>'}
+function sTag(s){return s==="P"?'<span class="tag">Present</span>':s==="A"?'<span class="tag warn">Absent</span>':s==="L"?'<span class="tag late">Late</span>':s==="E"?'<span class="tag leave">On leave</span>':'<span class="meta">Not marked</span>'}
 function tile(i,l,v,tone){return '<div class="tile '+(tone||"")+'"><div class="ti">'+ic(i,22)+'</div><div><b>'+v+'</b><span>'+l+'</span></div></div>'}
 function empty(i,t,s){return '<div class="empty">'+ic(i,34)+'<b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>'}
+function hint(i,t,warn){return '<div class="hint'+(warn?' warn':'')+'">'+ic(i,20)+'<div>'+t+'</div></div>'}
 function num(v){return Math.round(v*100)/100}
 function gkey(g){return String(g||"").toLowerCase()}
 function groupsOf(list){var m={},o=[];list.forEach(function(s){var k=gkey(s.group_name);if(!m[k]){m[k]={key:k,name:s.group_name,list:[]};o.push(m[k])}m[k].list.push(s)});return o.sort(function(a,b){return (a.key?0:1)-(b.key?0:1)||a.name.localeCompare(b.name)})}
 function subOpts(list,sel,all){return (all?'<option value="">All subjects</option>':'')+list.map(function(x){return '<option value="'+x.id+'"'+(String(x.id)===String(sel)?' selected':'')+'>'+esc(x.name)+'</option>'}).join("")}
+function searchBox(id,v,ph){return '<div class="search">'+ic("search",18)+'<input class="field" id="'+id+'" type="search" value="'+esc(v)+'" placeholder="'+esc(ph)+'" autocomplete="off" aria-label="'+esc(ph)+'"></div>'}
+function skeleton(){return '<div class="sk" style="height:110px"></div><div class="sk" style="height:76px"></div><div class="sk" style="height:76px"></div><div class="sk" style="height:76px"></div>'}
+/* "can I skip?" calculator: att = attended (present+late), tot = classes counted (excludes leave) */
+function calc(att,tot){
+  var m=MIN()/100;if(!tot)return null;
+  if(att/tot>=m){var k=m>0?Math.floor(att/m-tot+1e-9):0;return {ok:true,n:Math.max(k,0)}}
+  if(m>=1)return {ok:false,n:null};
+  return {ok:false,n:Math.ceil((m*tot-att)/(1-m)-1e-9)};
+}
+function calcText(c){if(!c)return"";if(c.ok)return c.n>0?"You can miss "+c.n+" more class"+(c.n>1?"es":"")+" and stay above "+MIN()+"%":"Right on the line: don’t miss the next class";return c.n===null?"Cannot reach "+MIN()+"% any more":"Attend the next "+c.n+" class"+(c.n>1?"es":"")+" in a row to reach "+MIN()+"%"}
+
+/* ---------- dialogs (replace browser prompt / confirm) ---------- */
+function dialog(o){
+  return new Promise(function(res){
+    var b=document.createElement("div"),fs=o.fields||[];b.className="dlg-back";
+    b.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="'+esc(o.title)+'"><h3>'+esc(o.title)+'</h3>'+(o.text?'<p class="meta">'+esc(o.text)+'</p>':'')+
+      fs.map(function(f,i){return '<label class="lbl" for="df'+i+'">'+esc(f.label)+'</label>'+(f.type==="textarea"?'<textarea class="field" id="df'+i+'" rows="3" placeholder="'+esc(f.placeholder||"")+'">'+esc(f.value||"")+'</textarea>':'<input class="field" id="df'+i+'" type="'+(f.type||"text")+'" value="'+esc(f.value||"")+'" placeholder="'+esc(f.placeholder||"")+'" autocomplete="off">')}).join("")+
+      '<div class="dlg-act"><button class="btn ghost" data-d="no">'+esc(o.cancel||"Cancel")+'</button><button class="btn'+(o.danger?' dangerbtn':'')+'" data-d="ok">'+esc(o.ok||"OK")+'</button></div></div>';
+    var prev=document.activeElement;
+    function done(v){document.removeEventListener("keydown",key,true);b.remove();if(prev&&prev.focus)try{prev.focus({preventScroll:true})}catch(e){}res(v)}
+    function submit(){done(fs.length?fs.map(function(f,i){return b.querySelector("#df"+i).value.trim()}):true)}
+    function key(e){if(e.key==="Escape"){e.preventDefault();done(null)}else if(e.key==="Enter"&&e.target.tagName!=="TEXTAREA"&&e.target.tagName!=="BUTTON"){e.preventDefault();submit()}}
+    b.addEventListener("click",function(e){if(e.target===b)return done(null);var d=e.target.closest("[data-d]");if(!d)return;if(d.dataset.d==="ok")submit();else done(null)});
+    document.addEventListener("keydown",key,true);document.body.appendChild(b);
+    var f=b.querySelector(".field")||b.querySelector('[data-d="ok"]');if(f)f.focus();
+  });
+}
+function confirmD(title,text,ok){return dialog({title:title,text:text,ok:ok||"Delete",danger:true})}
+
+/* ---------- group picker (pick an existing group, or add a new one when the CR allows it) ---------- */
+function groupPicker(p,cur,info){
+  var names=info.names.slice();
+  if(cur&&names.map(gkey).indexOf(gkey(cur))<0)names.push(cur);
+  if(!names.length)return info.can_create?'<input class="field" id="'+p+'t" maxlength="40" placeholder="Group name (e.g. Group A)">':'<div class="banner" style="margin:5px 0 12px">'+ic("alert",18)+'No groups exist yet. Ask your CR to create one.</div>';
+  return '<select class="field" id="'+p+'s" data-gp="'+p+'"><option value="">Choose your group</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(gkey(n)===gkey(cur)?' selected':'')+'>'+esc(n)+'</option>'}).join("")+(info.can_create?'<option value="__new">＋ My group isn’t listed</option>':'')+'</select>'+
+    (info.can_create?'<input class="field" id="'+p+'t" maxlength="40" placeholder="New group name" style="display:none">':'');
+}
+function readGroup(p){var s=$(p+"s"),t=$(p+"t");if(s&&s.value&&s.value!=="__new")return s.value;return t?t.value.trim():""}
 
 /* ---------- auth / maintenance ---------- */
 function authView(){
   var su=mode==="signup";
   return '<div class="auth"><div class="auth-art"><div class="brand"><span class="logo">'+ic("cap",22)+'</span>Class Portal</div>'+
-  '<div><h2>Every class, every group, one clear record.</h2><p>Sign in to see your attendance, assignments, timetable and marks.</p></div>'+
-  '<div class="pts"><div>'+ic("check",18)+'Attendance tracked subject by subject</div><div>'+ic("users",18)+'Groups made automatically from your group name</div><div>'+ic("chart",18)+'Reports you can download or print</div></div></div>'+
-  '<div class="auth-form"><div class="auth-box"><div class="brand mini-brand" style="color:var(--ink)"><span class="logo">'+ic("cap",22)+'</span>Class Portal</div>'+
-  '<h1>'+(su?"Create your account":"Welcome back")+'</h1><p class="meta">'+(su?"Use the class code from your CR. Students with the same group name are placed in one group.":"Log in as a student or as the CR.")+'</p>'+
+  '<div><h2>Every class, every group, one clear record.</h2><p>Sign in to see your attendance, leave, assignments, timetable and marks.</p></div>'+
+  '<div class="pts"><div>'+ic("check",18)+'Attendance subject by subject, with leave built in</div><div>'+ic("users",18)+'Groups created and managed by your CR</div><div>'+ic("chart",18)+'Reports you can download or print</div></div></div>'+
+  '<div class="auth-form"><div class="auth-box fade"><div class="brand mini-brand" style="color:var(--ink)"><span class="logo">'+ic("cap",22)+'</span>Class Portal</div>'+
+  '<h1>'+(su?"Create your account":"Welcome back")+'</h1><p class="meta">'+(su?"Use the class code from your CR and pick your group.":"Log in as a student or as the CR.")+'</p>'+
   '<div class="sw"><button class="'+(su?'':'on')+'" data-act="mode" data-m="login">Log in</button><button class="'+(su?'on':'')+'" data-act="mode" data-m="signup">Sign up</button></div><div class="card flat" style="padding:0;border:0;background:none;margin:0">'+
-  (su?'<label class="lbl" for="rn">Your name</label><input class="field" id="rn" placeholder="e.g. Ayesha Khan" autocomplete="name"><div class="grid2"><div><label class="lbl" for="rg">Group name</label><input class="field" id="rg" placeholder="e.g. Group A" maxlength="40"></div><div><label class="lbl" for="rr">Roll number</label><input class="field" id="rr" placeholder="Optional"></div></div><label class="lbl" for="rc">Class code</label><input class="field" id="rc" placeholder="From your CR">':'')+
+  (su?'<label class="lbl" for="rn">Your name</label><input class="field" id="rn" placeholder="e.g. Ayesha Khan" autocomplete="name"><div class="grid2"><div><label class="lbl" for="rgs">Group</label>'+groupPicker("rg","",ginfo)+'</div><div><label class="lbl" for="rr">Roll number</label><input class="field" id="rr" placeholder="Optional"></div></div><label class="lbl" for="rc">Class code</label><input class="field" id="rc" placeholder="From your CR">':'')+
   '<label class="lbl" for="un">Username</label><input class="field" id="un" placeholder="Username" autocomplete="username" autocapitalize="none"><label class="lbl" for="pw">Password</label><input class="field" id="pw" type="password" placeholder="Password" autocomplete="'+(su?"new-password":"current-password")+'"><div class="err" id="aerr"></div>'+
   '<button class="btn block" data-act="'+(su?"signup":"login")+'">'+(su?"Create account":"Log in")+'</button></div></div></div></div>';
 }
@@ -292,34 +425,46 @@ function maintView(){return '<div class="maint"><div class="logo">'+ic("tool",30
 
 /* ---------- home ---------- */
 function ttRow(x){return '<div class="card tt"><div class="tm">'+x.start+'<br>'+x.finish+'</div><div class="grow"><h3>'+esc(x.title)+'</h3><span class="meta">'+(x.room?'Room '+esc(x.room):'')+(x.room&&x.teacher?' · ':'')+esc(x.teacher||"")+(!x.room&&!x.teacher?'Class':'')+'</span></div>'+(me.role==="cr"?'<button class="btn ghost sm danger" data-act="deltt" data-id="'+x.id+'" aria-label="Delete class">'+ic("trash",16)+'</button>':'')+'</div>'}
-async function homeExtras(){
-  var F=cfg.features||{},h="";
-  if(F.timetable!==false){try{
-    var tt=await api("GET","/timetable"),dn=new Date().getDay()||7,td=tt.filter(function(x){return x.day===dn});
-    h+='<h2 class="h2">Today’s classes</h2>'+(td.length?td.map(ttRow).join(""):empty("cal","No classes today","Enjoy the free time."));
-  }catch(e){}}
-  if(F.exams!==false){try{
-    var ex=await api("GET","/exams"),t0=today(),up=ex.filter(function(x){return x.date>=t0}).reverse().slice(0,3);
-    if(up.length)h+='<h2 class="h2">Upcoming exams</h2>'+up.map(function(x){return '<div class="card row"><div><h3>'+esc(x.title)+'</h3><span class="meta">'+esc(x.subject||"General")+'</span></div><span class="tag brand">'+x.date+'</span></div>'}).join("");
-  }catch(e){}}
-  return h;
+function streakOf(records){
+  var dates=[],seen={},bad={},ok={};
+  records.forEach(function(r){if(!seen[r.date]){seen[r.date]=1;dates.push(r.date)}if(r.status==="A")bad[r.date]=1;else if(r.status==="P"||r.status==="L")ok[r.date]=1});
+  var n=0;for(var i=0;i<dates.length;i++){if(bad[dates[i]])break;if(ok[dates[i]])n++}return n;
+}
+function coach(by){
+  var low=by.filter(function(x){return x.pct!==null&&x.pct<MIN()}).sort(function(a,b){return a.pct-b.pct});
+  if(low.length)return low.slice(0,2).map(function(x){return hint("zap",'<b>'+esc(x.name)+'</b> is at '+x.pct+'%. '+calcText(calc(x.present+x.late,x.present+x.late+x.absent))+'.',true)}).join("");
+  var any=by.filter(function(x){return x.pct!==null});
+  return any.length?hint("trend","You’re at or above <b>"+MIN()+"%</b> in every subject. Keep it up!"):"";
 }
 async function home(){
-  var s=await api("GET","/summary"),l=await api("GET","/announcements"),cr=me.role==="cr",g=null;
-  try{g=await api("GET","/groups")}catch(e){}
+  var cr=me.role==="cr",F=cfg.features||{},safe=function(p){return p.catch(function(){return null})};
+  var R=await Promise.all([api("GET","/summary"),api("GET","/announcements"),safe(api("GET","/groups")),
+    safe(cr?api("GET","/students"):api("GET","/attendance/me")),
+    F.timetable!==false?safe(api("GET","/timetable")):null,F.exams!==false?safe(api("GET","/exams")):null]);
+  var s=R[0],l=R[1],g=R[2],x=R[3],tt=R[4],ex=R[5];
+  pend=s.pending_leaves||0;
   var hr=new Date().getHours(),hi=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",first=esc(me.name.split(" ")[0]);
   var dt=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+  var mg=g&&g.groups[0];
   var h='<div class="hero"><div><h2>'+hi+', '+first+'</h2><p>'+dt+'</p>'+(cr?'':gchip(me.group_name))+'</div>'+
-    (cr?(s.pending_leaves?'<button class="btn" data-act="tab" data-t="Leave">'+s.pending_leaves+' leave request'+(s.pending_leaves>1?'s':'')+' waiting</button>':'')
+    (cr?'<div class="fl" style="margin:0"><button class="btn" data-act="tab" data-t="Attendance">'+ic("check",18)+'Take attendance</button>'+(pend?'<button class="btn" data-act="tab" data-t="Leave">'+pend+' leave request'+(pend>1?'s':'')+'</button>':'')+'</div>'
        :'<div style="display:flex;align-items:center;gap:14px"><div style="text-align:right"><b style="font-size:13px;opacity:.85;font-weight:600">My attendance</b></div>'+ring(s.pct,92)+'</div>')+'</div>';
-  h+='<div class="tiles">'+(cr?
-    tile("users","Students",s.students)+tile("cap","Groups",g?g.groups.filter(function(x){return x.name}).length:"–")+tile("tasks","Assignments",s.assignments)+tile("send","Pending leave",s.pending_leaves||0,s.pending_leaves?"warn":""):
-    tile("tasks","Pending assignments",s.pending,s.pending?"warn":"good")+tile("users","Group attendance",g&&g.groups[0]&&g.groups[0].pct!==null?g.groups[0].pct+"%":"–")+tile("cap","Classmates",s.students))+'</div>';
-  if(cr)h+='<div class="card"><h3 style="margin-bottom:8px">Post an announcement</h3><input class="field" id="at" placeholder="Title"><textarea class="field" id="ab" rows="2" placeholder="Message"></textarea><button class="btn" data-act="postann">'+ic("mega",18)+'Post</button></div>';
-  h+=await homeExtras();
+  if(cr){
+    var risk=x?x.items.filter(function(z){return z.pct!==null&&z.pct<MIN()}).sort(function(a,b){return a.pct-b.pct}):[];
+    h+='<div class="tiles">'+tile("users","Students",s.students)+tile("cap","Groups",g?g.groups.filter(function(z){return z.name}).length:"–")+tile("alert","Below "+MIN()+"%",risk.length,risk.length?"bad":"good")+tile("send","Pending leave",pend,pend?"warn":"")+'</div>';
+    if(risk.length)h+='<div class="card"><div class="row"><h3>Needs attention</h3><button class="btn ghost sm" data-act="tab" data-t="Report">Full report</button></div>'+risk.slice(0,5).map(function(z){return '<div class="row nw" style="padding:10px 0;border-top:1px solid var(--line);margin-top:10px"><div class="who" style="display:flex;align-items:center;gap:12px;min-width:0">'+avatar(z.name,z.group_name,36)+'<div style="min-width:0"><h3 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(z.name)+'</h3>'+gchip(z.group_name)+'</div></div>'+pTag(z.pct)+'</div>'}).join("")+(risk.length>5?'<div class="meta" style="margin-top:6px">and '+(risk.length-5)+' more</div>':'')+'</div>';
+    h+='<div class="card"><h3 style="margin-bottom:8px">Post an announcement</h3><input class="field" id="at" placeholder="Title"><textarea class="field" id="ab" rows="2" placeholder="Message"></textarea><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="apin"> Pin to the top</label><button class="btn" data-act="postann">'+ic("mega",18)+'Post</button></div>';
+  }else{
+    var t=x&&x.totals||{e:0};
+    h+='<div class="tiles">'+tile("tasks","Pending assignments",s.pending,s.pending?"warn":"good")+tile("flame","Day streak",x?streakOf(x.records)+"d":"–")+
+      tile("trophy","Group rank",mg&&mg.rank?"#"+mg.rank+" of "+mg.ranked_of:"–")+(t.e?tile("leaf","Days on leave",t.e,"leave"):tile("users","Classmates",s.students))+'</div>';
+    if(x)h+=coach(x.by_subject);
+  }
+  if(F.timetable!==false&&tt){var dn=new Date().getDay()||7,td=tt.filter(function(z){return z.day===dn});h+='<h2 class="h2">Today’s classes</h2>'+(td.length?td.map(ttRow).join(""):empty("cal","No classes today","Enjoy the free time."))}
+  if(F.exams!==false&&ex){var t0=today(),up=ex.filter(function(z){return z.date>=t0}).reverse().slice(0,3);if(up.length)h+='<h2 class="h2">Upcoming exams</h2>'+up.map(function(z){return '<div class="card row"><div><h3>'+esc(z.title)+'</h3><span class="meta">'+esc(z.subject||"General")+'</span></div><span class="tag brand">'+z.date+'</span></div>'}).join("")}
   h+='<h2 class="h2">Announcements</h2>';
   if(!l.length)h+=empty("mega","No announcements yet","Updates from your CR will show up here.");
-  l.forEach(function(a){h+='<div class="card"><div class="row"><span class="tag brand">'+new Date(a.created_at).toLocaleDateString()+'</span>'+(cr?'<button class="btn ghost sm danger" data-act="delann" data-id="'+a.id+'" aria-label="Delete announcement">'+ic("trash",16)+'</button>':'')+'</div><h3 style="margin:10px 0 4px">'+esc(a.title)+'</h3><div class="meta" style="font-size:14px;white-space:pre-wrap">'+esc(a.body)+'</div></div>'});
+  l.forEach(function(a){h+='<div class="card"><div class="row"><div class="fl" style="margin:0"><span class="tag brand">'+new Date(a.created_at).toLocaleDateString()+'</span>'+(a.pinned?'<span class="tag pin">'+ic("pin",12)+'Pinned</span>':'')+'</div>'+(cr?'<div class="fl" style="margin:0"><button class="btn ghost sm" data-act="pinann" data-id="'+a.id+'" data-p="'+(a.pinned?0:1)+'" aria-label="'+(a.pinned?"Unpin":"Pin")+'">'+ic("pin",16)+'</button><button class="btn ghost sm danger" data-act="delann" data-id="'+a.id+'" aria-label="Delete announcement">'+ic("trash",16)+'</button></div>':'')+'</div><h3 style="margin:10px 0 4px">'+esc(a.title)+'</h3><div class="meta" style="font-size:14px;white-space:pre-wrap">'+esc(a.body)+'</div></div>'});
   return h;
 }
 
@@ -334,143 +479,221 @@ async function assignments(){
   return h;
 }
 
-/* ---------- attendance ---------- */
-function subjectsCard(list){
-  return '<div class="card"><h3>Subjects</h3><div class="fl" style="margin:10px 0 14px">'+(list.length?list.map(function(x){return '<span class="tag brand" style="padding:5px 6px 5px 12px">'+esc(x.name)+'<button class="btn ghost sm danger" style="padding:0 6px;border:0;background:none" data-act="delsub" data-id="'+x.id+'" data-n="'+esc(x.name)+'" title="Delete subject" aria-label="Delete '+esc(x.name)+'">'+ic("x",14)+'</button></span>'}).join(""):'<span class="meta">No subjects yet. Add the first one below.</span>')+'</div><div class="row nw"><input class="field" id="ns" placeholder="New subject (e.g. Mathematics)" style="margin:0"><button class="btn" data-act="addsub">'+ic("plus",18)+'Add</button></div></div>';
+
+
+/* ---------- attendance: student ---------- */
+var lastMe=null;
+function dayStatus(rs){if(!rs)return"";var a=0,l=0,p=0,e=0;rs.forEach(function(r){if(r.status==="A")a++;else if(r.status==="L")l++;else if(r.status==="P")p++;else if(r.status==="E")e++});return a?"A":l?"L":p?"P":e?"E":""}
+function calHtml(){
+  var records=lastMe.records,by={};records.forEach(function(r){(by[r.date]=by[r.date]||[]).push(r)});
+  var y=+cmonth.slice(0,4),m=+cmonth.slice(5,7),first=new Date(y,m-1,1),dim=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7;
+  var h='<div class="row" style="margin-bottom:12px"><h3>'+first.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</h3><div class="seg"><button data-act="calnav" data-d="-1" aria-label="Previous month">'+ic("chevl",16)+'</button><button data-act="calnav" data-d="1" aria-label="Next month"'+(cmonth>=today().slice(0,7)?' disabled':'')+'>'+ic("chevr",16)+'</button></div></div><div class="cal">';
+  ["M","T","W","T","F","S","S"].forEach(function(d){h+='<span class="dh">'+d+'</span>'});
+  for(var i=0;i<off;i++)h+='<span class="dn blank"></span>';
+  for(var d=1;d<=dim;d++){var ds=y+"-"+pad(m)+"-"+pad(d),rs=by[ds],st=dayStatus(rs);
+    h+='<button class="dn'+(st?' d-'+st:'')+(ds===today()?' today':'')+(ds===cday?' sel':'')+'" data-act="calday" data-d="'+ds+'"'+(rs?'':' disabled')+' aria-label="'+ds+'">'+d+'</button>'}
+  h+='</div><div class="legend"><span><i style="background:var(--present)"></i>Present</span><span><i style="background:var(--late)"></i>Late</span><span><i style="background:var(--absent)"></i>Absent</span><span><i style="background:var(--leave)"></i>On leave</span></div>';
+  if(cday&&by[cday])h+='<div class="mng">'+fmtDay(cday,{weekday:"long",day:"numeric",month:"long"})+by[cday].map(function(r){return '<div class="row" style="padding:6px 0"><b style="font-size:14px">'+esc(r.subject)+'</b>'+sTag(r.status)+'</div>'}).join("")+'</div>';
+  return h;
 }
 async function attStudent(){
-  var m=await api("GET","/attendance/me"),g=null,h="";
+  var m=await api("GET","/attendance/me"),g=null,h="";lastMe=m;
   try{g=await api("GET","/groups")}catch(e){}
-  var mg=g&&g.groups[0];
-  h+='<div class="hero"><div><h2>Overall attendance</h2><p>Late counts as attended. Below 75% is flagged.</p>'+gchip(me.group_name)+'</div>'+ring(m.pct,104)+'</div>';
+  var mg=g&&g.groups[0],t=m.totals||{p:0,l:0,a:0,e:0};
+  h+='<div class="hero"><div><h2>Overall attendance</h2><p>Late counts as attended. Days on approved leave are not counted against you.</p>'+gchip(me.group_name)+'</div>'+ring(m.pct,104)+'</div>';
   if(!m.records.length)return h+empty("check","No attendance recorded for you yet","Your CR will mark attendance after each class.");
-  h+='<h2 class="h2">By subject</h2>';
+  h+='<div class="tiles">'+tile("check","Present",t.p,"good")+tile("alert","Late",t.l,"warn")+tile("x","Absent",t.a,"bad")+tile("leaf","On leave",t.e,"leave")+'</div>';
+  h+=coach(m.by_subject);
+  h+='<div class="card" id="calcard">'+calHtml()+'</div>';
+  h+='<div class="row" style="margin:28px 0 12px"><h2 class="h2" style="margin:0">By subject</h2><button class="btn ghost sm noprint" data-act="print">'+ic("print",16)+'Print</button></div>';
   m.by_subject.forEach(function(x){
-    var gs=mg?mg.by_subject.filter(function(y){return y.subject_id===x.id})[0]:null;
-    h+='<div class="card"><div class="row"><div><h3>'+esc(x.name)+'</h3><span class="meta">Present '+x.present+' · Late '+x.late+' · Absent '+x.absent+'</span></div>'+pTag(x.pct)+'</div>'+
+    var gs=mg?mg.by_subject.filter(function(y){return y.subject_id===x.id})[0]:null,att=x.present+x.late,c=calc(att,att+x.absent);
+    h+='<div class="card"><div class="row"><div><h3>'+esc(x.name)+'</h3><span class="meta">Present '+x.present+' · Late '+x.late+' · Absent '+x.absent+(x.excused?' · Leave '+x.excused:'')+'</span></div>'+pTag(x.pct)+'</div>'+
     '<div class="mrow"><span class="nm">You</span>'+bar(x.pct)+'<span class="pc">'+(x.pct===null?"–":x.pct+"%")+'</span></div>'+
-    (gs?'<div class="mrow"><span class="nm">'+esc(mg.name)+'</span>'+bar(gs.pct)+'<span class="pc">'+(gs.pct===null?"–":gs.pct+"%")+'</span></div>':'')+'</div>';
+    (gs?'<div class="mrow"><span class="nm">'+esc(mg.name)+'</span>'+bar(gs.pct)+'<span class="pc">'+(gs.pct===null?"–":gs.pct+"%")+'</span></div>':'')+
+    (c?'<div class="meta" style="margin-top:8px;font-weight:600;color:'+(c.ok?'var(--present)':'var(--absent)')+'">'+calcText(c)+'</div>':'')+'</div>';
   });
   h+='<h2 class="h2">Recent records</h2>';
   m.records.slice(0,60).forEach(function(r){h+='<div class="card row" style="padding:12px 16px"><span><b>'+esc(r.subject)+'</b> <span class="meta">· '+r.date+'</span></span>'+sTag(r.status)+'</div>'});
   return h;
 }
-function markBtns(s,cur){return '<div class="seg">'+["P","L","A"].map(function(v){var n={P:"Present",L:"Late",A:"Absent"}[v];return '<button data-act="mark" data-sid="'+s.id+'" data-v="'+v+'" class="'+(cur===v?'on-'+v:'')+'" aria-pressed="'+(cur===v)+'" title="'+n+'"><span class="l">'+n+'</span><span class="s">'+v+'</span></button>'}).join("")+'<button class="x" data-act="clr" data-sid="'+s.id+'" title="Clear this mark" aria-label="Clear mark">'+ic("x",14)+'</button></div>'}
-async function attendance(){
-  if(me.role!=="cr")return attStudent();
-  var d=await api("GET","/attendance?date="+adate+(asub?"&subject_id="+asub:""));
-  asub=d.subject_id;lastAtt=d;
-  var h='<div class="pills">'+d.subjects.map(function(s){return '<button class="pill'+(s.id===asub?' on':'')+'" data-act="pick" data-id="'+s.id+'">'+esc(s.name)+'</button>'}).join("")+'<button class="pill" data-act="manage">'+ic("plus",15)+'Subjects</button></div>';
+
+/* ---------- attendance: CR ---------- */
+function subjectsCard(list){
+  return '<div class="card"><h3>Subjects</h3><div class="fl" style="margin:10px 0 14px">'+(list.length?list.map(function(x){return '<span class="tag brand" style="padding:5px 6px 5px 12px">'+esc(x.name)+'<button class="btn ghost sm danger" style="padding:0 6px;border:0;background:none" data-act="delsub" data-id="'+x.id+'" data-n="'+esc(x.name)+'" title="Delete subject" aria-label="Delete '+esc(x.name)+'">'+ic("x",14)+'</button></span>'}).join(""):'<span class="meta">No subjects yet. Add the first one below.</span>')+'</div><div class="row nw"><input class="field" id="ns" placeholder="New subject (e.g. Mathematics)" style="margin:0"><button class="btn" data-act="addsub">'+ic("plus",18)+'Add</button></div></div>';
+}
+function markBtns(s,cur){
+  var L={P:["Present","P"],L:["Late","L"],A:["Absent","A"],E:["Leave","Lv"]};
+  return '<div class="seg">'+["P","L","A","E"].map(function(v){return '<button data-act="mark" data-sid="'+s.id+'" data-v="'+v+'" class="'+(cur===v?'on-'+v:'')+'" aria-pressed="'+(cur===v)+'" title="'+L[v][0]+'"><span class="l">'+L[v][0]+'</span><span class="s">'+L[v][1]+'</span></button>'}).join("")+'<button class="x" data-act="clr" data-sid="'+s.id+'" title="Clear this mark" aria-label="Clear mark">'+ic("x",14)+'</button></div>';
+}
+function attView(){
+  var d=lastAtt,onl=d.on_leave||{},q=asearch.toLowerCase(),h="";
+  h+='<div class="pills">'+d.subjects.map(function(s){return '<button class="pill'+(s.id===asub?' on':'')+'" data-act="pick" data-id="'+s.id+'">'+esc(s.name)+'</button>'}).join("")+'<button class="pill" data-act="manage">'+ic("plus",15)+'Subjects</button></div>';
   if(manage||!d.subjects.length)h+=subjectsCard(d.subjects);
   if(!d.subjects.length)return h+empty("book","Add your first subject","Attendance is taken subject by subject.");
-  var gm=groupsOf(d.students);
-  if(agrp&&!gm.some(function(g){return g.key===agrp}))agrp="";
-  var shown=gm.filter(function(g){return !agrp||g.key===agrp}),vis=[];shown.forEach(function(g){vis=vis.concat(g.list)});
-  var c={P:0,A:0,L:0,N:0};vis.forEach(function(s){var m=d.marks[s.id];if(m)c[m]++;else c.N++});
-  h+='<div class="card"><div class="inl"><div><label class="lbl" for="adate">Date</label><input type="date" id="adate" class="field" value="'+adate+'" max="'+today()+'"></div>'+
-     '<button class="btn ghost" data-act="allp">'+ic("check",18)+'Mark '+(agrp?'this group':'everyone')+' present</button></div>'+
-     (gm.length>1||(gm.length===1&&gm[0].key)?'<div class="meta" style="margin:16px 0 8px;font-weight:700">Groups for this subject</div><div class="pills" style="margin:0;padding-bottom:2px"><button class="pill'+(agrp?'':' on')+'" data-act="gfilter" data-g="">All groups<i>'+d.students.length+'</i></button>'+gm.map(function(g){return '<button class="pill g'+(agrp===g.key?' on':'')+'" style="--h:'+hue(g.name)+'" data-act="gfilter" data-g="'+esc(g.key)+'">'+esc(g.name||"No group")+'<i>'+g.list.length+'</i></button>'}).join("")+'</div>':'')+'</div>';
-  h+='<div class="tiles">'+tile("check","Present",c.P,"good")+tile("alert","Late",c.L,"warn")+tile("x","Absent",c.A,"bad")+tile("users","Not marked",c.N)+'</div>';
+  var all=groupsOf(d.students);
+  if(agrp&&!all.some(function(g){return g.key===agrp}))agrp="";
+  var inGrp=d.students.filter(function(s){return !agrp||gkey(s.group_name)===agrp});
+  var c={P:0,A:0,L:0,E:0,N:0};inGrp.forEach(function(s){var m=d.marks[s.id];if(m)c[m]++;else c.N++});
+  var list=inGrp.filter(function(s){return !q||(s.name+" "+s.roll+" "+s.group_name).toLowerCase().indexOf(q)>=0});
+  var waiting=d.students.filter(function(s){return onl[s.id]&&d.marks[s.id]!=="E"}).length;
+  h+='<div class="card"><div class="inl"><div><label class="lbl" for="adate">Date</label><div class="row nw" style="gap:6px"><button class="btn ghost sm" data-act="dprev" aria-label="Previous day" style="padding:11px 10px">'+ic("chevl",16)+'</button><input type="date" id="adate" class="field" value="'+adate+'" max="'+today()+'" style="margin:0"><button class="btn ghost sm" data-act="dnext" aria-label="Next day" style="padding:11px 10px"'+(adate>=today()?' disabled':'')+'>'+ic("chevr",16)+'</button></div></div>'+
+     '<button class="btn ghost" data-act="allp">'+ic("check",18)+'Mark '+(agrp?'this group':'everyone')+' present</button>'+
+     (waiting?'<button class="btn ghost" data-act="applyleave">'+ic("leaf",18)+'Apply approved leave ('+waiting+')</button>':'')+'</div>'+
+     '<div style="margin-top:14px">'+searchBox("asr",asearch,"Search student, roll or group")+'</div>'+
+     (all.length>1||(all.length===1&&all[0].key)?'<div class="meta" style="margin:16px 0 8px;font-weight:700">Groups</div><div class="pills" style="margin:0;padding-bottom:2px"><button class="pill'+(agrp?'':' on')+'" data-act="gfilter" data-g="">All groups<i>'+d.students.length+'</i></button>'+all.map(function(g){return '<button class="pill g'+(agrp===g.key?' on':'')+'" style="--h:'+hue(g.name)+'" data-act="gfilter" data-g="'+esc(g.key)+'">'+esc(g.name||"No group")+'<i>'+g.list.length+'</i></button>'}).join("")+'</div>':'')+'</div>';
+  h+='<div class="tiles">'+tile("check","Present",c.P,"good")+tile("alert","Late",c.L,"warn")+tile("x","Absent",c.A,"bad")+tile("leaf","On leave",c.E,"leave")+tile("users","Not marked",c.N)+'</div>';
   if(!d.students.length)return h+empty("users","No students yet","Students can sign up, or add them in the Students tab.");
-  shown.forEach(function(g){
-    var gp=0,gl=0,ga=0;g.list.forEach(function(s){var m=d.marks[s.id];if(m==="P")gp++;else if(m==="L")gl++;else if(m==="A")ga++});
-    h+='<section class="card gsec" style="--h:'+hue(g.name)+'"><header><div class="st">'+gchip(g.name)+'<span class="meta">'+g.list.length+' student'+(g.list.length>1?'s':'')+' · '+gp+' present · '+gl+' late · '+ga+' absent</span></div><div class="seg"><button data-act="gmark" data-g="'+esc(g.key)+'" data-v="P">All present</button><button data-act="gmark" data-g="'+esc(g.key)+'" data-v="A">All absent</button></div></header>'+
-    g.list.map(function(s){return '<div class="srow"><div class="who">'+avatar(s.name,s.group_name)+'<div style="min-width:0"><h3>'+esc(s.name)+'</h3><span class="meta">Roll '+esc(s.roll||"–")+'</span></div></div>'+markBtns(s,d.marks[s.id])+'</div>'}).join("")+'</section>';
+  if(!list.length)h+=empty("search","No student matches “"+esc(asearch)+"”");
+  groupsOf(list).forEach(function(g){
+    var gp=0,gl=0,ga=0,ge=0;g.list.forEach(function(s){var m=d.marks[s.id];if(m==="P")gp++;else if(m==="L")gl++;else if(m==="A")ga++;else if(m==="E")ge++});
+    h+='<section class="card gsec" style="--h:'+hue(g.name)+'"><header><div class="st">'+gchip(g.name)+'<span class="meta">'+g.list.length+' student'+(g.list.length>1?'s':'')+' · '+gp+' present · '+gl+' late · '+ga+' absent'+(ge?' · '+ge+' leave':'')+'</span></div><div class="seg"><button data-act="gmark" data-g="'+esc(g.key)+'" data-v="P">All present</button><button data-act="gmark" data-g="'+esc(g.key)+'" data-v="A">All absent</button></div></header>'+
+    g.list.map(function(s){return '<div class="srow"><div class="who">'+avatar(s.name,s.group_name)+'<div style="min-width:0"><h3>'+esc(s.name)+'</h3><span class="meta">Roll '+esc(s.roll||"–")+(onl[s.id]?' · <span class="tag leave" style="padding:1px 8px">Leave approved</span>':'')+'</span></div></div>'+markBtns(s,d.marks[s.id])+'</div>'}).join("")+'</section>';
   });
-  var ss=await api("GET","/attendance/sessions");
   h+='<h2 class="h2">Recent sessions</h2><div class="meta" style="margin:-6px 0 12px">Edit a past session to correct it, or delete it.</div>';
-  if(!ss.length)h+=empty("cal","No sessions marked yet");
-  ss.forEach(function(x){h+='<div class="card row"><div><h3>'+esc(x.subject)+'</h3><span class="meta">'+x.date+' · Present '+x.present+' · Late '+x.late+' · Absent '+x.absent+'</span></div><div class="seg"><button data-act="editsess" data-d="'+x.date+'" data-s="'+x.subject_id+'">Edit</button><button class="danger" data-act="delsess" data-d="'+x.date+'" data-s="'+x.subject_id+'" data-n="'+esc(x.subject)+'" aria-label="Delete session">'+ic("trash",16)+'</button></div></div>'});
+  if(!lastSess.length)h+=empty("cal","No sessions marked yet");
+  lastSess.forEach(function(x){h+='<div class="card row"><div><h3>'+esc(x.subject)+'</h3><span class="meta">'+x.date+' · Present '+x.present+' · Late '+x.late+' · Absent '+x.absent+(x.excused?' · Leave '+x.excused:'')+'</span></div><div class="seg"><button data-act="editsess" data-d="'+x.date+'" data-s="'+x.subject_id+'">Edit</button><button class="danger" data-act="delsess" data-d="'+x.date+'" data-s="'+x.subject_id+'" data-n="'+esc(x.subject)+'" aria-label="Delete session">'+ic("trash",16)+'</button></div></div>'});
   return h;
+}
+function keepFocus(fn){var a=document.activeElement,id=a&&a.id,s=a&&a.selectionStart;fn();if(id){var n=$(id);if(n){n.focus();try{if(s!=null)n.setSelectionRange(s,s)}catch(e){}}}}
+function repaintAtt(){var b=$("vb");if(tab!=="Attendance"||!b||!lastAtt||me.role!=="cr")return;keepFocus(function(){b.innerHTML=attView()})}
+var refreshSess=debounce(async function(){try{lastSess=await api("GET","/attendance/sessions");repaintAtt()}catch(e){}},350);
+/* optimistic: the sheet updates instantly, the server catches up in the background (and rolls back if it fails) */
+async function setMarks(map){
+  var d=lastAtt,date=adate,sid=asub,old={};
+  Object.keys(map).forEach(function(k){old[k]=d.marks[k];if(map[k])d.marks[k]=map[k];else delete d.marks[k]});
+  repaintAtt();
+  try{await api("PUT","/attendance",{date:date,subject_id:sid,marks:map});refreshSess()}
+  catch(e){if(lastAtt===d){Object.keys(old).forEach(function(k){if(old[k])d.marks[k]=old[k];else delete d.marks[k]});repaintAtt()}throw e}
+}
+function bulkMap(test,v){var o={},onl=lastAtt.on_leave||{};lastAtt.students.forEach(function(s){if(test(s))o[s.id]=(onl[s.id]&&(v==="P"||v==="A"))?"E":v});return o}
+async function attendance(){
+  if(me.role!=="cr")return attStudent();
+  var R=await Promise.all([api("GET","/attendance?date="+adate+(asub?"&subject_id="+asub:"")),api("GET","/attendance/sessions")]);
+  asub=R[0].subject_id;lastAtt=R[0];lastSess=R[1];
+  return attView();
 }
 
 /* ---------- groups ---------- */
+function gcard(x,cr,stu){
+  var editing=cr&&x.id&&gedit===x.id;
+  var rk=x.rank?(cr?' <span class="rk r'+(x.rank<=3?x.rank:'')+'" style="width:auto;padding:0 8px;height:24px;font-size:12px;vertical-align:2px">#'+x.rank+'</span>':''):'';
+  var h='<article class="card gcard fade" style="--h:'+hue(x.name)+'"><div class="row nw"><div class="grow"><h3 style="font-size:18px">'+esc(x.name||"No group")+rk+'</h3><span class="meta">'+x.size+' member'+(x.size===1?'':'s')+(!cr&&x.rank?' · rank #'+x.rank+' of '+x.ranked_of:'')+(x.on_leave?' · '+x.on_leave+' leave day'+(x.on_leave>1?'s':''):'')+'</span></div>'+ring(x.pct,64)+'</div>';
+  if(x.description)h+='<div class="meta" style="margin-top:8px">'+esc(x.description)+'</div>';
+  h+='<div class="mem">'+(x.members.length?x.members.map(function(m){return '<span>'+avatar(m.name,x.name,24)+esc(m.name)+(editing?'<button class="rm" data-act="rmmem" data-g="'+x.id+'" data-id="'+m.id+'" aria-label="Remove '+esc(m.name)+'">'+ic("x",14)+'</button>':'')+'</span>'}).join(""):'<span class="meta" style="border:0;background:none">No members yet</span>')+'</div>';
+  h+='<div class="meta" style="font-weight:700;margin:12px 0 4px">Attendance by subject</div>'+
+    (x.by_subject.length?x.by_subject.map(function(b){return '<div class="mrow"><span class="nm" title="'+esc(b.subject)+'">'+esc(b.subject)+'</span>'+bar(b.pct)+'<span class="pc">'+(b.pct===null?"–":b.pct+"%")+'</span></div>'}).join(""):'<div class="meta">No subjects yet.</div>');
+  if(cr&&x.id)h+='<div class="fl" style="margin-top:12px"><button class="btn ghost sm" data-act="editgrp" data-id="'+x.id+'">'+ic(editing?"check":"edit",16)+(editing?"Done":"Manage")+'</button></div>';
+  if(editing){
+    var avail=(stu?stu.items:[]).filter(function(s){return gkey(s.group_name)!==gkey(x.name)});
+    h+='<div class="mng"><label class="lbl" for="gn">Group name</label><input class="field" id="gn" value="'+esc(x.name)+'" maxlength="40"><label class="lbl" for="gdsc">Description (optional)</label><input class="field" id="gdsc" value="'+esc(x.description)+'" maxlength="160" placeholder="e.g. Morning batch, project team"><div class="fl" style="margin:0 0 14px"><button class="btn sm" data-act="savegrp" data-id="'+x.id+'">Save changes</button><button class="btn ghost sm danger" data-act="delgrp" data-id="'+x.id+'" data-n="'+esc(x.name)+'">'+ic("trash",15)+'Delete group</button></div>'+
+      '<label class="lbl" for="gadd">Add a student</label><div class="row nw"><select class="field" id="gadd" style="margin:5px 0 0">'+(avail.length?avail.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+(s.group_name?' (now in '+esc(s.group_name)+')':' (no group)')+'</option>'}).join(""):'<option value="">Everyone is already here</option>')+'</select><button class="btn sm" data-act="addmem" data-id="'+x.id+'"'+(avail.length?'':' disabled')+'>'+ic("plus",16)+'Add</button></div></div>';
+  }
+  return h+'</article>';
+}
 async function groups(){
-  var g=await api("GET","/groups"),cr=me.role==="cr",h="";
-  if(!cr&&!g.groups.length)return empty("users","You are not in a group yet","Add your group name in the Account tab and your group will appear here.");
-  if(!g.groups.length)return empty("users","No groups yet","Groups are created automatically from the group name each student enters.");
+  var cr=me.role==="cr",R=await Promise.all([api("GET","/groups"),cr&&gedit!==null?api("GET","/students"):null]),g=R[0],stu=R[1],h="";
+  if(!cr&&!g.groups.length)return empty("users","You are not in a group yet","Choose your group in Account → My details and it will appear here.");
   var named=g.groups.filter(function(x){return x.name}),loose=g.groups.filter(function(x){return !x.name})[0];
   if(cr){
     var total=g.groups.reduce(function(a,x){return a+x.size},0);
-    h+='<div class="tiles">'+tile("cap","Groups",named.length)+tile("users","Students",total)+(loose?tile("alert","Without a group",loose.size,"warn"):"")+'</div>';
-    if(loose)h+='<div class="banner">'+ic("alert",20)+loose.size+' student'+(loose.size>1?'s have':' has')+' no group yet. Set one in the Students tab.</div>';
+    h+='<div class="tiles">'+tile("cap","Groups",named.length)+tile("users","Students",total)+(loose?tile("alert","Without a group",loose.size,"warn"):tile("check","Students without a group",0,"good"))+'</div>';
+    h+='<div class="card"><h3 style="margin-bottom:8px">Create a group</h3><div class="grid2"><div><input class="field" id="ngn" placeholder="Group name (e.g. Group A)" maxlength="40"></div><div><input class="field" id="ngd" placeholder="Description (optional)" maxlength="160"></div></div><button class="btn" data-act="mkgrp">'+ic("plus",18)+'Create group</button><span class="meta" style="margin-left:10px">Then add students from the group card.</span></div>';
+    if(loose)h+=hint("alert",loose.size+' student'+(loose.size>1?'s have':' has')+' no group yet. Add them from a group card, or set it in the Students tab.',true);
+    var ranked=named.filter(function(x){return x.rank}).sort(function(a,b){return a.rank-b.rank});
+    if(ranked.length>1)h+='<div class="card"><div class="row" style="margin-bottom:8px"><h3 class="hi">'+ic("trophy",18)+'Group leaderboard</h3><span class="meta">by overall attendance</span></div>'+ranked.map(function(x){return '<div class="mrow"><span class="rk r'+(x.rank<=3?x.rank:'')+'">'+x.rank+'</span><span class="nm" style="width:130px" title="'+esc(x.name)+'">'+esc(x.name)+'</span>'+bar(x.pct)+'<span class="pc">'+x.pct+'%</span></div>'}).join("")+'</div>';
+    if(!g.groups.length)return h+empty("users","No groups yet","Create the first group above, or let students create their own at sign-up.");
   }
-  h+='<div class="gg">'+g.groups.map(function(x){
-    return '<article class="card gcard" style="--h:'+hue(x.name)+'"><div class="row nw"><div class="grow"><h3 style="font-size:18px">'+esc(x.name||"No group")+'</h3><span class="meta">'+x.size+' member'+(x.size>1?'s':'')+' · overall attendance</span></div>'+ring(x.pct,64)+'</div>'+
-    '<div class="mem">'+x.members.map(function(m){return '<span>'+avatar(m.name,x.name,24)+esc(m.name)+'</span>'}).join("")+'</div>'+
-    '<div class="meta" style="font-weight:700;margin:12px 0 4px">Attendance by subject</div>'+
-    (x.by_subject.length?x.by_subject.map(function(b){return '<div class="mrow"><span class="nm" title="'+esc(b.subject)+'">'+esc(b.subject)+'</span>'+bar(b.pct)+'<span class="pc">'+(b.pct===null?"–":b.pct+"%")+'</span></div>'}).join(""):'<div class="meta">No subjects yet.</div>')+'</article>';
-  }).join("")+'</div>';
-  return h;
+  return h+'<div class="gg">'+g.groups.map(function(x){return gcard(x,cr,stu)}).join("")+'</div>';
 }
 
 /* ---------- report ---------- */
-async function report(){
-  var subs=await api("GET","/subjects");
-  var r=await api("GET","/reports?from="+rfrom+"&to="+rto+(rsub?"&subject_id="+rsub:"")+(rgrp?"&group="+encodeURIComponent(rgrp):""));
-  lastRep=r;
-  var go='<option value="">All groups</option>'+r.groups.map(function(x){return '<option value="'+esc(x)+'"'+(x.toLowerCase()===rgrp.toLowerCase()?' selected':'')+'>'+esc(x)+'</option>'}).join("");
-  var h='<div class="card noprint"><div class="inl"><div><label class="lbl" for="rs">Subject</label><select id="rs" class="field">'+subOpts(subs,rsub,true)+'</select></div><div><label class="lbl" for="rg2">Group</label><select id="rg2" class="field">'+go+'</select></div><div><label class="lbl" for="rf">From</label><input type="date" id="rf" class="field" value="'+r.from+'" max="'+today()+'"></div><div><label class="lbl" for="rt">To</label><input type="date" id="rt" class="field" value="'+r.to+'" max="'+today()+'"></div><button class="btn" data-act="genrep">'+ic("chart",18)+'Generate</button></div></div>';
-  if(!subs.length)return h+empty("book","Add subjects first","Mark attendance in the Attendance tab, then come back here.");
-  var sn=r.subject_id?(r.subjects[0]?r.subjects[0].name:""):"All subjects";
-  h+='<div class="meta" style="margin:4px 2px 12px;font-weight:600">'+esc(sn)+' · '+(r.group?esc(r.group):'All groups')+' · '+r.from+' to '+r.to+'</div>';
-  h+='<div class="tiles">'+r.subjects.map(function(x){return '<div class="tile"><div class="ti">'+ring(x.avg_pct,44).replace('<b','<b style="font-size:11px"')+'</div><div><b style="font-size:15px">'+esc(x.name)+'</b><span>'+x.classes+(x.classes===1?' class':' classes')+' held</span></div></div>'}).join("")+'</div>';
-  if(!r.students.length)return h+empty("users","No students match","Try another group.");
-  var gs={};r.students.forEach(function(st){var k=st.group_name||"";var x=gs[k]=gs[k]||{n:k,p:0,l:0,a:0,c:0};x.p+=st.total.p;x.l+=st.total.l;x.a+=st.total.a;x.c++});
-  var gl=Object.keys(gs).map(function(k){return gs[k]});
-  if(gl.length>1||(gl.length===1&&gl[0].n)){
-    h+='<h2 class="h2">Group summary</h2><div class="tiles">'+gl.map(function(x){var t=x.p+x.l+x.a,p=t?Math.round((x.p+x.l)/t*100):null;return '<div class="tile" style="--h:'+hue(x.n)+'"><span class="av" style="--h:'+hue(x.n)+';--s:44px">'+esc((x.n||"?").charAt(0).toUpperCase())+'</span><div><b style="font-size:15px">'+esc(x.n||"No group")+'</b><span>'+x.c+' students · '+(p===null?"no data":p+"% attendance")+'</span></div></div>'}).join("")+'</div>';
-  }
-  var one=r.subjects.length===1;
-  h+='<div class="card scroll"><table><thead><tr><th>Group</th><th>Roll</th><th>Name</th>'+(one?'<th>Present</th><th>Late</th><th>Absent</th><th>Attendance</th>':r.subjects.map(function(x){return '<th>'+esc(x.name)+'</th>'}).join("")+'<th>Overall</th>')+'</tr></thead><tbody>';
-  r.students.forEach(function(st){
-    var row='<tr><td>'+gchip(st.group_name)+'</td><td>'+esc(st.roll||"–")+'</td><td><div class="tdn">'+avatar(st.name,st.group_name,30)+esc(st.name)+'</div></td>';
-    if(one){var t=st.total;row+='<td>'+t.p+'</td><td>'+t.l+'</td><td>'+t.a+'</td><td>'+pTag(t.pct)+'</td>'}
-    else{r.subjects.forEach(function(x){var y=st.by[x.id];row+='<td>'+(y?pTag(y.pct):'<span class="meta">–</span>')+'</td>'});row+='<td>'+pTag(st.total.pct)+'</td>'}
-    h+=row+'</tr>';
-  });
-  h+='</tbody></table></div><div class="fl noprint" style="margin-top:14px"><button class="btn ghost" data-act="csv">'+ic("down",18)+'Download CSV</button><button class="btn ghost" data-act="print">'+ic("print",18)+'Print / Save as PDF</button></div><p class="meta" style="margin-top:12px">Late counts as attended. Below 75% is highlighted.</p>';
-  return h;
-}
 function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function pctC(v){return v===null||v===undefined?"":v}
+function shownStudents(r){return ronly?r.students.filter(function(s){return s.total.pct!==null&&s.total.pct<r.min_pct}):r.students}
 function makeCsv(r){
-  var head=["Group","Roll","Name"];
-  r.subjects.forEach(function(x){head.push(x.name+" Present",x.name+" Late",x.name+" Absent",x.name+" %")});
-  head.push("Total Present","Total Late","Total Absent","Overall %");
-  var rows=[head].concat(r.students.map(function(st){
-    var row=[st.group_name,st.roll,st.name];
-    r.subjects.forEach(function(x){var y=st.by[x.id]||{p:0,l:0,a:0,pct:null};row.push(y.p,y.l,y.a,y.pct===null?"":y.pct)});
-    row.push(st.total.p,st.total.l,st.total.a,st.total.pct===null?"":st.total.pct);
-    return row;
-  }));
+  var rows;
+  if(rview==="register"&&r.register){
+    rows=[["Group","Roll","Name"].concat(r.register.dates,["Present","Late","Absent","On leave","Attendance %"])];
+    shownStudents(r).forEach(function(st){var c=r.register.cells[st.id]||{};rows.push([st.group_name,st.roll,st.name].concat(r.register.dates.map(function(d){return c[d]||""}),[st.total.p,st.total.l,st.total.a,st.total.e,pctC(st.total.pct)]))});
+  }else{
+    var head=["Group","Roll","Name"];
+    r.subjects.forEach(function(x){head.push(x.name+" Present",x.name+" Late",x.name+" Absent",x.name+" On leave",x.name+" %")});
+    head.push("Total Present","Total Late","Total Absent","Total On leave","Overall %");
+    rows=[head];
+    shownStudents(r).forEach(function(st){var row=[st.group_name,st.roll,st.name];
+      r.subjects.forEach(function(x){var y=st.by[x.id]||{p:0,l:0,a:0,e:0,pct:null};row.push(y.p,y.l,y.a,y.e,pctC(y.pct))});
+      row.push(st.total.p,st.total.l,st.total.a,st.total.e,pctC(st.total.pct));rows.push(row)});
+  }
   return rows.map(function(r){return r.map(csvCell).join(",")}).join("\r\n");
+}
+function regCell(s){return s?'<span class="cellp c-'+s+'">'+(s==="E"?"Lv":s)+'</span>':'<span class="meta">·</span>'}
+async function report(){
+  var R=await Promise.all([api("GET","/subjects"),api("GET","/reports?from="+rfrom+"&to="+rto+(rsub?"&subject_id="+rsub:"")+(rgrp?"&group="+encodeURIComponent(rgrp):""))]),subs=R[0],r=R[1];
+  lastRep=r;
+  if(rview==="register"&&!r.register)rview="summary";
+  var go='<option value="">All groups</option>'+r.groups.map(function(x){return '<option value="'+esc(x)+'"'+(x.toLowerCase()===rgrp.toLowerCase()?' selected':'')+'>'+esc(x)+'</option>'}).join("");
+  var P=function(k,t){return '<button class="pill" data-act="preset" data-p="'+k+'">'+t+'</button>'};
+  var h='<div class="card noprint"><div class="inl"><div><label class="lbl" for="rs">Subject</label><select id="rs" class="field">'+subOpts(subs,rsub,true)+'</select></div><div><label class="lbl" for="rg2">Group</label><select id="rg2" class="field">'+go+'</select></div><div><label class="lbl" for="rf">From</label><input type="date" id="rf" class="field" value="'+r.from+'" max="'+today()+'"></div><div><label class="lbl" for="rt">To</label><input type="date" id="rt" class="field" value="'+r.to+'" max="'+today()+'"></div></div>'+
+    '<div class="pills" style="margin:14px 0 0;padding-bottom:0">'+P("week","This week")+P("month","This month")+P("30","Last 30 days")+P("all","All time")+'</div></div>';
+  if(!subs.length)return h+empty("book","Add subjects first","Mark attendance in the Attendance tab, then come back here.");
+  var sn=r.subject_id?(r.subjects[0]?r.subjects[0].name:""):"All subjects",rng=sn+" · "+(r.group||"All groups")+" · "+r.from+" to "+r.to;
+  h+='<div class="printonly"><h2>Attendance report</h2><div>'+esc(rng)+' · generated '+today()+'</div></div>';
+  var all=r.students,rows=shownStudents(r);
+  var below=all.filter(function(s){return s.total.pct!==null&&s.total.pct<r.min_pct}).length;
+  var T=all.reduce(function(a,s){a.p+=s.total.p;a.l+=s.total.l;a.a+=s.total.a;a.e+=s.total.e;return a},{p:0,l:0,a:0,e:0}),avg=(T.p+T.l+T.a)?Math.round((T.p+T.l)/(T.p+T.l+T.a)*100):null;
+  var held=r.subjects.reduce(function(a,x){return a+x.classes},0);
+  h+='<div class="meta" style="margin:4px 2px 12px;font-weight:600">'+esc(rng)+'</div>';
+  h+='<div class="tiles">'+tile("users","Students",all.length)+tile("trend","Average attendance",avg===null?"–":avg+"%",avg===null?"":avg>=r.min_pct?"good":"bad")+tile("alert","Below "+r.min_pct+"%",below,below?"bad":"good")+tile("leaf","Leave marks",T.e,"leave")+tile("cal","Classes held",held)+'</div>';
+  if(!all.length)return h+empty("users","No students match","Try another group.");
+  if(r.subjects.length>1)h+='<div class="tiles">'+r.subjects.map(function(x){return '<div class="tile"><div class="ti">'+ring(x.avg_pct,44).replace('<b','<b style="font-size:11px"')+'</div><div><b style="font-size:15px">'+esc(x.name)+'</b><span>'+x.classes+(x.classes===1?' class':' classes')+' held</span></div></div>'}).join("")+'</div>';
+  var gs={};all.forEach(function(st){var k=st.group_name||"",x=gs[k]=gs[k]||{n:k,p:0,l:0,a:0,c:0};x.p+=st.total.p;x.l+=st.total.l;x.a+=st.total.a;x.c++});
+  var gl=Object.keys(gs).map(function(k){return gs[k]}).sort(function(a,b){return a.n.localeCompare(b.n)});
+  if(gl.length>1||(gl.length===1&&gl[0].n)){
+    h+='<h2 class="h2">Group summary</h2><div class="tiles">'+gl.map(function(x){var t=x.p+x.l+x.a,p=t?Math.round((x.p+x.l)/t*100):null;return '<div class="tile"><span class="av" style="--h:'+hue(x.n)+';--s:44px">'+esc((x.n||"?").charAt(0).toUpperCase())+'</span><div><b style="font-size:15px">'+esc(x.n||"No group")+'</b><span>'+x.c+' students · '+(p===null?"no data":p+"%")+'</span></div></div>'}).join("")+'</div>';
+  }
+  h+='<div class="row noprint" style="margin:18px 0 12px"><div class="sw" style="margin:0;min-width:240px"><button class="'+(rview==="summary"?'on':'')+'" data-act="rview" data-v="summary">Summary</button><button class="'+(rview==="register"?'on':'')+'" data-act="rview" data-v="register"'+(r.register?'':' disabled title="Pick one subject (and at most 62 class days) to see the day-by-day register" style="opacity:.5;cursor:not-allowed"')+'>Day-by-day</button></div><button class="pill'+(ronly?' on':'')+'" data-act="ronly">'+ic("alert",15)+'Only below '+r.min_pct+'%<i>'+below+'</i></button></div>';
+  if(!rows.length)return h+empty("check","Nobody is below "+r.min_pct+"%","Turn the filter off to see everyone.");
+  if(rview==="register"&&r.register){
+    var D=r.register.dates;
+    h+='<div class="card scroll"><table class="reg"><thead><tr><th>Group</th><th>Roll</th><th>Name</th>'+D.map(function(d){return '<th title="'+d+'">'+d.slice(8)+'/'+d.slice(5,7)+'</th>'}).join("")+'<th>%</th></tr></thead><tbody>'+
+      rows.map(function(st){var c=r.register.cells[st.id]||{};return '<tr><td>'+gchip(st.group_name)+'</td><td>'+esc(st.roll||"–")+'</td><td style="white-space:nowrap;font-weight:600">'+esc(st.name)+'</td>'+D.map(function(d){return '<td>'+regCell(c[d])+'</td>'}).join("")+'<td>'+pTag(st.total.pct)+'</td></tr>'}).join("")+'</tbody></table></div>';
+  }else{
+    var one=r.subjects.length===1;
+    h+='<div class="card scroll"><table><thead><tr><th>Group</th><th>Roll</th><th>Name</th>'+(one?'<th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Attendance</th>':r.subjects.map(function(x){return '<th>'+esc(x.name)+'</th>'}).join("")+'<th>Leave</th><th>Overall</th>')+'</tr></thead><tbody>';
+    rows.forEach(function(st){
+      var row='<tr><td>'+gchip(st.group_name)+'</td><td>'+esc(st.roll||"–")+'</td><td><div class="tdn">'+avatar(st.name,st.group_name,30)+esc(st.name)+'</div></td>';
+      if(one){var t=st.total;row+='<td>'+t.p+'</td><td>'+t.l+'</td><td>'+t.a+'</td><td>'+t.e+'</td><td>'+pTag(t.pct)+'</td>'}
+      else{r.subjects.forEach(function(x){var y=st.by[x.id];row+='<td>'+(y?pTag(y.pct):'<span class="meta">–</span>')+'</td>'});row+='<td>'+st.total.e+'</td><td>'+pTag(st.total.pct)+'</td>'}
+      h+=row+'</tr>';
+    });
+    h+='</tbody></table></div>';
+  }
+  return h+'<div class="fl noprint" style="margin-top:14px"><button class="btn ghost" data-act="csv">'+ic("down",18)+'Download CSV</button><button class="btn ghost" data-act="print">'+ic("print",18)+'Print / Save as PDF</button></div><p class="meta" style="margin-top:12px">Late counts as attended. Days on leave are left out of the percentage. Below '+r.min_pct+'% is highlighted (change this in Account).</p>';
 }
 
 /* ---------- students ---------- */
-async function students(){
-  var r=await api("GET","/students");
-  var h='<div class="card"><h3 style="margin-bottom:8px">Add an account</h3><div class="grid2"><div><input class="field" id="sn" placeholder="Full name"></div><div><input class="field" id="sg" placeholder="Group name" maxlength="40"></div><div><input class="field" id="sr" placeholder="Roll number"></div><div><select class="field" id="sl"><option value="student">Student</option><option value="cr">CR / teacher</option></select></div><div><input class="field" id="su" placeholder="Username" autocapitalize="none"></div><div><input class="field" id="sp" type="password" placeholder="Password (6+ characters)" autocomplete="new-password"></div></div><button class="btn" data-act="addstu">'+ic("userplus",18)+'Add account</button></div>';
+function stuView(){
+  var r=lastStu,q=ssearch.toLowerCase(),h="";
+  var h='<div class="card"><div class="row"><h3>Add an account</h3><button class="btn ghost sm" data-act="toggleadd">'+ic(showAdd?"x":"plus",16)+(showAdd?"Close":"New account")+'</button></div>'+(showAdd?
+    '<div class="grid2" style="margin-top:10px"><div><input class="field" id="sn" placeholder="Full name"></div><div><input class="field" id="sg" list="gdl" placeholder="Group (pick or type a new one)" maxlength="40"><datalist id="gdl">'+ginfo.names.map(function(n){return '<option value="'+esc(n)+'">'}).join("")+'</datalist></div><div><input class="field" id="sr" placeholder="Roll number"></div><div><select class="field" id="sl"><option value="student">Student</option><option value="cr">CR / teacher</option></select></div><div><input class="field" id="su" placeholder="Username" autocapitalize="none"></div><div><input class="field" id="sp" type="password" placeholder="Password (6+ characters)" autocomplete="new-password"></div></div><button class="btn" data-act="addstu">'+ic("userplus",18)+'Add account</button>':'')+'</div>';
   if(!r.items.length)return h+empty("users","No students yet","Students can sign up with the class code.");
-  h+='<div class="card scroll"><table><thead><tr><th>Student</th><th>Group</th><th>Roll</th><th>Attendance</th><th>Done</th><th></th></tr></thead><tbody>';
-  r.items.forEach(function(s){h+='<tr><td><div class="tdn">'+avatar(s.name,s.group_name,34)+'<div><div>'+esc(s.name)+'</div><span class="meta" style="font-weight:500">@'+esc(s.username)+'</span></div></div></td><td>'+gchip(s.group_name)+'</td><td>'+esc(s.roll||"–")+'</td><td>'+pTag(s.pct)+'</td><td>'+s.done+' / '+r.total_assignments+'</td><td><div class="fl" style="margin:0;flex-wrap:nowrap"><button class="btn ghost sm" data-act="setgrp" data-id="'+s.id+'" data-n="'+esc(s.name)+'" data-g="'+esc(s.group_name)+'">Group</button><button class="btn ghost sm" data-act="resetpw" data-id="'+s.id+'" data-n="'+esc(s.name)+'">Password</button><button class="btn ghost sm danger" data-act="delstu" data-id="'+s.id+'" data-n="'+esc(s.name)+'" aria-label="Remove student">'+ic("trash",16)+'</button></div></td></tr>'});
+  var list=r.items.filter(function(s){return !q||(s.name+" "+s.username+" "+s.roll+" "+s.group_name).toLowerCase().indexOf(q)>=0});
+  if(ssort==="name")list=list.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
+  else if(ssort==="low")list=list.slice().sort(function(a,b){return (a.pct===null?999:a.pct)-(b.pct===null?999:b.pct)});
+  h+='<div class="inl" style="margin-bottom:12px">'+searchBox("ssr",ssearch,"Search name, username, roll or group")+'<div class="pills" style="margin:0;padding:0"><button class="pill'+(ssort==="group"?' on':'')+'" data-act="ssort" data-v="group">By group</button><button class="pill'+(ssort==="name"?' on':'')+'" data-act="ssort" data-v="name">By name</button><button class="pill'+(ssort==="low"?' on':'')+'" data-act="ssort" data-v="low">Lowest attendance</button></div></div>';
+  if(!list.length)return h+empty("search","No student matches “"+esc(ssearch)+"”");
+  h+='<div class="card scroll"><table><thead><tr><th>Student</th><th>Group</th><th>Roll</th><th>Attendance</th><th>Leave</th><th>Done</th><th></th></tr></thead><tbody>';
+  list.forEach(function(s){h+='<tr><td><div class="tdn">'+avatar(s.name,s.group_name,34)+'<div><div>'+esc(s.name)+'</div><span class="meta" style="font-weight:500">@'+esc(s.username)+'</span></div></div></td><td>'+gchip(s.group_name)+'</td><td>'+esc(s.roll||"–")+'</td><td>'+pTag(s.pct)+'</td><td>'+(s.excused||0)+'</td><td>'+s.done+' / '+r.total_assignments+'</td><td><div class="fl" style="margin:0;flex-wrap:nowrap"><button class="btn ghost sm" data-act="setgrp" data-id="'+s.id+'" data-n="'+esc(s.name)+'" data-g="'+esc(s.group_name)+'">Group</button><button class="btn ghost sm" data-act="resetpw" data-id="'+s.id+'" data-n="'+esc(s.name)+'">Password</button><button class="btn ghost sm danger" data-act="delstu" data-id="'+s.id+'" data-n="'+esc(s.name)+'" aria-label="Remove student">'+ic("trash",16)+'</button></div></td></tr>'});
   return h+'</tbody></table></div>';
 }
-
-/* ---------- account ---------- */
-async function account(){
-  var cr=me.role==="cr";
-  var h='<div class="card"><div class="row nw" style="justify-content:flex-start;gap:16px">'+avatar(me.name,me.group_name,56)+'<div><h3 style="font-size:18px">'+esc(me.name)+'</h3><span class="meta">@'+esc(me.username)+' · '+(cr?"CR / teacher":"Student")+'</span>'+(cr?'':'<div style="margin-top:6px">'+gchip(me.group_name)+'</div>')+'</div></div></div>';
-  h+='<div class="card"><h3 style="margin-bottom:8px">My details</h3><label class="lbl" for="pn">Name</label><input class="field" id="pn" value="'+esc(me.name)+'">'+(cr?'':'<div class="grid2"><div><label class="lbl" for="pg">Group name</label><input class="field" id="pg" value="'+esc(me.group_name)+'" maxlength="40" placeholder="e.g. Group A"></div><div><label class="lbl" for="pr">Roll number</label><input class="field" id="pr" value="'+esc(me.roll)+'"></div></div><div class="meta" style="margin:-4px 0 12px">Students who type the same group name are placed in the same group, for every subject.</div>')+'<button class="btn" data-act="saveprof">Save details</button></div>';
-  if(cr){
-    var s=await api("GET","/settings");cfg=s;
-    h+='<div class="card"><div class="row"><div><h3>Maintenance mode</h3><div class="meta">'+(s.maint?'On: students see a maintenance screen':'Off: portal is live')+'</div></div><button class="tog'+(s.maint?' on':'')+'" data-act="maint" role="switch" aria-checked="'+s.maint+'" aria-label="Maintenance mode"></button></div><label class="lbl" style="margin-top:14px" for="mm">Message shown to students</label><textarea class="field" id="mm" rows="3">'+esc(s.message)+'</textarea><button class="btn ghost" data-act="savemsg">Save message</button></div>';
-    h+='<div class="card"><h3>Student portal sections</h3><div class="meta" style="margin-bottom:6px">Turn sections on or off for students. CRs always see everything.</div>'+[["timetable","Timetable"],["resources","Resources"],["exams","Exams and marks"],["leaves","Leave requests"]].map(function(x){var on=(s.features||{})[x[0]]!==false;return '<div class="row" style="padding:9px 0;border-top:1px solid var(--line)"><span style="font-weight:600">'+x[1]+'</span><button class="tog'+(on?' on':'')+'" data-act="feat" data-f="'+x[0]+'" data-on="'+(on?1:0)+'" role="switch" aria-checked="'+on+'" aria-label="'+x[1]+'"></button></div>'}).join("")+'</div>';
-  }
-  h+='<div class="card"><h3 style="margin-bottom:8px">Change password</h3><input class="field" id="cp" type="password" placeholder="Current password" autocomplete="current-password"><input class="field" id="np" type="password" placeholder="New password (6+ characters)" autocomplete="new-password"><button class="btn ghost" data-act="chpw">Update password</button></div><button class="btn ghost danger" data-act="logout">'+ic("out",18)+'Log out</button>';
-  return h;
+function repaintStu(){var b=$("vb");if(tab!=="Students"||!b||!lastStu)return;keepFocus(function(){b.innerHTML=stuView()})}
+async function students(){
+  var R=await Promise.all([api("GET","/students"),api("GET","/group-names").catch(function(){return ginfo})]);
+  lastStu=R[0];ginfo=R[1];return stuView();
 }
 
-/* ---------- timetable / resources / exams / leave ---------- */
+/* ---------- timetable / resources / exams ---------- */
 var DAYS=["","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 async function timetable(){
   var tt=await api("GET","/timetable"),cr=me.role==="cr",h="";
@@ -516,21 +739,54 @@ async function exams(){
   });
   return h;
 }
+
+
+/* ---------- leave ---------- */
 function lvTag(st){return st==="approved"?'<span class="tag">Approved</span>':st==="rejected"?'<span class="tag warn">Rejected</span>':'<span class="tag late">Pending</span>'}
+var KINDS=["Sick","Personal","Family","Event","Other"];
 async function leave(){
   var ls=await api("GET","/leaves"),cr=me.role==="cr",h="";
-  if(!cr)h+='<div class="card"><h3 style="margin-bottom:8px">Request leave</h3><div class="grid2"><div><label class="lbl" for="lf">From</label><input class="field" id="lf" type="date" value="'+today()+'"></div><div><label class="lbl" for="lt">To</label><input class="field" id="lt" type="date" value="'+today()+'"></div></div><textarea class="field" id="lr" rows="2" placeholder="Reason"></textarea><button class="btn" data-act="reqleave">'+ic("send",18)+'Send request</button></div>';
-  if(!ls.length)return h+empty("send",cr?"No leave requests":"You have not requested any leave");
+  pend=ls.filter(function(x){return x.status==="pending"}).length;
+  if(!cr){
+    var apd=ls.filter(function(x){return x.status==="approved"}).reduce(function(a,x){return a+daysBetween(x.from_date,x.to_date)},0);
+    h+='<div class="tiles">'+tile("send","Pending",pend,pend?"warn":"")+tile("leaf","Approved days",apd,"leave")+tile("tasks","Requests",ls.length)+'</div>';
+    h+=hint("info","Approved leave shows as <b>On leave</b> in your attendance and is <b>not counted against your percentage</b>.");
+    h+='<div class="card"><h3 style="margin-bottom:8px">Request leave</h3><div class="grid2"><div><label class="lbl" for="lf">From</label><input class="field" id="lf" type="date" value="'+today()+'"></div><div><label class="lbl" for="lt">To</label><input class="field" id="lt" type="date" value="'+today()+'"></div></div><label class="lbl" for="lk">Type</label><select class="field" id="lk">'+KINDS.map(function(k){return '<option>'+k+'</option>'}).join("")+'</select><textarea class="field" id="lr" rows="2" placeholder="Reason"></textarea><button class="btn" data-act="reqleave">'+ic("send",18)+'Send request</button></div>';
+  }else{
+    var cnt=function(s){return ls.filter(function(x){return s==="all"||x.status===s}).length};
+    h+='<div class="pills">'+[["pending","Pending"],["approved","Approved"],["rejected","Rejected"],["all","All"]].map(function(f){return '<button class="pill'+(lfil===f[0]?' on':'')+'" data-act="lfil" data-v="'+f[0]+'">'+f[1]+'<i>'+cnt(f[0])+'</i></button>'}).join("")+'</div>';
+    ls=ls.filter(function(x){return lfil==="all"||x.status===lfil});
+  }
+  if(!ls.length)return h+empty("send",cr?"Nothing here":"You have not requested any leave",cr?"Requests from students will appear here.":"");
   ls.forEach(function(x){
-    var btns=cr?'<button data-act="lvok" data-id="'+x.id+'">Approve</button><button class="danger" data-act="lvno" data-id="'+x.id+'">Reject</button><button data-act="lvdel" data-id="'+x.id+'" aria-label="Delete request">'+ic("trash",16)+'</button>':(x.status==="pending"?'<button class="danger" data-act="lvdel" data-id="'+x.id+'">Cancel request</button>':'');
-    h+='<div class="card"><div class="row"><div><h3>'+(cr?esc(x.name)+(x.roll?' · Roll '+esc(x.roll):''):x.from_date+' to '+x.to_date)+'</h3><span class="meta">'+(cr?x.from_date+' to '+x.to_date+' · ':'')+esc(x.reason)+'</span></div>'+lvTag(x.status)+'</div>'+(x.note?'<div class="meta" style="margin-top:8px">CR note: '+esc(x.note)+'</div>':'')+(btns?'<div class="seg" style="margin-top:12px">'+btns+'</div>':'')+'</div>';
+    var d=daysBetween(x.from_date,x.to_date);
+    var btns=cr?(x.status!=="approved"?'<button data-act="lvok" data-id="'+x.id+'">Approve</button>':'')+(x.status!=="rejected"?'<button class="danger" data-act="lvno" data-id="'+x.id+'">Reject</button>':'')+'<button data-act="lvdel" data-id="'+x.id+'" aria-label="Delete request">'+ic("trash",16)+'</button>':(x.status==="pending"?'<button class="danger" data-act="lvdel" data-id="'+x.id+'">Cancel request</button>':'');
+    h+='<div class="card fade"><div class="row"><div><h3>'+(cr?esc(x.name)+(x.roll?' · Roll '+esc(x.roll):''):fmtDay(x.from_date)+' – '+fmtDay(x.to_date))+'</h3><div class="fl"><span class="tag leave">'+esc(x.kind||"Personal")+'</span>'+(cr?gchip(x.group_name)+'<span class="meta">'+fmtDay(x.from_date)+' – '+fmtDay(x.to_date)+'</span>':'')+'<span class="meta">'+d+' day'+(d>1?'s':'')+'</span></div></div>'+lvTag(x.status)+'</div><div class="meta" style="margin-top:8px;font-size:14px">'+esc(x.reason)+'</div>'+(x.note?'<div class="meta" style="margin-top:6px">CR note: '+esc(x.note)+'</div>':'')+(btns?'<div class="seg" style="margin-top:12px">'+btns+'</div>':'')+'</div>';
   });
+  return h;
+}
+
+/* ---------- account ---------- */
+async function account(){
+  var cr=me.role==="cr",R=await Promise.all([cr?api("GET","/settings"):null,cr?null:api("GET","/group-names").catch(function(){return ginfo})]),s=R[0];
+  if(R[1])ginfo=R[1];
+  var h='<div class="card"><div class="row nw" style="justify-content:flex-start;gap:16px">'+avatar(me.name,me.group_name,56)+'<div><h3 style="font-size:18px">'+esc(me.name)+'</h3><span class="meta">@'+esc(me.username)+' · '+(cr?"CR / teacher":"Student")+'</span>'+(cr?'':'<div style="margin-top:6px">'+gchip(me.group_name)+'</div>')+'</div></div></div>';
+  h+='<div class="card"><h3 style="margin-bottom:10px">Appearance</h3><div class="sw" style="margin:0">'+[["auto","Auto"],["light","Light"],["dark","Dark"]].map(function(t){return '<button class="'+(themePref===t[0]?'on':'')+'" data-act="themepref" data-v="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div></div>';
+  h+='<div class="card"><h3 style="margin-bottom:8px">My details</h3><label class="lbl" for="pn">Name</label><input class="field" id="pn" value="'+esc(me.name)+'">'+(cr?'':'<div class="grid2"><div><label class="lbl" for="pgs">Group</label>'+groupPicker("pg",me.group_name,ginfo)+'</div><div><label class="lbl" for="pr">Roll number</label><input class="field" id="pr" value="'+esc(me.roll)+'"></div></div>')+'<button class="btn" data-act="saveprof">Save details</button></div>';
+  if(cr){
+    cfg=s;
+    h+='<div class="card"><h3>Attendance rules</h3><div class="meta" style="margin-bottom:10px">Students below this percentage are flagged everywhere, and get “attend the next N classes” advice.</div><div class="row nw"><input class="field" id="minp" type="number" min="1" max="100" value="'+s.min_pct+'" style="margin:0;max-width:120px"><span class="meta">% minimum attendance</span><button class="btn ghost sm" data-act="savemin" style="margin-left:auto">Save</button></div>'+
+      '<div class="row" style="padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)"><div><b style="font-weight:600">Students can create new groups</b><div class="meta">When off, students must pick a group you created.</div></div><button class="tog'+(s.group_create?' on':'')+'" data-act="grpcreate" role="switch" aria-checked="'+s.group_create+'" aria-label="Students can create groups"></button></div></div>';
+    h+='<div class="card"><div class="row"><div><h3>Maintenance mode</h3><div class="meta">'+(s.maint?'On: students see a maintenance screen':'Off: portal is live')+'</div></div><button class="tog'+(s.maint?' on':'')+'" data-act="maint" role="switch" aria-checked="'+s.maint+'" aria-label="Maintenance mode"></button></div><label class="lbl" style="margin-top:14px" for="mm">Message shown to students</label><textarea class="field" id="mm" rows="3">'+esc(s.message)+'</textarea><button class="btn ghost" data-act="savemsg">Save message</button></div>';
+    h+='<div class="card"><h3>Student portal sections</h3><div class="meta" style="margin-bottom:6px">Turn sections on or off for students. CRs always see everything.</div>'+[["timetable","Timetable"],["resources","Resources"],["exams","Exams and marks"],["leaves","Leave requests"]].map(function(x){var on=(s.features||{})[x[0]]!==false;return '<div class="row" style="padding:9px 0;border-top:1px solid var(--line)"><span style="font-weight:600">'+x[1]+'</span><button class="tog'+(on?' on':'')+'" data-act="feat" data-f="'+x[0]+'" data-on="'+(on?1:0)+'" role="switch" aria-checked="'+on+'" aria-label="'+x[1]+'"></button></div>'}).join("")+'</div>';
+  }
+  h+='<div class="card"><h3 style="margin-bottom:8px">Change password</h3><input class="field" id="cp" type="password" placeholder="Current password" autocomplete="current-password"><input class="field" id="np" type="password" placeholder="New password (6+ characters)" autocomplete="new-password"><button class="btn ghost" data-act="chpw">Update password</button></div><button class="btn ghost danger" data-act="logout">'+ic("out",18)+'Log out</button>';
   return h;
 }
 
 /* ---------- shell ---------- */
 var VIEWS={Home:home,Assignments:assignments,Attendance:attendance,Groups:groups,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
-var META={Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Groups:["Groups","Created automatically from each student’s group name",'cap'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'send'],Report:["Reports","Attendance by subject and group",'chart'],Students:["Students","Accounts, groups and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
+var META={Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Groups:["Groups","Create groups and see how each one is doing",'cap'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject and group",'chart'],Students:["Students","Accounts, groups and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
 function tabsFor(){
   var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves"},t=["Home","Attendance","Groups"];
   if(cr)t.push("Report");
@@ -540,101 +796,156 @@ function tabsFor(){
   t.push("Account");
   return {list:t,FT:FT,F:F};
 }
-async function render(){
+function drawShell(){
+  var T=tabsFor(),isCR=me.role==="cr",key=[tab,me.name,me.group_name,JSON.stringify(cfg.features),pend,effTheme()].join("|");
+  if(key===shellKey)return;shellKey=key;
+  var label=function(t){return META[t][0]+(isCR&&T.FT[t]&&T.F[T.FT[t]]===false?" (off)":"")};
+  var tbtn='<button class="themebtn" data-act="theme" title="Switch light / dark" aria-label="Switch light or dark theme">'+ic(effTheme()==="dark"?"sun":"moon",18)+'</button>';
+  $("side").innerHTML='<div class="brand"><span class="logo">'+ic("cap",22)+'</span>Class Portal</div><nav class="navs" aria-label="Main">'+T.list.map(function(t){return '<button class="navb" data-act="tab" data-t="'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+ic(META[t][2],20)+label(t)+(isCR&&t==="Leave"&&pend?'<small class="dot">'+pend+'</small>':'')+'</button>'}).join("")+'</nav>'+
+    '<div class="me">'+avatar(me.name,me.group_name,38)+'<div style="min-width:0"><b>'+esc(me.name)+'</b><span class="sub">'+(isCR?"CR / teacher":esc(me.group_name||"Student"))+'</span></div>'+tbtn+'<button class="out" data-act="logout" title="Log out" aria-label="Log out">'+ic("out",18)+'</button></div>';
+  $("top").innerHTML='<div class="brand"><span class="logo">'+ic("cap",20)+'</span>Class Portal</div><div style="display:flex;align-items:center;gap:6px">'+tbtn+avatar(me.name,me.group_name,36)+'</div>';
+  var main=T.list.slice(0,4),more=T.list.slice(4),onMore=more.indexOf(tab)>=0;
+  $("dock").innerHTML=main.map(function(t){return '<button data-act="tab" data-t="'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+ic(META[t][2],22)+META[t][0].split(" ")[0]+'</button>'}).join("")+'<button data-act="opensheet"'+(onMore?' aria-current="page"':'')+'>'+ic("more",22)+'More'+(isCR&&pend?' <small style="color:var(--absent)">●</small>':'')+'</button>';
+  $("sheet").className="sheet"+(sheetOpen?" open":"");
+  $("sheet").innerHTML='<div class="panel" data-stop="1"><div class="grab"></div><div class="grid">'+more.map(function(t){return '<button data-act="tab" data-t="'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+ic(META[t][2],24)+META[t][0].split(" ")[0]+'</button>'}).join("")+'<button data-act="logout">'+ic("out",24)+'Log out</button></div></div>';
+}
+async function render(skel){
   var my=++seq,v=$("view"),sh=$("shell");
-  if(!me){sh.className="shell guest";$("side").innerHTML=$("top").innerHTML=$("dock").innerHTML=$("sheet").innerHTML="";v.innerHTML=authView();return}
-  if(me.role!=="cr"){try{cfg=await api("GET","/settings")}catch(e){}if(my!==seq)return}
-  if(me.role!=="cr"&&cfg.maint){sh.className="shell guest";$("side").innerHTML=$("top").innerHTML=$("dock").innerHTML="";v.innerHTML=maintView();return}
+  if(!me){sh.className="shell guest";$("side").innerHTML=$("top").innerHTML=$("dock").innerHTML=$("sheet").innerHTML="";shellKey="";v.innerHTML=authView();return}
+  if(me.role!=="cr"&&skel){try{cfg=await api("GET","/settings")}catch(e){}if(my!==seq)return}
+  if(me.role!=="cr"&&cfg.maint){sh.className="shell guest";$("side").innerHTML=$("top").innerHTML=$("dock").innerHTML="";shellKey="";v.innerHTML=maintView();return}
   sh.className="shell";
   var T=tabsFor(),isCR=me.role==="cr";
   if(T.list.indexOf(tab)<0)tab="Home";
-  var label=function(t){return META[t][0]+(isCR&&T.FT[t]&&T.F[T.FT[t]]===false?" (off)":"")};
-  $("side").innerHTML='<div class="brand"><span class="logo">'+ic("cap",22)+'</span>Class Portal</div><nav class="navs" aria-label="Main">'+T.list.map(function(t){return '<button class="navb" data-act="tab" data-t="'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+ic(META[t][2],20)+label(t)+'</button>'}).join("")+'</nav>'+
-    '<div class="me">'+avatar(me.name,me.group_name,38)+'<div style="min-width:0"><b>'+esc(me.name)+'</b><span class="sub">'+(isCR?"CR / teacher":esc(me.group_name||"Student"))+'</span></div><button class="out" data-act="logout" title="Log out" aria-label="Log out">'+ic("out",18)+'</button></div>';
-  $("top").innerHTML='<div class="brand"><span class="logo">'+ic("cap",20)+'</span>Class Portal</div>'+avatar(me.name,me.group_name,36);
-  var main=T.list.slice(0,4),more=T.list.slice(4),onMore=more.indexOf(tab)>=0;
-  $("dock").innerHTML=main.map(function(t){return '<button data-act="tab" data-t="'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+ic(META[t][2],22)+META[t][0].split(" ")[0]+'</button>'}).join("")+'<button data-act="opensheet"'+(onMore?' aria-current="page"':'')+'>'+ic("more",22)+'More</button>';
-  $("sheet").className="sheet"+(sheetOpen?" open":"");
-  $("sheet").innerHTML='<div class="panel" data-stop="1"><div class="grab"></div><div class="grid">'+more.map(function(t){return '<button data-act="tab" data-t="'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+ic(META[t][2],24)+META[t][0].split(" ")[0]+'</button>'}).join("")+'<button data-act="logout">'+ic("out",24)+'Log out</button></div></div>';
+  drawShell();
+  var head=(tab==="Home"||(tab==="Exams"&&mexam))?'':'<div class="ph"><h1>'+META[tab][0]+'</h1><p>'+(tab==="Groups"&&!isCR?"Your group and how it is doing in each subject":tab==="Attendance"&&!isCR?"Your attendance in every subject":META[tab][1])+'</p></div>';
+  var banner=cfg.maint&&isCR?'<div class="banner">'+ic("tool",20)+'Maintenance mode is on. Students currently see the maintenance screen.</div>':'';
+  if(skel)v.innerHTML=banner+head+'<div id="vb">'+skeleton()+'</div>';
+  if(isCR&&skel&&tab!=="Home"&&tab!=="Leave")api("GET","/summary").then(function(s){if(s.pending_leaves!==pend){pend=s.pending_leaves;drawShell()}}).catch(function(){});
   try{
     var h=await VIEWS[tab]();if(my!==seq)return;
-    var head=(tab==="Home"||(tab==="Exams"&&mexam))?'':'<div class="ph"><h1>'+META[tab][0]+'</h1><p>'+(tab==="Groups"&&!isCR?"Your group and how it is doing in each subject":tab==="Attendance"&&!isCR?"Your attendance in every subject":META[tab][1])+'</p></div>';
-    v.innerHTML=(cfg.maint?'<div class="banner">'+ic("tool",20)+'Maintenance mode is on. Students currently see the maintenance screen.</div>':'')+head+h;
+    drawShell();
+    v.innerHTML=banner+head+'<div id="vb"'+(skel?' class="fade"':'')+'>'+h+'</div>';
   }catch(e){if(my===seq)fail(e)}
 }
 
 /* ---------- events ---------- */
+function setGroupUI(sel){var t=$(sel.dataset.gp+"t");if(t){t.style.display=sel.value==="__new"?"block":"none";if(sel.value==="__new")t.focus()}}
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;
   if(b.dataset.act==="closesheet"&&e.target.closest("[data-stop]")&&e.target.closest("[data-act]")===b)return;
   var a=b.dataset.act,id=b.dataset.id;
   act(async function(){
-    if(a==="tab"){tab=b.dataset.t;mexam=null;sheetOpen=false;window.scrollTo(0,0);return render()}
+    if(a==="tab"){tab=b.dataset.t;mexam=null;gedit=null;sheetOpen=false;window.scrollTo(0,0);return render(true)}
     if(a==="opensheet"){sheetOpen=true;$("sheet").className="sheet open";return}
     if(a==="closesheet"){sheetOpen=false;$("sheet").className="sheet";return}
-    if(a==="mode"){mode=b.dataset.m;return render()}
+    if(a==="theme"){setTheme(effTheme()==="dark"?"light":"dark");shellKey="";drawShell();return tab==="Account"?render():undefined}
+    if(a==="themepref"){setTheme(b.dataset.v);shellKey="";return render()}
+    if(a==="mode"){mode=b.dataset.m;if(mode==="signup"){try{ginfo=await api("GET","/group-names")}catch(er){}}return render()}
     if(a==="login"||a==="signup"){
       $("aerr").textContent="";
       try{
-        var r=a==="login"?await api("POST","/login",{username:val("un"),password:$("pw").value}):await api("POST","/register",{name:val("rn"),group_name:val("rg"),roll:val("rr"),code:val("rc"),username:val("un"),password:$("pw").value});
-        me=r.user;cfg=r.settings;tab="Home";return render();
+        var r=a==="login"?await api("POST","/login",{username:val("un"),password:$("pw").value}):await api("POST","/register",{name:val("rn"),group_name:readGroup("rg"),roll:val("rr"),code:val("rc"),username:val("un"),password:$("pw").value});
+        me=r.user;cfg=r.settings;tab="Home";shellKey="";return render(true);
       }catch(er){
         if(er.status===503&&er.data&&er.data.error==="maintenance"){cfg.maint=true;cfg.message=er.data.message}
         $("aerr").textContent=er.status===503?"The portal is under maintenance. "+(cfg.message||""):er.message;return;
       }
     }
-    if(a==="logout"){await api("POST","/logout",{});me=null;mode="login";sheetOpen=false;return render()}
+    if(a==="logout"){await api("POST","/logout",{});me=null;mode="login";sheetOpen=false;lastAtt=lastRep=lastStu=lastMe=null;return render(true)}
+    /* home / announcements / assignments */
     if(a==="tick"){await api("POST","/assignments/"+id+"/done",{done:b.checked});return render()}
-    if(a==="postann"){if(!val("at"))return toast("Add a title");await api("POST","/announcements",{title:val("at"),body:val("ab")});return render()}
-    if(a==="delann"){await api("DELETE","/announcements/"+id);return render()}
+    if(a==="postann"){if(!val("at"))return toast("Add a title");await api("POST","/announcements",{title:val("at"),body:val("ab"),pinned:$("apin").checked});toast("Posted");return render()}
+    if(a==="pinann"){await api("PUT","/announcements/"+id+"/pin",{pinned:b.dataset.p==="1"});return render()}
+    if(a==="delann"){if(!await confirmD("Delete announcement?","Students will no longer see it."))return;await api("DELETE","/announcements/"+id);return render()}
     if(a==="postasg"){if(!val("gt"))return toast("Add a title");await api("POST","/assignments",{title:val("gt"),subject:val("gs"),due:val("gd")});return render()}
-    if(a==="delasg"){if(!confirm("Delete this assignment?"))return;await api("DELETE","/assignments/"+id);return render()}
+    if(a==="delasg"){if(!await confirmD("Delete assignment?","This removes it for everyone."))return;await api("DELETE","/assignments/"+id);return render()}
+    /* attendance (CR) */
     if(a==="pick"){asub=id;return render()}
-    if(a==="manage"){manage=!manage;return render()}
-    if(a==="gfilter"){agrp=b.dataset.g;return render()}
-    if(a==="mark"){var o0={};o0[b.dataset.sid]=b.dataset.v;await api("PUT","/attendance",{date:adate,subject_id:asub,marks:o0});return render()}
-    if(a==="gmark"){var o2={};(lastAtt?lastAtt.students:[]).forEach(function(s){if(gkey(s.group_name)===b.dataset.g)o2[s.id]=b.dataset.v});await api("PUT","/attendance",{date:adate,subject_id:asub,marks:o2});return render()}
-    if(a==="allp"){var o={};(lastAtt?lastAtt.students:[]).forEach(function(s){if(!agrp||gkey(s.group_name)===agrp)o[s.id]="P"});await api("PUT","/attendance",{date:adate,subject_id:asub,marks:o});return render()}
+    if(a==="manage"){manage=!manage;return repaintAtt()}
+    if(a==="gfilter"){agrp=b.dataset.g;return repaintAtt()}
+    if(a==="mark"){var sid=b.dataset.sid,v=b.dataset.v;return setMarks(Object.fromEntries([[sid,lastAtt.marks[sid]===v?"":v]]))}
+    if(a==="clr")return setMarks(Object.fromEntries([[b.dataset.sid,""]]));
+    if(a==="gmark")return setMarks(bulkMap(function(s){return gkey(s.group_name)===b.dataset.g},b.dataset.v));
+    if(a==="allp")return setMarks(bulkMap(function(s){return !agrp||gkey(s.group_name)===agrp},"P"));
+    if(a==="applyleave"){var rr=await api("POST","/attendance/apply-leaves",{date:adate,subject_id:asub});toast(rr.count+" student"+(rr.count===1?"":"s")+" marked on leave");return render()}
+    if(a==="dprev"){adate=shiftDay(adate,-1);return render()}
+    if(a==="dnext"){if(adate>=today())return;adate=shiftDay(adate,1);return render()}
     if(a==="addsub"){var n=val("ns");if(!n)return toast("Enter a subject name");var rs=await api("POST","/subjects",{name:n});asub=rs.id;return render()}
-    if(a==="delsub"){if(!confirm("Delete "+b.dataset.n+" and all its attendance records?"))return;await api("DELETE","/subjects/"+id);if(String(asub)===String(id))asub=null;if(String(rsub)===String(id))rsub="";return render()}
-    if(a==="genrep"){var f=val("rf"),t=val("rt");if(f&&t&&f>t)return toast("Start date must be before end date");rfrom=f||rfrom;rto=t||rto;rsub=val("rs");rgrp=val("rg2");return render()}
-    if(a==="csv"){if(!lastRep)return;var u=URL.createObjectURL(new Blob(["\ufeff"+makeCsv(lastRep)],{type:"text/csv;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download="attendance-"+lastRep.from+"-to-"+lastRep.to+".csv";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);return}
-    if(a==="print"){window.print();return}
-    if(a==="clr"){var o1={};o1[b.dataset.sid]="";await api("PUT","/attendance",{date:adate,subject_id:asub,marks:o1});return render()}
+    if(a==="delsub"){if(!await confirmD("Delete "+b.dataset.n+"?","All its attendance records will be deleted too."))return;await api("DELETE","/subjects/"+id);if(String(asub)===String(id))asub=null;if(String(rsub)===String(id))rsub="";return render()}
     if(a==="editsess"){adate=b.dataset.d;asub=b.dataset.s;window.scrollTo(0,0);return render()}
-    if(a==="delsess"){if(!confirm("Delete all "+b.dataset.n+" attendance for "+b.dataset.d+"?"))return;await api("DELETE","/attendance?date="+b.dataset.d+"&subject_id="+b.dataset.s);return render()}
+    if(a==="delsess"){if(!await confirmD("Delete this session?","All "+b.dataset.n+" attendance for "+b.dataset.d+" will be removed."))return;await api("DELETE","/attendance?date="+b.dataset.d+"&subject_id="+b.dataset.s);return render()}
+    /* student calendar */
+    if(a==="calnav"){var y=+cmonth.slice(0,4),m=+cmonth.slice(5,7)+(+b.dataset.d);var dd=new Date(y,m-1,1);cmonth=dd.getFullYear()+"-"+pad(dd.getMonth()+1);cday="";$("calcard").innerHTML=calHtml();return}
+    if(a==="calday"){cday=cday===b.dataset.d?"":b.dataset.d;$("calcard").innerHTML=calHtml();return}
+    /* groups */
+    if(a==="mkgrp"){if(!val("ngn"))return toast("Enter a group name");var g=await api("POST","/groups",{name:val("ngn"),description:val("ngd")});gedit=g.id;toast("Group created. Add its students below.");return render()}
+    if(a==="editgrp"){gedit=gedit===+id?null:+id;return render()}
+    if(a==="savegrp"){if(!val("gn"))return toast("Enter a group name");await api("PUT","/groups/"+id,{name:val("gn"),description:val("gdsc")});toast("Group saved");return render()}
+    if(a==="delgrp"){if(!await confirmD("Delete group “"+b.dataset.n+"”?","Its students stay in the class but will have no group. Attendance records are kept."))return;await api("DELETE","/groups/"+id);gedit=null;return render()}
+    if(a==="addmem"){var u=val("gadd");if(!u)return;await api("PUT","/groups/"+id+"/members",{add:[+u]});return render()}
+    if(a==="rmmem"){await api("PUT","/groups/"+b.dataset.g+"/members",{remove:[+id]});return render()}
+    /* reports */
+    if(a==="preset"){var p=b.dataset.p,t=today();rto=t;rfrom=p==="week"?shiftDay(t,-((new Date().getDay()+6)%7)):p==="month"?t.slice(0,8)+"01":p==="30"?shiftDay(t,-29):"2000-01-01";return render()}
+    if(a==="rview"){if(b.disabled)return;rview=b.dataset.v;return render()}
+    if(a==="ronly"){ronly=!ronly;return render()}
+    if(a==="csv"){if(!lastRep)return;var u2=URL.createObjectURL(new Blob(["\ufeff"+makeCsv(lastRep)],{type:"text/csv;charset=utf-8"})),l=document.createElement("a");l.href=u2;l.download="attendance-"+lastRep.from+"-to-"+lastRep.to+".csv";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u2)},2000);return}
+    if(a==="print"){window.print();return}
+    /* timetable / resources / exams */
     if(a==="addtt"){await api("POST","/timetable",{day:val("td"),start:val("ts"),finish:val("te"),subject_id:val("tsub"),title:val("ttl"),room:val("trm"),teacher:val("ttc")});return render()}
     if(a==="deltt"){await api("DELETE","/timetable/"+id);return render()}
     if(a==="addres"){await api("POST","/resources",{title:val("rt1"),url:val("ru"),subject_id:val("rsb")});return render()}
-    if(a==="delres"){if(!confirm("Delete this resource?"))return;await api("DELETE","/resources/"+id);return render()}
+    if(a==="delres"){if(!await confirmD("Delete resource?","Students will no longer see this link."))return;await api("DELETE","/resources/"+id);return render()}
     if(a==="addexam"){await api("POST","/exams",{title:val("et"),subject_id:val("esb"),date:val("ed"),max_marks:val("em")});return render()}
-    if(a==="delexam"){if(!confirm("Delete "+b.dataset.n+" and all its marks?"))return;await api("DELETE","/exams/"+id);return render()}
-    if(a==="marks"){mexam=id;return render()}
-    if(a==="backexam"){mexam=null;return render()}
+    if(a==="delexam"){if(!await confirmD("Delete "+b.dataset.n+"?","All its marks will be deleted too."))return;await api("DELETE","/exams/"+id);return render()}
+    if(a==="marks"){mexam=id;return render(true)}
+    if(a==="backexam"){mexam=null;return render(true)}
     if(a==="savemarks"){var sc={};document.querySelectorAll(".sc").forEach(function(i){sc[i.dataset.uid]=i.value.trim()});await api("PUT","/exams/"+mexam+"/marks",{scores:sc});return toast("Marks saved")}
-    if(a==="reqleave"){await api("POST","/leaves",{from_date:val("lf"),to_date:val("lt"),reason:val("lr")});toast("Request sent");return render()}
-    if(a==="lvok"||a==="lvno"){var nt=prompt("Note for the student (optional):","");if(nt===null)return;await api("PUT","/leaves/"+id,{status:a==="lvok"?"approved":"rejected",note:nt});return render()}
-    if(a==="lvdel"){if(!confirm("Delete this request?"))return;await api("DELETE","/leaves/"+id);return render()}
-    if(a==="feat"){var fo={};fo[b.dataset.f]=b.dataset.on!=="1";cfg=await api("PUT","/settings",{features:fo});return render()}
-    if(a==="addstu"){await api("POST","/students",{name:val("sn"),group_name:val("sg"),roll:val("sr"),username:val("su"),password:$("sp").value,role:val("sl")});toast("Account added");return render()}
-    if(a==="setgrp"){var gn=prompt("Group name for "+b.dataset.n+" (leave empty for no group):",b.dataset.g||"");if(gn===null)return;await api("PUT","/students/"+id+"/group",{group_name:gn});toast("Group updated");return render()}
-    if(a==="resetpw"){var pw=prompt("New password for "+b.dataset.n+" (6+ characters):");if(!pw)return;await api("POST","/students/"+id+"/password",{password:pw});return toast("Password updated")}
-    if(a==="delstu"){if(!confirm("Remove "+b.dataset.n+" and all their records?"))return;await api("DELETE","/students/"+id);return render()}
-    if(a==="saveprof"){var rp=await api("PUT","/me",{name:val("pn"),group_name:val("pg"),roll:val("pr")});me=rp.user;toast("Details saved");return render()}
+    /* leave */
+    if(a==="reqleave"){await api("POST","/leaves",{from_date:val("lf"),to_date:val("lt"),reason:val("lr"),kind:val("lk")});toast("Request sent");return render()}
+    if(a==="lfil"){lfil=b.dataset.v;return render()}
+    if(a==="lvok"||a==="lvno"){var ok=a==="lvok",nt=await dialog({title:ok?"Approve leave":"Reject leave",text:ok?"These days will show as “On leave” and won’t count against the student.":"The student will see your note.",fields:[{label:"Note for the student (optional)",type:"textarea"}],ok:ok?"Approve":"Reject",danger:!ok});if(!nt)return;await api("PUT","/leaves/"+id,{status:ok?"approved":"rejected",note:nt[0]});toast(ok?"Approved":"Rejected");return render()}
+    if(a==="lvdel"){if(!await confirmD("Delete this request?",""))return;await api("DELETE","/leaves/"+id);return render()}
+    /* students / account / settings */
+    if(a==="toggleadd"){showAdd=!showAdd;return repaintStu()}
+    if(a==="ssort"){ssort=b.dataset.v;return repaintStu()}
+    if(a==="addstu"){await api("POST","/students",{name:val("sn"),group_name:val("sg"),roll:val("sr"),username:val("su"),password:$("sp").value,role:val("sl")});toast("Account added");showAdd=false;return render()}
+    if(a==="setgrp"){var gn=await dialog({title:"Group for "+b.dataset.n,text:"Pick an existing group name or type a new one. Leave empty for no group.",fields:[{label:"Group name",value:b.dataset.g||"",placeholder:ginfo.names.slice(0,3).join(", ")}],ok:"Save"});if(!gn)return;await api("PUT","/students/"+id+"/group",{group_name:gn[0]});toast("Group updated");return render()}
+    if(a==="resetpw"){var pw=await dialog({title:"New password for "+b.dataset.n,fields:[{label:"Password (6+ characters)",type:"password"}],ok:"Update"});if(!pw||!pw[0])return;await api("POST","/students/"+id+"/password",{password:pw[0]});return toast("Password updated")}
+    if(a==="delstu"){if(!await confirmD("Remove "+b.dataset.n+"?","Their attendance, marks and leave records will be deleted."))return;await api("DELETE","/students/"+id);return render()}
+    if(a==="saveprof"){var rp=await api("PUT","/me",{name:val("pn"),group_name:readGroup("pg"),roll:val("pr")});me=rp.user;toast("Details saved");return render()}
     if(a==="maint"){await api("PUT","/settings",{maint:!cfg.maint});return render()}
     if(a==="savemsg"){await api("PUT","/settings",{message:val("mm")});return toast("Message saved")}
+    if(a==="savemin"){cfg=await api("PUT","/settings",{min_pct:val("minp")});toast("Minimum attendance set to "+cfg.min_pct+"%");return render()}
+    if(a==="grpcreate"){cfg=await api("PUT","/settings",{group_create:!cfg.group_create});return render()}
+    if(a==="feat"){var fo={};fo[b.dataset.f]=b.dataset.on!=="1";cfg=await api("PUT","/settings",{features:fo});shellKey="";return render()}
     if(a==="chpw"){await api("POST","/me/password",{current:$("cp").value,password:$("np").value});$("cp").value="";$("np").value="";return toast("Password updated")}
-  });
+  },b);
+});
+document.addEventListener("input",function(e){
+  var id=e.target.id;
+  if(id==="asr"){asearch=e.target.value;repaintAtt()}
+  else if(id==="ssr"){ssearch=e.target.value;repaintStu()}
 });
 document.addEventListener("change",function(e){
-  if(e.target.id==="adate"&&e.target.value){adate=e.target.value;render()}
+  var t=e.target,id=t.id;
+  if(t.dataset&&t.dataset.gp)return setGroupUI(t);
+  if(id==="adate"&&t.value){adate=t.value>today()?today():t.value;render()}
+  else if(id==="rs"||id==="rg2"||id==="rf"||id==="rt"){
+    var f=val("rf"),to=val("rt");if(f&&to&&f>to)return toast("Start date must be before end date");
+    rfrom=f||rfrom;rto=to||rto;rsub=val("rs");rgrp=val("rg2");render();
+  }
 });
 document.addEventListener("keydown",function(e){
-  if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;
+  if(e.key!=="Enter"||e.target.tagName!=="INPUT"||e.target.type==="search")return;
   var c=e.target.closest(".card,.auth-box"),b=c&&c.querySelector('.btn:not(.ghost):not(.sm)[data-act]:not([data-act="mode"])');
   if(b)b.click();
 });
-(async function(){try{var r=await api("GET","/me");me=r.user;cfg=r.settings}catch(e){}render()})();
+(async function(){
+  try{var r=await api("GET","/me");me=r.user;cfg=r.settings}catch(e){}
+  render(true);
+})();
+
 </script>
 </body>
 </html>
