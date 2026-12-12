@@ -67,10 +67,19 @@ CREATE TABLE IF NOT EXISTS leaves(
 );
 ALTER TABLE leaves ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'Personal';
 ALTER TABLE announcements ADD COLUMN IF NOT EXISTS pinned BOOLEAN NOT NULL DEFAULT false;
-CREATE TABLE IF NOT EXISTS class_groups(
-  id SERIAL PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', created_at DOUBLE PRECISION NOT NULL
+CREATE TABLE IF NOT EXISTS open_sessions(
+  id SERIAL PRIMARY KEY, subject_id INT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE, date TEXT NOT NULL, code TEXT NOT NULL,
+  opened_at DOUBLE PRECISION NOT NULL, closes_at DOUBLE PRECISION NOT NULL, late_after INT NOT NULL DEFAULT 10, closed BOOLEAN NOT NULL DEFAULT false
 );
-CREATE UNIQUE INDEX IF NOT EXISTS class_groups_name_lower ON class_groups(lower(name));
+CREATE TABLE IF NOT EXISTS custom_lists(
+  id SERIAL PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL DEFAULT 'tick' CHECK(kind IN ('tick','marks','text')),
+  max_marks DOUBLE PRECISION, due TEXT NOT NULL DEFAULT '', self_mark BOOLEAN NOT NULL DEFAULT false, created_at DOUBLE PRECISION NOT NULL
+);
+CREATE TABLE IF NOT EXISTS custom_list_items(
+  list_id INT NOT NULL REFERENCES custom_lists(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  done BOOLEAN NOT NULL DEFAULT false, value TEXT NOT NULL DEFAULT '', updated_at DOUBLE PRECISION NOT NULL, PRIMARY KEY(list_id,user_id)
+);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS throttle(key TEXT PRIMARY KEY, n INT NOT NULL, t DOUBLE PRECISION NOT NULL);
 `;
@@ -97,8 +106,6 @@ function init() {
     if (!(await one("SELECT 1 AS x FROM pg_constraint WHERE conname='attendance_status_check' AND pg_get_constraintdef(oid) LIKE '%''E''%'"))) {
       await exec("ALTER TABLE attendance DROP CONSTRAINT IF EXISTS attendance_status_check; ALTER TABLE attendance ADD CONSTRAINT attendance_status_check CHECK(status IN ('P','A','L','E'));");
     }
-    // groups that students typed earlier become real groups
-    await q("INSERT INTO class_groups(name,created_at) SELECT DISTINCT ON (lower(group_name)) group_name, $1 FROM users WHERE group_name<>'' AND NOT EXISTS (SELECT 1 FROM class_groups c WHERE lower(c.name)=lower(users.group_name)) ORDER BY lower(group_name), id ON CONFLICT DO NOTHING", [Date.now()]);
     const hasCR = await one("SELECT 1 AS x FROM users WHERE role='cr' LIMIT 1");
     if (!hasCR) {
       const pw = process.env.ADMIN_PASSWORD;
@@ -114,7 +121,7 @@ async function settings() {
   const rows = await q("SELECT key,value FROM settings");
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   const mp = parseInt(m.min_pct, 10);
-  return { maint: m.maint === "1", message: m.message || DEFAULT_MSG, min_pct: mp >= 1 && mp <= 100 ? mp : 75, group_create: m.group_create !== "0", features: Object.fromEntries(FEATURES.map((f) => [f, m["feat_" + f] !== "0"])) };
+  return { maint: m.maint === "1", message: m.message || DEFAULT_MSG, min_pct: mp >= 1 && mp <= 100 ? mp : 75, features: Object.fromEntries(FEATURES.map((f) => [f, m["feat_" + f] !== "0"])) };
 }
 const putSet = (k, v) => q("INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [k, String(v)]);
 
@@ -132,23 +139,10 @@ app.use((req, res, next) => {
 const A = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const parseCookies = (h) => Object.fromEntries((h || "").split(";").map((s) => s.trim().split("=")).filter((a) => a[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join("="))]));
 const clean = (s, max) => String(s == null ? "" : s).trim().slice(0, max);
-const userOut = (u) => ({ id: u.id, username: u.username, name: u.name, roll: u.roll, role: u.role, group_name: u.group_name || "" });
-// Group names are matched case-insensitively; a new spelling reuses the casing of the group that already exists.
-const tidy = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, 40);
-// Returns the canonical group name (existing spelling wins). Creates the group when allowed.
-async function canonGroup(name, create) {
-  const g = tidy(name); if (!g) return "";
-  const ex = await one("SELECT name FROM class_groups WHERE lower(name)=lower($1)", [g]);
-  if (ex) return ex.name;
-  const old = await one("SELECT group_name FROM users WHERE lower(group_name)=lower($1) ORDER BY id LIMIT 1", [g]);
-  if (old) { await q("INSERT INTO class_groups(name,created_at) VALUES($1,$2) ON CONFLICT DO NOTHING", [old.group_name, Date.now()]); return old.group_name; }
-  if (!create) return null; // not allowed to create it
-  await q("INSERT INTO class_groups(name,created_at) VALUES($1,$2) ON CONFLICT DO NOTHING", [g, Date.now()]);
-  return g;
-}
-const NOGROUP = "Group does not exist. Pick one from the list or ask your CR to create it.";
-const byGroup = (a, b) => (a.group_name ? 0 : 1) - (b.group_name ? 0 : 1) || String(a.group_name).localeCompare(String(b.group_name)) || byRoll(a, b);
-const today = () => new Date().toISOString().slice(0, 10);
+const tidy = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+const userOut = (u) => ({ id: u.id, username: u.username, name: u.name, roll: u.roll, role: u.role });
+const TZ = process.env.PORTAL_TZ || "Asia/Karachi";
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d));
 const byRoll = (a, b) => String(a.roll).localeCompare(String(b.roll), undefined, { numeric: true }) || a.name.localeCompare(b.name);
 const intId = (v) => { const n = parseInt(v, 10); return Number.isInteger(n) && n > 0 && n < 2147483647 ? n : null; };
@@ -172,7 +166,7 @@ app.use("/api", A(async (req, res, next) => {
 const need = (req, res, next) => req.user ? next() : res.status(401).json({ error: "Please log in" });
 const needCR = (req, res, next) => !req.user ? res.status(401).json({ error: "Please log in" }) : req.user.role !== "cr" ? res.status(403).json({ error: "Only the CR can do this" }) : next();
 
-const OPEN = new Set(["/me", "/logout", "/settings", "/login", "/register", "/group-names"]);
+const OPEN = new Set(["/me", "/logout", "/settings", "/login", "/register"]);
 app.use("/api", A(async (req, res, next) => {
   if (req.user && req.user.role !== "cr" && !OPEN.has(req.path)) {
     const s = await settings();
@@ -214,21 +208,16 @@ app.post("/api/login", A(async (req, res) => {
 }));
 app.post("/api/register", A(async (req, res) => {
   if (CLASS_CODE && clean(req.body.code, 80) !== CLASS_CODE) return res.status(403).json({ error: "Wrong class code" });
-  const username = clean(req.body.username, 30), name = clean(req.body.name, 80), roll = clean(req.body.roll, 20), password = String(req.body.password || ""), group = await canonGroup(req.body.group_name, (await settings()).group_create);
+  const username = clean(req.body.username, 30), name = clean(req.body.name, 80), roll = clean(req.body.roll, 20), password = String(req.body.password || "");
   if (!/^[a-z0-9._-]{3,30}$/i.test(username)) return res.status(400).json({ error: "Username: 3-30 letters, numbers, . _ -" });
   if (!name) return res.status(400).json({ error: "Enter your name" });
-  if (group === null) return res.status(400).json({ error: NOGROUP });
-  if (!group) return res.status(400).json({ error: "Choose your group" });
+  if (!roll) return res.status(400).json({ error: "Enter your roll number" });
   if (password.length < 6) return res.status(400).json({ error: "Password must be at least 6 characters" });
-  const u = await one("INSERT INTO users(username,name,roll,role,pass_hash,created_at,group_name) VALUES($1,$2,$3,'student',$4,$5,$6) ON CONFLICT DO NOTHING RETURNING *",
-    [username, name, roll, bcrypt.hashSync(password, 10), Date.now(), group]);
+  const u = await one("INSERT INTO users(username,name,roll,role,pass_hash,created_at) VALUES($1,$2,$3,'student',$4,$5) ON CONFLICT DO NOTHING RETURNING *",
+    [username, name, roll, bcrypt.hashSync(password, 10), Date.now()]);
   if (!u) return res.status(409).json({ error: "That username is taken" });
   setCookie(req, res, u.id);
   res.json({ user: userOut(u), settings: await settings() });
-}));
-app.get("/api/group-names", A(async (req, res) => {
-  const s = await settings();
-  res.json({ names: (await q("SELECT name FROM class_groups ORDER BY lower(name)")).map((r) => r.name), can_create: s.group_create });
 }));
 app.post("/api/logout", (req, res) => { res.clearCookie("token", { path: "/" }); res.json({ ok: true }); });
 app.get("/api/me", A(async (req, res) => res.json({ user: req.user ? userOut(req.user) : null, settings: await settings() })));
@@ -237,16 +226,13 @@ app.put("/api/settings", needCR, A(async (req, res) => {
   if (req.body.maint !== undefined) await putSet("maint", req.body.maint ? "1" : "0");
   if (req.body.message !== undefined) await putSet("message", clean(req.body.message, 300) || DEFAULT_MSG);
   if (req.body.min_pct !== undefined) { const n = parseInt(req.body.min_pct, 10); if (!(n >= 1 && n <= 100)) return res.status(400).json({ error: "Minimum attendance must be between 1 and 100" }); await putSet("min_pct", n); }
-  if (typeof req.body.group_create === "boolean") await putSet("group_create", req.body.group_create ? "1" : "0");
   if (req.body.features && typeof req.body.features === "object") for (const f of FEATURES) if (typeof req.body.features[f] === "boolean") await putSet("feat_" + f, req.body.features[f] ? "1" : "0");
   res.json(await settings());
 }));
 app.put("/api/me", need, A(async (req, res) => {
-  const name = clean(req.body.name, 80), roll = clean(req.body.roll, 20), group = req.user.role === "cr" ? "" : await canonGroup(req.body.group_name, (await settings()).group_create);
+  const name = clean(req.body.name, 80), roll = clean(req.body.roll, 20);
   if (!name) return res.status(400).json({ error: "Enter your name" });
-  if (group === null) return res.status(400).json({ error: NOGROUP });
-  if (req.user.role !== "cr" && !group) return res.status(400).json({ error: "Choose your group" });
-  const u = await one("UPDATE users SET name=$1, roll=$2, group_name=$3 WHERE id=$4 RETURNING *", [name, roll, group, req.user.id]);
+  const u = await one("UPDATE users SET name=$1, roll=$2 WHERE id=$3 RETURNING *", [name, roll, req.user.id]);
   res.json({ user: userOut(u) });
 }));
 app.post("/api/me/password", need, A(async (req, res) => {
@@ -263,7 +249,8 @@ app.get("/api/summary", need, A(async (req, res) => {
   if (req.user.role === "cr") return res.json({ ...c, pending_leaves: (await one("SELECT COUNT(*)::int AS n FROM leaves WHERE status='pending'")).n });
   const d = await one("SELECT COUNT(*)::int AS c FROM completions WHERE user_id=$1", [req.user.id]);
   const a = await one("SELECT COALESCE(SUM(CASE WHEN status<>'A' THEN 1 ELSE 0 END),0)::int AS p, COUNT(*)::int AS t FROM attendance WHERE user_id=$1 AND status<>'E'", [req.user.id]);
-  res.json({ students: c.students, pending: Math.max(c.assignments - d.c, 0), pct: a.t ? Math.round(a.p / a.t * 100) : null });
+  const pl = await one("SELECT COUNT(*)::int AS n FROM custom_list_items i JOIN custom_lists l ON l.id=i.list_id WHERE i.user_id=$1 AND l.kind<>'marks' AND NOT i.done", [req.user.id]);
+  res.json({ students: c.students, pending: Math.max(c.assignments - d.c, 0), pending_lists: pl.n, pct: a.t ? Math.round(a.p / a.t * 100) : null });
 }));
 
 // ---------- announcements ----------
@@ -305,23 +292,23 @@ app.post("/api/assignments/:id/done", need, A(async (req, res) => {
 // ---------- students (CR) ----------
 app.get("/api/students", needCR, A(async (req, res) => {
   const total = (await one("SELECT COUNT(*)::int AS c FROM assignments")).c;
-  const rows = await q(`SELECT u.id,u.username,u.name,u.roll,u.group_name,
+  const rows = await q(`SELECT u.id,u.username,u.name,u.roll,
     (SELECT COUNT(*) FROM attendance a WHERE a.user_id=u.id AND a.status='P')::int AS present,
     (SELECT COUNT(*) FROM attendance a WHERE a.user_id=u.id AND a.status='L')::int AS late,
     (SELECT COUNT(*) FROM attendance a WHERE a.user_id=u.id AND a.status='A')::int AS absent,
     (SELECT COUNT(*) FROM attendance a WHERE a.user_id=u.id AND a.status='E')::int AS excused,
     (SELECT COUNT(*) FROM completions c WHERE c.user_id=u.id)::int AS done
     FROM users u WHERE u.role='student'`);
-  rows.sort(byGroup);
+  rows.sort(byRoll);
   res.json({ total_assignments: total, items: rows.map((r) => { const t = r.present + r.late + r.absent; return { ...r, pct: t ? Math.round((r.present + r.late) / t * 100) : null }; }) });
 }));
 app.post("/api/students", needCR, A(async (req, res) => {
-  const username = clean(req.body.username, 30), name = clean(req.body.name, 80), roll = clean(req.body.roll, 20), password = String(req.body.password || ""), group = await canonGroup(req.body.group_name, true);
+  const username = clean(req.body.username, 30), name = clean(req.body.name, 80), roll = clean(req.body.roll, 20), password = String(req.body.password || ""); 
   const role = req.body.role === "cr" ? "cr" : "student";
   if (!/^[a-z0-9._-]{3,30}$/i.test(username)) return res.status(400).json({ error: "Username: 3-30 letters, numbers, . _ -" });
   if (!name) return res.status(400).json({ error: "Enter a name" });
   if (password.length < 6) return res.status(400).json({ error: "Password must be at least 6 characters" });
-  const r = await one("INSERT INTO users(username,name,roll,role,pass_hash,created_at,group_name) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING RETURNING id", [username, name, roll, role, bcrypt.hashSync(password, 10), Date.now(), role === "cr" ? "" : group]);
+  const r = await one("INSERT INTO users(username,name,roll,role,pass_hash,created_at) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING id", [username, name, roll, role, bcrypt.hashSync(password, 10), Date.now()]);
   if (!r) return res.status(409).json({ error: "That username is taken" });
   res.json({ id: r.id });
 }));
@@ -331,9 +318,10 @@ app.post("/api/students/:id/password", needCR, A(async (req, res) => {
   const r = id && await one("UPDATE users SET pass_hash=$1 WHERE id=$2 AND role='student' RETURNING id", [bcrypt.hashSync(pw, 10), id]);
   res.status(r ? 200 : 404).json(r ? { ok: true } : { error: "Student not found" });
 }));
-app.put("/api/students/:id/group", needCR, A(async (req, res) => {
-  const id = intId(req.params.id), g = await canonGroup(req.body.group_name, true);
-  const r = id && await one("UPDATE users SET group_name=$1 WHERE id=$2 AND role='student' RETURNING id", [g, id]);
+app.put("/api/students/:id", needCR, A(async (req, res) => {
+  const id = intId(req.params.id), name = clean(req.body.name, 80), roll = clean(req.body.roll, 20);
+  if (!name) return res.status(400).json({ error: "Enter a name" });
+  const r = id && await one("UPDATE users SET name=$1, roll=$2 WHERE id=$3 AND role='student' RETURNING id", [name, roll, id]);
   res.status(r ? 200 : 404).json(r ? { ok: true } : { error: "Student not found" });
 }));
 app.delete("/api/students/:id", needCR, A(async (req, res) => {
@@ -362,10 +350,10 @@ app.get("/api/attendance", needCR, A(async (req, res) => {
   if (!sid || !subjects.some((s) => s.id === sid)) sid = subjects.length ? subjects[0].id : null;
   const marks = {};
   if (sid) (await q("SELECT user_id,status FROM attendance WHERE date=$1 AND subject_id=$2", [date, sid])).forEach((r) => { marks[r.user_id] = r.status; });
-  const students = await q("SELECT id,name,roll,group_name FROM users WHERE role='student'");
+  const students = await q("SELECT id,name,roll FROM users WHERE role='student'");
   const onLeave = {};
   (await q("SELECT DISTINCT user_id FROM leaves WHERE status='approved' AND from_date<=$1 AND to_date>=$1", [date])).forEach((r) => { onLeave[r.user_id] = true; });
-  res.json({ date, subjects, subject_id: sid, students: students.sort(byGroup), marks, on_leave: onLeave });
+  res.json({ date, subjects, subject_id: sid, students: students.sort(byRoll), marks, on_leave: onLeave });
 }));
 app.put("/api/attendance", needCR, A(async (req, res) => {
   const date = clean(req.body.date, 10), marks = req.body.marks, sid = intId(req.body.subject_id);
@@ -405,80 +393,12 @@ app.get("/api/attendance/me", need, A(async (req, res) => {
   res.json({ records, by_subject: by, pct: pctOf(tot.p, tot.l, tot.a), totals: tot });
 }));
 
-// ---------- groups (created and managed by the CR; students pick one) ----------
-const statBlock = (p, l, a, e) => ({ present: p, late: l, absent: a, excused: e, pct: pctOf(p, l, a) });
-app.get("/api/groups", need, A(async (req, res) => {
-  const cr = req.user.role === "cr", mine = (req.user.group_name || "").toLowerCase();
-  const [subjects, stu, defs, agg, sess] = await Promise.all([
-    listSubjects(),
-    q("SELECT id,name,roll,group_name FROM users WHERE role='student'"),
-    q("SELECT id,name,description FROM class_groups ORDER BY lower(name)"),
-    q(`SELECT lower(u.group_name) AS g, a.subject_id,
-      COUNT(*) FILTER (WHERE a.status='P')::int AS p, COUNT(*) FILTER (WHERE a.status='L')::int AS l, COUNT(*) FILTER (WHERE a.status='A')::int AS a, COUNT(*) FILTER (WHERE a.status='E')::int AS e
-      FROM attendance a JOIN users u ON u.id=a.user_id AND u.role='student' GROUP BY lower(u.group_name), a.subject_id`),
-    q("SELECT subject_id, COUNT(DISTINCT date)::int AS c FROM attendance GROUP BY subject_id")
-  ]);
-  const held = Object.fromEntries(sess.map((x) => [x.subject_id, x.c]));
-  const map = new Map();
-  defs.forEach((d) => map.set(d.name.toLowerCase(), { id: d.id, key: d.name.toLowerCase(), name: d.name, description: d.description, members: [] }));
-  stu.sort(byGroup).forEach((s) => {
-    const k = s.group_name.toLowerCase();
-    if (!map.has(k)) map.set(k, { id: null, key: k, name: s.group_name, description: "", members: [] });
-    map.get(k).members.push(s);
-  });
-  let groups = [...map.values()].filter((g) => g.key || g.members.length).map((g) => {
-    const by = subjects.map((sub) => { const r = agg.find((x) => x.g === g.key && x.subject_id === sub.id) || { p: 0, l: 0, a: 0, e: 0 }; return { subject_id: sub.id, subject: sub.name, classes: held[sub.id] || 0, ...statBlock(r.p, r.l, r.a, r.e) }; });
-    const t = by.reduce((x, r) => ({ p: x.p + r.present, l: x.l + r.late, a: x.a + r.absent, e: x.e + r.excused }), { p: 0, l: 0, a: 0, e: 0 });
-    return { id: g.id, name: g.name, description: g.description, size: g.members.length, pct: pctOf(t.p, t.l, t.a), on_leave: t.e, by_subject: by,
-      members: g.members.map((m) => ({ id: m.id, name: m.name, roll: m.roll })) };
-  });
-  // rank groups with data (best attendance first); done before a student's view is cut down to their own group
-  const ranked = groups.filter((g) => g.name && g.pct !== null).sort((a, b) => b.pct - a.pct);
-  ranked.forEach((g, i) => { g.rank = i + 1; g.ranked_of = ranked.length; });
-  if (!cr) groups = groups.filter((g) => mine && g.name.toLowerCase() === mine);
-  res.json({ subjects, groups, my_group: req.user.group_name || "" });
-}));
-app.post("/api/groups", needCR, A(async (req, res) => {
-  const name = tidy(req.body.name);
-  if (!name) return res.status(400).json({ error: "Enter a group name" });
-  const r = await one("INSERT INTO class_groups(name,description,created_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id", [name, clean(req.body.description, 160), Date.now()]);
-  if (!r) return res.status(409).json({ error: "That group already exists" });
-  const ids = Array.isArray(req.body.members) ? req.body.members.map(intId).filter(Boolean) : [];
-  if (ids.length) await q("UPDATE users SET group_name=$1 WHERE role='student' AND id = ANY($2::int[])", [name, ids]);
-  res.json({ id: r.id });
-}));
-app.put("/api/groups/:id", needCR, A(async (req, res) => {
-  const id = intId(req.params.id), name = tidy(req.body.name);
-  const g = id && await one("SELECT * FROM class_groups WHERE id=$1", [id]);
-  if (!g) return res.status(404).json({ error: "Group not found" });
-  if (!name) return res.status(400).json({ error: "Enter a group name" });
-  const dup = await one("SELECT 1 AS x FROM class_groups WHERE lower(name)=lower($1) AND id<>$2", [name, id]);
-  if (dup) return res.status(409).json({ error: "Another group already has that name" });
-  await q("UPDATE class_groups SET name=$1, description=$2 WHERE id=$3", [name, clean(req.body.description, 160), id]);
-  await q("UPDATE users SET group_name=$1 WHERE lower(group_name)=lower($2)", [name, g.name]);
-  res.json({ ok: true });
-}));
-app.put("/api/groups/:id/members", needCR, A(async (req, res) => {
-  const id = intId(req.params.id), g = id && await one("SELECT name FROM class_groups WHERE id=$1", [id]);
-  if (!g) return res.status(404).json({ error: "Group not found" });
-  const list = (v) => (Array.isArray(v) ? v.map(intId).filter(Boolean) : []);
-  const add = list(req.body.add), remove = list(req.body.remove);
-  if (add.length) await q("UPDATE users SET group_name=$1 WHERE role='student' AND id = ANY($2::int[])", [g.name, add]);
-  if (remove.length) await q("UPDATE users SET group_name='' WHERE role='student' AND lower(group_name)=lower($2) AND id = ANY($1::int[])", [remove, g.name]);
-  res.json({ ok: true });
-}));
-app.delete("/api/groups/:id", needCR, A(async (req, res) => {
-  const id = intId(req.params.id), g = id && await one("DELETE FROM class_groups WHERE id=$1 RETURNING name", [id]);
-  if (g) await q("UPDATE users SET group_name='' WHERE lower(group_name)=lower($1)", [g.name]);
-  res.json({ ok: true });
-}));
-
 // ---------- reports (CR) ----------
 app.get("/api/reports", needCR, A(async (req, res) => {
   const to = validDate(req.query.to) ? req.query.to : today();
   const from = validDate(req.query.from) ? req.query.from : to.slice(0, 8) + "01";
   if (from > to) return res.status(400).json({ error: "The start date must be before the end date" });
-  const sid = intId(req.query.subject_id), grp = tidy(req.query.group);
+  const sid = intId(req.query.subject_id);
   const subjects = (await listSubjects()).filter((s) => !sid || s.id === sid);
   const params = [from, to]; let w = "date>=$1 AND date<=$2";
   if (sid) { params.push(sid); w += " AND subject_id=$3"; }
@@ -487,11 +407,10 @@ app.get("/api/reports", needCR, A(async (req, res) => {
       COUNT(*) FILTER (WHERE status='P')::int AS p, COUNT(*) FILTER (WHERE status='L')::int AS l, COUNT(*) FILTER (WHERE status='A')::int AS a, COUNT(*) FILTER (WHERE status='E')::int AS e
       FROM attendance WHERE ${w} GROUP BY user_id,subject_id`, params),
     q(`SELECT subject_id, COUNT(DISTINCT date)::int AS c FROM attendance WHERE ${w} GROUP BY subject_id`, params),
-    q("SELECT id,name,roll,group_name FROM users WHERE role='student'"),
+    q("SELECT id,name,roll FROM users WHERE role='student'"),
     settings()
   ]);
-  const groups = (await q("SELECT name FROM class_groups ORDER BY lower(name)")).map((r) => r.name);
-  const students = allStu.filter((s) => !grp || s.group_name.toLowerCase() === grp.toLowerCase()).sort(byGroup);
+  const students = allStu.sort(byRoll);
   const byStu = {}, bySub = {};
   agg.forEach((r) => {
     (byStu[r.user_id] = byStu[r.user_id] || {})[r.subject_id] = r;
@@ -499,12 +418,12 @@ app.get("/api/reports", needCR, A(async (req, res) => {
   });
   const heldMap = Object.fromEntries(held.map((h) => [h.subject_id, h.c]));
   const out = {
-    from, to, subject_id: sid, group: grp, groups, min_pct: st.min_pct,
+    from, to, subject_id: sid, min_pct: st.min_pct,
     subjects: subjects.map((s) => { const x = bySub[s.id] || { p: 0, l: 0, a: 0, e: 0 }; return { id: s.id, name: s.name, classes: heldMap[s.id] || 0, avg_pct: pctOf(x.p, x.l, x.a) }; }),
     students: students.map((s) => {
       const by = {}, tot = { p: 0, l: 0, a: 0, e: 0 };
       subjects.forEach((sub) => { const r = (byStu[s.id] || {})[sub.id]; if (r) { by[sub.id] = { p: r.p, l: r.l, a: r.a, e: r.e, pct: pctOf(r.p, r.l, r.a) }; tot.p += r.p; tot.l += r.l; tot.a += r.a; tot.e += r.e; } });
-      return { id: s.id, name: s.name, roll: s.roll, group_name: s.group_name, by, total: { ...tot, pct: pctOf(tot.p, tot.l, tot.a) } };
+      return { id: s.id, name: s.name, roll: s.roll, by, total: { ...tot, pct: pctOf(tot.p, tot.l, tot.a) } };
     })
   };
   // day-by-day register for a single subject
@@ -606,7 +525,7 @@ app.put("/api/exams/:id/marks", needCR, A(async (req, res) => {
 // ---------- leave requests ----------
 app.get("/api/leaves", need, A(async (req, res) => {
   const cr = req.user.role === "cr";
-  res.json(await q(`SELECT l.id,l.from_date,l.to_date,l.reason,l.kind,l.status,l.note,l.created_at,u.name,u.roll,u.group_name FROM leaves l JOIN users u ON u.id=l.user_id
+  res.json(await q(`SELECT l.id,l.from_date,l.to_date,l.reason,l.kind,l.status,l.note,l.created_at,u.name,u.roll FROM leaves l JOIN users u ON u.id=l.user_id
     ${cr ? "" : "WHERE l.user_id=$1"} ORDER BY CASE WHEN l.status='pending' THEN 0 ELSE 1 END, l.created_at DESC LIMIT 200`, cr ? [] : [req.user.id]));
 }));
 app.post("/api/leaves", need, A(async (req, res) => {
@@ -630,6 +549,200 @@ app.delete("/api/leaves/:id", need, A(async (req, res) => {
   const id = intId(req.params.id); if (!id) return res.json({ ok: true });
   if (req.user.role === "cr") await q("DELETE FROM leaves WHERE id=$1", [id]);
   else await q("DELETE FROM leaves WHERE id=$1 AND user_id=$2 AND status='pending'", [id, req.user.id]);
+  res.json({ ok: true });
+}));
+
+// ---------- subjects: rename ----------
+app.put("/api/subjects/:id", needCR, A(async (req, res) => {
+  const id = intId(req.params.id), name = tidy(req.body.name).slice(0, 60);
+  if (!id || !(await one("SELECT 1 AS x FROM subjects WHERE id=$1", [id]))) return res.status(404).json({ error: "Subject not found" });
+  if (!name) return res.status(400).json({ error: "Enter a subject name" });
+  if (await one("SELECT 1 AS x FROM subjects WHERE lower(name)=lower($1) AND id<>$2", [name, id])) return res.status(409).json({ error: "Another subject already has that name" });
+  await q("UPDATE subjects SET name=$1 WHERE id=$2", [name, id]);
+  res.json({ ok: true });
+}));
+
+// ---------- attendance: move a whole session to another subject (and/or date) ----------
+app.put("/api/attendance/session", needCR, A(async (req, res) => {
+  const date = clean(req.body.date, 10), from = intId(req.body.from_subject_id), to = intId(req.body.to_subject_id);
+  const nd = req.body.new_date ? clean(req.body.new_date, 10) : date;
+  if (!validDate(date) || !validDate(nd) || !from || !to) return res.status(400).json({ error: "Invalid session" });
+  if (nd > today()) return res.status(400).json({ error: "Cannot move a session to a future date" });
+  if (!(await one("SELECT 1 AS x FROM subjects WHERE id=$1", [to]))) return res.status(404).json({ error: "Subject not found" });
+  if (date === nd && from === to) return res.json({ ok: true, moved: 0 });
+  const clash = await one("SELECT COUNT(*)::int AS n FROM attendance WHERE date=$1 AND subject_id=$2", [nd, to]);
+  if (clash.n && !req.body.merge) return res.status(409).json({ error: "clash", message: "That subject already has attendance on that date.", existing: clash.n });
+  const moved = await q(`WITH moved AS (DELETE FROM attendance WHERE date=$1 AND subject_id=$2 RETURNING user_id,status)
+    INSERT INTO attendance(date,subject_id,user_id,status) SELECT $3,$4,user_id,status FROM moved
+    ON CONFLICT(date,subject_id,user_id) DO UPDATE SET status=excluded.status RETURNING user_id`, [date, from, nd, to]);
+  res.json({ ok: true, moved: moved.length });
+}));
+
+// ---------- self-marking: the CR opens a session with a code, students in class enter it ----------
+const newCode = () => String(crypto.randomInt(0, 10000)).padStart(4, "0");
+const sessState = (x, now) => (x.closed ? "closed" : now > x.closes_at ? "expired" : "open");
+app.post("/api/attendance/open", needCR, A(async (req, res) => {
+  const sid = intId(req.body.subject_id), date = validDate(req.body.date) ? req.body.date : today();
+  const mins = Math.min(Math.max(parseInt(req.body.minutes, 10) || 15, 2), 180);
+  const late = Math.min(Math.max(parseInt(req.body.late_after, 10) || 0, 0), mins);
+  if (date !== today()) return res.status(400).json({ error: "Self-marking can only be opened for today" });
+  if (!sid || !(await one("SELECT 1 AS x FROM subjects WHERE id=$1", [sid]))) return res.status(400).json({ error: "Choose a subject first" });
+  await q("UPDATE open_sessions SET closed=true WHERE subject_id=$1 AND date=$2 AND NOT closed", [sid, date]);
+  const now = Date.now();
+  const r = await one("INSERT INTO open_sessions(subject_id,date,code,opened_at,closes_at,late_after) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,code", [sid, date, newCode(), now, now + mins * 60000, late]);
+  res.json({ id: r.id, code: r.code });
+}));
+app.get("/api/attendance/open", need, A(async (req, res) => {
+  const now = Date.now(), cr = req.user.role === "cr";
+  const rows = await q(`SELECT o.id,o.subject_id,s.name AS subject,o.date,o.code,o.opened_at,o.closes_at,o.late_after,o.closed,
+    (SELECT COUNT(*)::int FROM attendance a WHERE a.date=o.date AND a.subject_id=o.subject_id AND a.status IN ('P','L')) AS marked,
+    (SELECT status FROM attendance a WHERE a.date=o.date AND a.subject_id=o.subject_id AND a.user_id=$1) AS mine
+    FROM open_sessions o JOIN subjects s ON s.id=o.subject_id WHERE o.date=$2 ORDER BY o.opened_at DESC LIMIT 20`, [req.user.id, today()]);
+  const total = (await one("SELECT COUNT(*)::int AS n FROM users WHERE role='student'")).n;
+  const list = rows.map((x) => ({ id: x.id, subject_id: x.subject_id, subject: x.subject, date: x.date, opened_at: x.opened_at, closes_at: x.closes_at, late_after: x.late_after,
+    state: sessState(x, now), marked: x.marked, total, mine: x.mine || "", ...(cr ? { code: x.code } : {}) }));
+  res.json({ now, items: cr ? list : list.filter((x) => x.state === "open") });
+}));
+app.post("/api/attendance/open/:id/close", needCR, A(async (req, res) => {
+  const id = intId(req.params.id), o = id && await one("UPDATE open_sessions SET closed=true WHERE id=$1 RETURNING *", [id]);
+  if (!o) return res.status(404).json({ error: "Session not found" });
+  let absent = 0;
+  if (req.body.mark_absent) {
+    const r = await q(`INSERT INTO attendance(date,subject_id,user_id,status)
+      SELECT $1,$2,u.id, CASE WHEN EXISTS (SELECT 1 FROM leaves l WHERE l.user_id=u.id AND l.status='approved' AND l.from_date<=$1 AND l.to_date>=$1) THEN 'E' ELSE 'A' END
+      FROM users u WHERE u.role='student' ON CONFLICT(date,subject_id,user_id) DO NOTHING RETURNING user_id`, [o.date, o.subject_id]);
+    absent = r.length;
+  }
+  res.json({ ok: true, absent });
+}));
+app.post("/api/attendance/self", need, A(async (req, res) => {
+  if (req.user.role === "cr") return res.status(403).json({ error: "Only students mark themselves" });
+  const id = intId(req.body.id), code = clean(req.body.code, 8);
+  if (await throttled("self|" + req.user.id)) return res.status(429).json({ error: "Too many tries. Wait a few minutes." });
+  const o = id && await one("SELECT o.*,s.name AS subject FROM open_sessions o JOIN subjects s ON s.id=o.subject_id WHERE o.id=$1", [id]);
+  if (!o || o.closed || Date.now() > o.closes_at || o.date !== today()) return res.status(400).json({ error: "This attendance session is closed" });
+  if (code !== o.code) return res.status(400).json({ error: "Wrong code. Check the screen in class." });
+  await q("DELETE FROM throttle WHERE key=$1", ["self|" + req.user.id]);
+  const cur = await one("SELECT status FROM attendance WHERE date=$1 AND subject_id=$2 AND user_id=$3", [o.date, o.subject_id, req.user.id]);
+  if (cur && (cur.status === "P" || cur.status === "L" || cur.status === "E")) return res.json({ ok: true, status: cur.status, already: true, subject: o.subject });
+  const st = o.late_after > 0 && Date.now() > o.opened_at + o.late_after * 60000 ? "L" : "P";
+  await q(`INSERT INTO attendance(date,subject_id,user_id,status) VALUES($1,$2,$3,$4) ON CONFLICT(date,subject_id,user_id) DO UPDATE SET status=excluded.status`, [o.date, o.subject_id, req.user.id, st]);
+  res.json({ ok: true, status: st, subject: o.subject });
+}));
+
+// ---------- bulk add students (paste a list) ----------
+app.post("/api/students/bulk", needCR, A(async (req, res) => {
+  const text = String(req.body.text || "").slice(0, 20000), pw = String(req.body.password || "");
+  if (pw.length < 6) return res.status(400).json({ error: "Default password must be at least 6 characters" });
+  const hash = bcrypt.hashSync(pw, 10), made = [], skipped = [];
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 200);
+  for (const line of lines) {
+    const m = line.match(/^([A-Za-z0-9._\/-]*\d[A-Za-z0-9._\/-]*)\s*[,;\t -]\s*(.+)$/) || line.match(/^(.+?)\s*[,;\t]\s*([A-Za-z0-9._\/-]*\d[A-Za-z0-9._\/-]*)$/) && [0, line.split(/[,;\t]/)[1].trim(), line.split(/[,;\t]/)[0].trim()];
+    const roll = m ? clean(m[1], 20) : "", name = clean(m ? m[2] : line, 80);
+    if (!name) { skipped.push(line); continue; }
+    let base = (roll || name.split(" ")[0]).toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 26) || "student", uname = base, n = 1, row = null;
+    while (!row && n < 50) {
+      row = await one("INSERT INTO users(username,name,roll,role,pass_hash,created_at) VALUES($1,$2,$3,'student',$4,$5) ON CONFLICT DO NOTHING RETURNING id", [uname.length >= 3 ? uname : uname + "000", name, roll, hash, Date.now()]);
+      if (!row) uname = base + (++n);
+    }
+    if (row) made.push({ name, roll, username: uname.length >= 3 ? uname : uname + "000" }); else skipped.push(line);
+  }
+  res.json({ made, skipped });
+}));
+
+// ---------- backup (CR) ----------
+app.get("/api/export", needCR, A(async (req, res) => {
+  const [users, subjects, attendance, leaves, lists, items] = await Promise.all([
+    q("SELECT id,username,name,roll,role FROM users ORDER BY id"), q("SELECT id,name FROM subjects ORDER BY id"),
+    q("SELECT date,subject_id,user_id,status FROM attendance ORDER BY date,subject_id,user_id"), q("SELECT user_id,from_date,to_date,kind,reason,status,note FROM leaves ORDER BY id"),
+    q("SELECT id,title,description,kind,max_marks,due,self_mark FROM custom_lists ORDER BY id"), q("SELECT list_id,user_id,done,value FROM custom_list_items")
+  ]);
+  res.set("Content-Disposition", 'attachment; filename="portal-backup-' + today() + '.json"');
+  res.json({ exported: today(), users, subjects, attendance, leaves, lists, list_items: items });
+}));
+
+// ---------- custom lists (CR builds any list: submissions, fees, forms, marks...) ----------
+const LKINDS = ["tick", "marks", "text"];
+const listFields = (b) => {
+  const kind = LKINDS.includes(b.kind) ? b.kind : "tick", due = clean(b.due, 10);
+  const mm = kind === "marks" ? (b.max_marks === "" || b.max_marks == null ? 100 : Number(b.max_marks)) : null;
+  return { title: clean(b.title, 120), description: clean(b.description, 300), kind, due: validDate(due) ? due : "", max: mm, self: !!b.self_mark && kind !== "marks" };
+};
+app.get("/api/lists", need, A(async (req, res) => {
+  if (req.user.role === "cr") {
+    return res.json(await q(`SELECT l.id,l.title,l.description,l.kind,l.max_marks,l.due,l.self_mark,l.created_at,
+      (SELECT COUNT(*)::int FROM custom_list_items i WHERE i.list_id=l.id) AS members,
+      (SELECT COUNT(*)::int FROM custom_list_items i WHERE i.list_id=l.id AND (i.done OR (l.kind='marks' AND i.value<>''))) AS done
+      FROM custom_lists l ORDER BY l.created_at DESC, l.id DESC`));
+  }
+  res.json(await q(`SELECT l.id,l.title,l.description,l.kind,l.max_marks,l.due,l.self_mark,l.created_at,i.done,i.value
+    FROM custom_lists l JOIN custom_list_items i ON i.list_id=l.id AND i.user_id=$1 ORDER BY l.created_at DESC, l.id DESC`, [req.user.id]));
+}));
+app.post("/api/lists", needCR, A(async (req, res) => {
+  const f = listFields(req.body);
+  if (!f.title) return res.status(400).json({ error: "Give the list a title" });
+  if (f.kind === "marks" && !(f.max > 0 && f.max <= 1000)) return res.status(400).json({ error: "Total marks must be between 1 and 1000" });
+  const r = await one("INSERT INTO custom_lists(title,description,kind,max_marks,due,self_mark,created_at) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id", [f.title, f.description, f.kind, f.max, f.due, f.self, Date.now()]);
+  const ids = Array.isArray(req.body.members) ? req.body.members.map(intId).filter(Boolean) : null;
+  await q(`INSERT INTO custom_list_items(list_id,user_id,updated_at) SELECT $1,u.id,$2 FROM users u WHERE u.role='student' ${ids ? "AND u.id = ANY($3::int[])" : ""} ON CONFLICT DO NOTHING`, ids ? [r.id, Date.now(), ids] : [r.id, Date.now()]);
+  res.json({ id: r.id });
+}));
+app.put("/api/lists/:id", needCR, A(async (req, res) => {
+  const id = intId(req.params.id), f = listFields(req.body);
+  const cur = id && await one("SELECT kind FROM custom_lists WHERE id=$1", [id]);
+  if (!cur) return res.status(404).json({ error: "List not found" });
+  if (!f.title) return res.status(400).json({ error: "Give the list a title" });
+  if (cur.kind === "marks" && !(f.max > 0 && f.max <= 1000)) f.max = 100;
+  await q("UPDATE custom_lists SET title=$1, description=$2, due=$3, self_mark=$4, max_marks=CASE WHEN kind='marks' THEN $5 ELSE max_marks END WHERE id=$6", [f.title, f.description, f.due, cur.kind === "marks" ? false : f.self, cur.kind === "marks" ? f.max : null, id]);
+  res.json({ ok: true });
+}));
+app.delete("/api/lists/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM custom_lists WHERE id=$1", [id]); res.json({ ok: true }); }));
+app.post("/api/lists/:id/duplicate", needCR, A(async (req, res) => {
+  const id = intId(req.params.id), l = id && await one("SELECT * FROM custom_lists WHERE id=$1", [id]);
+  if (!l) return res.status(404).json({ error: "List not found" });
+  const r = await one("INSERT INTO custom_lists(title,description,kind,max_marks,due,self_mark,created_at) VALUES($1,$2,$3,$4,'',$5,$6) RETURNING id", [clean(l.title + " (copy)", 120), l.description, l.kind, l.max_marks, l.self_mark, Date.now()]);
+  await q("INSERT INTO custom_list_items(list_id,user_id,updated_at) SELECT $1,user_id,$2 FROM custom_list_items WHERE list_id=$3", [r.id, Date.now(), id]);
+  res.json({ id: r.id });
+}));
+app.get("/api/lists/:id", needCR, A(async (req, res) => {
+  const id = intId(req.params.id), l = id && await one("SELECT id,title,description,kind,max_marks,due,self_mark FROM custom_lists WHERE id=$1", [id]);
+  if (!l) return res.status(404).json({ error: "List not found" });
+  const rows = await q("SELECT u.id,u.name,u.roll,i.done,i.value,(i.user_id IS NOT NULL) AS member FROM users u LEFT JOIN custom_list_items i ON i.user_id=u.id AND i.list_id=$1 WHERE u.role='student'", [id]);
+  res.json({ list: l, rows: rows.sort(byRoll) });
+}));
+app.put("/api/lists/:id/items", needCR, A(async (req, res) => {
+  const id = intId(req.params.id), l = id && await one("SELECT kind,max_marks FROM custom_lists WHERE id=$1", [id]);
+  if (!l) return res.status(404).json({ error: "List not found" });
+  const items = req.body.items;
+  if (!items || typeof items !== "object") return res.status(400).json({ error: "Invalid data" });
+  const uid = [], done = [], val = [];
+  for (const [k, it] of Object.entries(items)) {
+    const u = intId(k); if (!u || !it || typeof it !== "object") continue;
+    let v = it.value == null ? "" : clean(it.value, 300);
+    if (l.kind === "marks" && v !== "") { const n = Number(v); if (!Number.isFinite(n) || n < 0 || n > l.max_marks) return res.status(400).json({ error: "Marks must be between 0 and " + l.max_marks }); v = String(n); }
+    uid.push(u); done.push(!!it.done); val.push(v);
+  }
+  if (uid.length) await q(`INSERT INTO custom_list_items(list_id,user_id,done,value,updated_at) SELECT $1,x.u,x.d,x.v,$5 FROM unnest($2::int[],$3::bool[],$4::text[]) AS x(u,d,v)
+    JOIN users us ON us.id=x.u AND us.role='student' ON CONFLICT(list_id,user_id) DO UPDATE SET done=excluded.done, value=excluded.value, updated_at=excluded.updated_at`, [id, uid, done, val, Date.now()]);
+  res.json({ ok: true });
+}));
+app.put("/api/lists/:id/members", needCR, A(async (req, res) => {
+  const id = intId(req.params.id);
+  if (!id || !(await one("SELECT 1 AS x FROM custom_lists WHERE id=$1", [id]))) return res.status(404).json({ error: "List not found" });
+  const list = (v) => (Array.isArray(v) ? v.map(intId).filter(Boolean) : []);
+  if (req.body.all) await q("INSERT INTO custom_list_items(list_id,user_id,updated_at) SELECT $1,u.id,$2 FROM users u WHERE u.role='student' ON CONFLICT DO NOTHING", [id, Date.now()]);
+  const add = list(req.body.add), remove = list(req.body.remove);
+  if (add.length) await q("INSERT INTO custom_list_items(list_id,user_id,updated_at) SELECT $1,u.id,$2 FROM users u WHERE u.role='student' AND u.id = ANY($3::int[]) ON CONFLICT DO NOTHING", [id, Date.now(), add]);
+  if (remove.length) await q("DELETE FROM custom_list_items WHERE list_id=$1 AND user_id = ANY($2::int[])", [id, remove]);
+  res.json({ ok: true });
+}));
+app.post("/api/lists/:id/self", need, A(async (req, res) => {
+  const id = intId(req.params.id), l = id && await one("SELECT kind,self_mark FROM custom_lists WHERE id=$1", [id]);
+  if (!l) return res.status(404).json({ error: "List not found" });
+  if (!l.self_mark) return res.status(403).json({ error: "Only the CR can update this list" });
+  const value = l.kind === "text" ? clean(req.body.value, 300) : "";
+  const r = await one("UPDATE custom_list_items SET done=$1, value=CASE WHEN $4 THEN $2 ELSE value END, updated_at=$3 WHERE list_id=$5 AND user_id=$6 RETURNING list_id", [!!req.body.done, value, Date.now(), l.kind === "text", id, req.user.id]);
+  if (!r) return res.status(403).json({ error: "You are not on this list" });
   res.json({ ok: true });
 }));
 

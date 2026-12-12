@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a3d">
 <script>try{var p=localStorage.getItem("cp_theme");document.documentElement.setAttribute("data-theme",p==="dark"||(p!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")}catch(e){}</script>
-<title>Class Portal</title>
+<title>BS IT 5M (2024-28) Portal</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BS IT 5M">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -258,6 +262,41 @@ table.reg{min-width:0}table.reg th,table.reg td{padding:7px 6px;text-align:cente
 .tile .av{color:#fff;font-size:calc(var(--s)*.36)}
 .seg button:disabled,.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
 h3.hi{display:flex;align-items:center;gap:8px}
+
+/* ---- v4: BS IT 5M ---- */
+.bn{display:flex;flex-direction:column;line-height:1.15}.bn small{font-size:11.5px;font-weight:600;opacity:.7;letter-spacing:.01em}
+.lhead{text-align:center;padding:22px 16px 18px;margin-bottom:16px;border-radius:20px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
+.lhead .crest{width:48px;height:48px;border-radius:15px;background:var(--grad);color:#fff;display:grid;place-items:center;margin:0 auto 10px}
+.lhead h1{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.lhead h2{font-size:15px;font-weight:700;color:var(--muted);margin-top:2px}
+.lhead h3{font-size:14px;font-weight:700;color:var(--brand);margin-top:2px}
+.lhead .rt{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:16px;font-weight:800}
+.lhead .rs{font-size:13px;color:var(--muted);margin-top:2px}
+.auth-art .uni{font-size:13px;font-weight:700;opacity:.85;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.auth-art h2{font-size:34px}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--present);text-transform:uppercase;letter-spacing:.06em}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--present);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--present) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.codebig{font-size:44px;font-weight:800;letter-spacing:.18em;font-variant-numeric:tabular-nums;color:var(--brand);line-height:1;padding:10px 6px 10px 16px;background:var(--brand-soft);border-radius:16px}
+.codebig.sm{font-size:18px;padding:3px 4px 3px 10px;border-radius:10px;display:inline-block;vertical-align:1px}
+.live-card{border-color:color-mix(in srgb,var(--present) 45%,var(--line))}
+.self{border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}.self.ok{border-color:color-mix(in srgb,var(--present) 45%,var(--line))}
+.selfic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--present-soft);color:var(--present);flex:none}
+.codein{display:flex;gap:10px;margin-top:12px;align-items:stretch;flex-wrap:wrap}
+.codein .field{margin:0;font-size:22px;font-weight:800;letter-spacing:.35em;text-align:center;max-width:170px;padding-left:calc(14px + .35em)}
+.chkb{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;transition:all .12s;white-space:nowrap}
+.chkb.on{background:var(--present);border-color:var(--present);color:#fff}
+.lrow{flex-wrap:wrap}.lctl{display:flex;align-items:center;gap:8px;flex:1;min-width:230px;justify-content:flex-end}
+.listcard{cursor:pointer}.listcard:hover{border-color:var(--brand)}
+.listcard h3{font-size:16.5px}
+.lhead+.meta{display:block}
+.printonly{display:none}
+@media (max-width:900px){.auth-art h2{font-size:28px}.lctl{min-width:100%;justify-content:space-between}.lhead h1{font-size:18px}}
+@media print{
+.lhead{border:0!important;box-shadow:none!important;padding:0 0 10px!important;border-bottom:2px solid #000!important;border-radius:0!important}
+.lhead .crest{display:none}.lhead h1{font-size:22px}.printonly table{min-width:0;width:100%}.printonly th,.printonly td{border:1px solid #888;padding:6px 8px}
+.tile{break-inside:avoid}tr{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -272,9 +311,10 @@ h3.hi{display:flex;align-items:center;gap:8px}
 <div class="sheet" id="sheet" data-act="closesheet"></div>
 <div id="toast" role="status"></div>
 <script>
-var me=null,cfg={maint:false,message:"",min_pct:75,group_create:true,features:{}},tab="Home",adate=today(),mode="login",seq=0,asub=null,agrp="",asearch="",
-rfrom=today().slice(0,8)+"01",rto=today(),rsub="",rgrp="",rview="summary",ronly=false,lastRep=null,lastAtt=null,lastSess=[],lastStu=null,ssearch="",ssort="group",showAdd=false,
-mexam=null,manage=false,sheetOpen=false,gedit=null,lfil="pending",cmonth=today().slice(0,7),cday="",ginfo={names:[],can_create:true},pend=0,shellKey="",themePref="auto";
+var me=null,cfg={maint:false,message:"",min_pct:75,features:{}},tab="Home",adate=today(),mode="login",seq=0,asub=null,asearch="",
+rfrom=today().slice(0,8)+"01",rto=today(),rsub="",rview="summary",ronly=false,lastRep=null,lastAtt=null,lastSess=[],lastStu=null,ssearch="",ssort="roll",showAdd=false,
+mexam=null,manage=false,sheetOpen=false,lfil="pending",cmonth=today().slice(0,7),cday="",pend=0,shellKey="",themePref="auto",
+curList=null,lastList=null,lsearch="",lfilt="all",lshowNew=false;
 function $(i){return document.getElementById(i)}
 function val(i){var x=$(i);return x?x.value.trim():""}
 function pad(n){return String(n).padStart(2,"0")}
@@ -349,13 +389,17 @@ leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5
 chevl:'<path d="m15 18-6-6 6-6"/>',chevr:'<path d="m9 18 6-6-6-6"/>',
 edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
 info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
-zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>'
+zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+radio:'<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19a10 10 0 0 1 0-14"/>'
 };
 function ic(n,s){return '<svg class="ic" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
 
 /* ---------- small components ---------- */
 function hue(s){s=String(s||"").toLowerCase();var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
-function gchip(g){return g?'<span class="gchip" style="--h:'+hue(g)+'">'+esc(g)+'</span>':'<span class="gchip none">No group</span>'}
+function gchip(g){return g?'<span class="gchip" style="--h:'+hue(g)+'">'+esc(g)+'</span>':''}
 function avatar(n,g,sz){var p=String(n||"?").trim().split(/\s+/),t=(p[0]||"?").charAt(0)+(p.length>1?p[p.length-1].charAt(0):"");return '<span class="av" style="--h:'+hue(g||n)+(sz?';--s:'+sz+'px':'')+'">'+esc(t.toUpperCase())+'</span>'}
 function pcol(p){return p===null||p===undefined?"var(--line)":p>=MIN()?"var(--present)":p>=MIN()*2/3?"var(--late)":"var(--absent)"}
 function ring(p,sz){sz=sz||64;var r=sz/2-6,c=2*Math.PI*r,m=sz/2;return '<span class="ring" style="width:'+sz+'px;height:'+sz+'px"><svg width="'+sz+'" height="'+sz+'" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="'+pcol(p)+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(c*(p||0)/100)+' '+c+'" transform="rotate(-90 '+m+' '+m+')"/></svg><b'+(sz>80?' style="font-size:22px"':'')+'>'+(p===null||p===undefined?"–":p+"%")+'</b></span>'}
@@ -366,8 +410,6 @@ function tile(i,l,v,tone){return '<div class="tile '+(tone||"")+'"><div class="t
 function empty(i,t,s){return '<div class="empty">'+ic(i,34)+'<b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>'}
 function hint(i,t,warn){return '<div class="hint'+(warn?' warn':'')+'">'+ic(i,20)+'<div>'+t+'</div></div>'}
 function num(v){return Math.round(v*100)/100}
-function gkey(g){return String(g||"").toLowerCase()}
-function groupsOf(list){var m={},o=[];list.forEach(function(s){var k=gkey(s.group_name);if(!m[k]){m[k]={key:k,name:s.group_name,list:[]};o.push(m[k])}m[k].list.push(s)});return o.sort(function(a,b){return (a.key?0:1)-(b.key?0:1)||a.name.localeCompare(b.name)})}
 function subOpts(list,sel,all){return (all?'<option value="">All subjects</option>':'')+list.map(function(x){return '<option value="'+x.id+'"'+(String(x.id)===String(sel)?' selected':'')+'>'+esc(x.name)+'</option>'}).join("")}
 function searchBox(id,v,ph){return '<div class="search">'+ic("search",18)+'<input class="field" id="'+id+'" type="search" value="'+esc(v)+'" placeholder="'+esc(ph)+'" autocomplete="off" aria-label="'+esc(ph)+'"></div>'}
 function skeleton(){return '<div class="sk" style="height:110px"></div><div class="sk" style="height:76px"></div><div class="sk" style="height:76px"></div><div class="sk" style="height:76px"></div>'}
@@ -380,13 +422,34 @@ function calc(att,tot){
 }
 function calcText(c){if(!c)return"";if(c.ok)return c.n>0?"You can miss "+c.n+" more class"+(c.n>1?"es":"")+" and stay above "+MIN()+"%":"Right on the line: don’t miss the next class";return c.n===null?"Cannot reach "+MIN()+"% any more":"Attend the next "+c.n+" class"+(c.n>1?"es":"")+" in a row to reach "+MIN()+"%"}
 
-/* ---------- dialogs (replace browser prompt / confirm) ---------- */
+/* ---------- letterhead, brand, copy ---------- */
+var UNI="The Islamia University of Bahawalpur",DEPT="Department of Information Technology",PORTAL="BS IT 5M (2024-28)";
+function lhead(title,sub){return `<div class="lhead"><div class="crest">${ic("cap",26)}</div><h1>${UNI}</h1><h2>${DEPT}</h2><h3>${PORTAL}</h3>${title?`<div class="rt">${esc(title)}</div>`:""}${sub?`<div class="rs">${esc(sub)}</div>`:""}</div>`}
+function brandHtml(sz){return `<span class="logo">${ic("cap",sz||22)}</span><span class="bn">BS IT 5M<small>(2024-28)</small></span>`}
+function hhmm(ms){return new Date(ms).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+function copyText(t){
+  var done=function(){toast("Copied. Paste it in WhatsApp")};
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t,done)});
+  fallbackCopy(t,done);
+}
+function fallbackCopy(t,cb){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");cb()}catch(e){toast("Copy failed")}a.remove()}
+function dlFile(name,type,text){var u=URL.createObjectURL(new Blob([text],{type:type})),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}
+function dlCsv(name,title,rows){
+  var head=[[UNI],[DEPT],[PORTAL],[title],[]];
+  dlFile(name,"text/csv;charset=utf-8","\ufeff"+head.concat(rows).map(function(r){return r.map(csvCell).join(",")}).join("\r\n"));
+}
+
+/* ---------- dialogs (text, textarea, password, date, select) ---------- */
 function dialog(o){
   return new Promise(function(res){
     var b=document.createElement("div"),fs=o.fields||[];b.className="dlg-back";
-    b.innerHTML='<div class="dlg" role="dialog" aria-modal="true" aria-label="'+esc(o.title)+'"><h3>'+esc(o.title)+'</h3>'+(o.text?'<p class="meta">'+esc(o.text)+'</p>':'')+
-      fs.map(function(f,i){return '<label class="lbl" for="df'+i+'">'+esc(f.label)+'</label>'+(f.type==="textarea"?'<textarea class="field" id="df'+i+'" rows="3" placeholder="'+esc(f.placeholder||"")+'">'+esc(f.value||"")+'</textarea>':'<input class="field" id="df'+i+'" type="'+(f.type||"text")+'" value="'+esc(f.value||"")+'" placeholder="'+esc(f.placeholder||"")+'" autocomplete="off">')}).join("")+
-      '<div class="dlg-act"><button class="btn ghost" data-d="no">'+esc(o.cancel||"Cancel")+'</button><button class="btn'+(o.danger?' dangerbtn':'')+'" data-d="ok">'+esc(o.ok||"OK")+'</button></div></div>';
+    var ctl=function(f,i){
+      var id="df"+i,v=f.value==null?"":f.value,ph=esc(f.placeholder||"");
+      if(f.type==="textarea")return `<textarea class="field" id="${id}" rows="3" placeholder="${ph}">${esc(v)}</textarea>`;
+      if(f.type==="select")return `<select class="field" id="${id}">${f.options.map(function(x){return `<option value="${esc(x.v)}"${String(x.v)===String(v)?" selected":""}>${esc(x.t)}</option>`}).join("")}</select>`;
+      return `<input class="field" id="${id}" type="${f.type||"text"}" value="${esc(v)}" placeholder="${ph}" autocomplete="off"${f.max?` max="${f.max}"`:""}>`;
+    };
+    b.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="${esc(o.title)}"><h3>${esc(o.title)}</h3>${o.text?`<p class="meta">${esc(o.text)}</p>`:""}${fs.map(function(f,i){return `<label class="lbl" for="df${i}">${esc(f.label)}</label>${ctl(f,i)}`}).join("")}<div class="dlg-act"><button class="btn ghost" data-d="no">${esc(o.cancel||"Cancel")}</button><button class="btn${o.danger?" dangerbtn":""}" data-d="ok">${esc(o.ok||"OK")}</button></div></div>`;
     var prev=document.activeElement;
     function done(v){document.removeEventListener("keydown",key,true);b.remove();if(prev&&prev.focus)try{prev.focus({preventScroll:true})}catch(e){}res(v)}
     function submit(){done(fs.length?fs.map(function(f,i){return b.querySelector("#df"+i).value.trim()}):true)}
@@ -398,33 +461,35 @@ function dialog(o){
 }
 function confirmD(title,text,ok){return dialog({title:title,text:text,ok:ok||"Delete",danger:true})}
 
-/* ---------- group picker (pick an existing group, or add a new one when the CR allows it) ---------- */
-function groupPicker(p,cur,info){
-  var names=info.names.slice();
-  if(cur&&names.map(gkey).indexOf(gkey(cur))<0)names.push(cur);
-  if(!names.length)return info.can_create?'<input class="field" id="'+p+'t" maxlength="40" placeholder="Group name (e.g. Group A)">':'<div class="banner" style="margin:5px 0 12px">'+ic("alert",18)+'No groups exist yet. Ask your CR to create one.</div>';
-  return '<select class="field" id="'+p+'s" data-gp="'+p+'"><option value="">Choose your group</option>'+names.map(function(n){return '<option value="'+esc(n)+'"'+(gkey(n)===gkey(cur)?' selected':'')+'>'+esc(n)+'</option>'}).join("")+(info.can_create?'<option value="__new">＋ My group isn’t listed</option>':'')+'</select>'+
-    (info.can_create?'<input class="field" id="'+p+'t" maxlength="40" placeholder="New group name" style="display:none">':'');
-}
-function readGroup(p){var s=$(p+"s"),t=$(p+"t");if(s&&s.value&&s.value!=="__new")return s.value;return t?t.value.trim():""}
-
 /* ---------- auth / maintenance ---------- */
 function authView(){
   var su=mode==="signup";
-  return '<div class="auth"><div class="auth-art"><div class="brand"><span class="logo">'+ic("cap",22)+'</span>Class Portal</div>'+
-  '<div><h2>Every class, every group, one clear record.</h2><p>Sign in to see your attendance, leave, assignments, timetable and marks.</p></div>'+
-  '<div class="pts"><div>'+ic("check",18)+'Attendance subject by subject, with leave built in</div><div>'+ic("users",18)+'Groups created and managed by your CR</div><div>'+ic("chart",18)+'Reports you can download or print</div></div></div>'+
-  '<div class="auth-form"><div class="auth-box fade"><div class="brand mini-brand" style="color:var(--ink)"><span class="logo">'+ic("cap",22)+'</span>Class Portal</div>'+
-  '<h1>'+(su?"Create your account":"Welcome back")+'</h1><p class="meta">'+(su?"Use the class code from your CR and pick your group.":"Log in as a student or as the CR.")+'</p>'+
-  '<div class="sw"><button class="'+(su?'':'on')+'" data-act="mode" data-m="login">Log in</button><button class="'+(su?'on':'')+'" data-act="mode" data-m="signup">Sign up</button></div><div class="card flat" style="padding:0;border:0;background:none;margin:0">'+
-  (su?'<label class="lbl" for="rn">Your name</label><input class="field" id="rn" placeholder="e.g. Ayesha Khan" autocomplete="name"><div class="grid2"><div><label class="lbl" for="rgs">Group</label>'+groupPicker("rg","",ginfo)+'</div><div><label class="lbl" for="rr">Roll number</label><input class="field" id="rr" placeholder="Optional"></div></div><label class="lbl" for="rc">Class code</label><input class="field" id="rc" placeholder="From your CR">':'')+
-  '<label class="lbl" for="un">Username</label><input class="field" id="un" placeholder="Username" autocomplete="username" autocapitalize="none"><label class="lbl" for="pw">Password</label><input class="field" id="pw" type="password" placeholder="Password" autocomplete="'+(su?"new-password":"current-password")+'"><div class="err" id="aerr"></div>'+
-  '<button class="btn block" data-act="'+(su?"signup":"login")+'">'+(su?"Create account":"Log in")+'</button></div></div></div></div>';
+  return `<div class="auth"><div class="auth-art"><div class="brand">${brandHtml()}</div>
+  <div><div class="uni">${UNI}</div><h2>${DEPT}</h2><p>${PORTAL} class portal: attendance, lists, assignments, timetable and marks in one place.</p></div>
+  <div class="pts"><div>${ic("check",18)}Mark your own attendance with the class code</div><div>${ic("list",18)}Submission lists made by your CR</div><div>${ic("chart",18)}Clear reports you can download or print</div></div></div>
+  <div class="auth-form"><div class="auth-box fade"><div class="brand mini-brand" style="color:var(--ink)">${brandHtml()}</div>
+  <h1>${su?"Create your account":"Welcome back"}</h1><p class="meta">${su?"Use the class code from your CR.":"Log in as a student or as the CR."}</p>
+  <div class="sw"><button class="${su?"":"on"}" data-act="mode" data-m="login">Log in</button><button class="${su?"on":""}" data-act="mode" data-m="signup">Sign up</button></div>
+  <div class="card flat" style="padding:0;border:0;background:none;margin:0">
+  ${su?`<label class="lbl" for="rn">Your name</label><input class="field" id="rn" placeholder="e.g. Ayesha Khan" autocomplete="name"><label class="lbl" for="rr">Roll number</label><input class="field" id="rr" placeholder="e.g. 24-IT-01"><label class="lbl" for="rc">Class code</label><input class="field" id="rc" placeholder="From your CR">`:""}
+  <label class="lbl" for="un">Username</label><input class="field" id="un" placeholder="Username" autocomplete="username" autocapitalize="none"><label class="lbl" for="pw">Password</label><input class="field" id="pw" type="password" placeholder="Password" autocomplete="${su?"new-password":"current-password"}"><div class="err" id="aerr"></div>
+  <button class="btn block" data-act="${su?"signup":"login"}">${su?"Create account":"Log in"}</button></div></div></div></div>`;
 }
-function maintView(){return '<div class="maint"><div class="logo">'+ic("tool",30)+'</div><h2>Under maintenance</h2><div class="meta">'+esc(cfg.message)+'</div><button class="btn ghost" data-act="logout">Log out</button></div>'}
+function maintView(){return `<div class="maint"><div class="logo">${ic("tool",30)}</div><h2>Under maintenance</h2><div class="meta">${esc(cfg.message)}</div><button class="btn ghost" data-act="logout">Log out</button></div>`}
+
+/* ---------- self-marking cards (student) ---------- */
+function selfCards(items){
+  if(!items||!items.length)return"";
+  return items.map(function(x){
+    if(x.mine==="P"||x.mine==="L"||x.mine==="E")return `<div class="card self ok fade"><div class="row nw"><div class="selfic">${ic("check",22)}</div><div class="grow"><h3>${esc(x.subject)}</h3><span class="meta">${x.mine==="E"?"You are on approved leave":"Your attendance is marked"}</span></div>${sTag(x.mine)}</div></div>`;
+    return `<div class="card self fade"><div class="live"><i></i>Attendance is open</div><h3 style="margin-top:6px">${esc(x.subject)}</h3><span class="meta">Open until ${hhmm(x.closes_at)}. Enter the code shown in class.</span>
+    <div class="codein"><input class="field code" id="sc${x.id}" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="0000" autocomplete="off" aria-label="Class code"><button class="btn" data-act="selfmark" data-id="${x.id}">${ic("check",18)}Mark me present</button></div></div>`;
+  }).join("");
+}
+var selfHtml="",openS=[],busyMarks=0;
 
 /* ---------- home ---------- */
-function ttRow(x){return '<div class="card tt"><div class="tm">'+x.start+'<br>'+x.finish+'</div><div class="grow"><h3>'+esc(x.title)+'</h3><span class="meta">'+(x.room?'Room '+esc(x.room):'')+(x.room&&x.teacher?' · ':'')+esc(x.teacher||"")+(!x.room&&!x.teacher?'Class':'')+'</span></div>'+(me.role==="cr"?'<button class="btn ghost sm danger" data-act="deltt" data-id="'+x.id+'" aria-label="Delete class">'+ic("trash",16)+'</button>':'')+'</div>'}
+function ttRow(x){return `<div class="card tt"><div class="tm">${x.start}<br>${x.finish}</div><div class="grow"><h3>${esc(x.title)}</h3><span class="meta">${x.room?"Room "+esc(x.room):""}${x.room&&x.teacher?" · ":""}${esc(x.teacher||"")}${!x.room&&!x.teacher?"Class":""}</span></div>${me.role==="cr"?`<button class="btn ghost sm danger" data-act="deltt" data-id="${x.id}" aria-label="Delete class">${ic("trash",16)}</button>`:""}</div>`}
 function streakOf(records){
   var dates=[],seen={},bad={},ok={};
   records.forEach(function(r){if(!seen[r.date]){seen[r.date]=1;dates.push(r.date)}if(r.status==="A")bad[r.date]=1;else if(r.status==="P"||r.status==="L")ok[r.date]=1});
@@ -432,39 +497,43 @@ function streakOf(records){
 }
 function coach(by){
   var low=by.filter(function(x){return x.pct!==null&&x.pct<MIN()}).sort(function(a,b){return a.pct-b.pct});
-  if(low.length)return low.slice(0,2).map(function(x){return hint("zap",'<b>'+esc(x.name)+'</b> is at '+x.pct+'%. '+calcText(calc(x.present+x.late,x.present+x.late+x.absent))+'.',true)}).join("");
+  if(low.length)return low.slice(0,2).map(function(x){return hint("zap",`<b>${esc(x.name)}</b> is at ${x.pct}%. ${calcText(calc(x.present+x.late,x.present+x.late+x.absent))}.`,true)}).join("");
   var any=by.filter(function(x){return x.pct!==null});
-  return any.length?hint("trend","You’re at or above <b>"+MIN()+"%</b> in every subject. Keep it up!"):"";
+  return any.length?hint("trend",`You’re at or above <b>${MIN()}%</b> in every subject. Keep it up!`):"";
+}
+function liveSummary(items){
+  var o=items.filter(function(x){return x.state==="open"});
+  return o.map(function(x){return `<div class="card live-card"><div class="row"><div><div class="live"><i></i>Self-marking is open</div><h3 style="margin-top:4px">${esc(x.subject)} · code <span class="codebig sm">${esc(x.code)}</span></h3><span class="meta">${x.marked} of ${x.total} marked · closes ${hhmm(x.closes_at)}</span></div><button class="btn ghost sm" data-act="gotoatt" data-s="${x.subject_id}">Open</button></div></div>`}).join("");
 }
 async function home(){
   var cr=me.role==="cr",F=cfg.features||{},safe=function(p){return p.catch(function(){return null})};
-  var R=await Promise.all([api("GET","/summary"),api("GET","/announcements"),safe(api("GET","/groups")),
-    safe(cr?api("GET","/students"):api("GET","/attendance/me")),
-    F.timetable!==false?safe(api("GET","/timetable")):null,F.exams!==false?safe(api("GET","/exams")):null]);
-  var s=R[0],l=R[1],g=R[2],x=R[3],tt=R[4],ex=R[5];
+  var R=await Promise.all([api("GET","/summary"),api("GET","/announcements"),safe(cr?api("GET","/students"):api("GET","/attendance/me")),
+    F.timetable!==false?safe(api("GET","/timetable")):null,F.exams!==false?safe(api("GET","/exams")):null,safe(api("GET","/attendance/open")),cr?safe(api("GET","/lists")):null]);
+  var s=R[0],l=R[1],x=R[2],tt=R[3],ex=R[4],op=R[5],ls=R[6];
   pend=s.pending_leaves||0;
   var hr=new Date().getHours(),hi=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",first=esc(me.name.split(" ")[0]);
   var dt=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
-  var mg=g&&g.groups[0];
-  var h='<div class="hero"><div><h2>'+hi+', '+first+'</h2><p>'+dt+'</p>'+(cr?'':gchip(me.group_name))+'</div>'+
-    (cr?'<div class="fl" style="margin:0"><button class="btn" data-act="tab" data-t="Attendance">'+ic("check",18)+'Take attendance</button>'+(pend?'<button class="btn" data-act="tab" data-t="Leave">'+pend+' leave request'+(pend>1?'s':'')+'</button>':'')+'</div>'
-       :'<div style="display:flex;align-items:center;gap:14px"><div style="text-align:right"><b style="font-size:13px;opacity:.85;font-weight:600">My attendance</b></div>'+ring(s.pct,92)+'</div>')+'</div>';
+  var h=`<div class="hero"><div><h2>${hi}, ${first}</h2><p>${dt}</p><span class="gchip" style="--h:250">${PORTAL}</span></div>`+
+    (cr?`<div class="fl" style="margin:0"><button class="btn" data-act="tab" data-t="Attendance">${ic("check",18)}Take attendance</button>${pend?`<button class="btn" data-act="tab" data-t="Leave">${pend} leave request${pend>1?"s":""}</button>`:""}</div>`
+       :`<div style="display:flex;align-items:center;gap:14px"><div style="text-align:right"><b style="font-size:13px;opacity:.85;font-weight:600">My attendance</b></div>${ring(s.pct,92)}</div>`)+`</div>`;
   if(cr){
     var risk=x?x.items.filter(function(z){return z.pct!==null&&z.pct<MIN()}).sort(function(a,b){return a.pct-b.pct}):[];
-    h+='<div class="tiles">'+tile("users","Students",s.students)+tile("cap","Groups",g?g.groups.filter(function(z){return z.name}).length:"–")+tile("alert","Below "+MIN()+"%",risk.length,risk.length?"bad":"good")+tile("send","Pending leave",pend,pend?"warn":"")+'</div>';
-    if(risk.length)h+='<div class="card"><div class="row"><h3>Needs attention</h3><button class="btn ghost sm" data-act="tab" data-t="Report">Full report</button></div>'+risk.slice(0,5).map(function(z){return '<div class="row nw" style="padding:10px 0;border-top:1px solid var(--line);margin-top:10px"><div class="who" style="display:flex;align-items:center;gap:12px;min-width:0">'+avatar(z.name,z.group_name,36)+'<div style="min-width:0"><h3 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(z.name)+'</h3>'+gchip(z.group_name)+'</div></div>'+pTag(z.pct)+'</div>'}).join("")+(risk.length>5?'<div class="meta" style="margin-top:6px">and '+(risk.length-5)+' more</div>':'')+'</div>';
-    h+='<div class="card"><h3 style="margin-bottom:8px">Post an announcement</h3><input class="field" id="at" placeholder="Title"><textarea class="field" id="ab" rows="2" placeholder="Message"></textarea><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="apin"> Pin to the top</label><button class="btn" data-act="postann">'+ic("mega",18)+'Post</button></div>';
+    var openL=ls?ls.filter(function(z){return z.members&&z.done<z.members}).length:0;
+    h+=`<div class="tiles">${tile("users","Students",s.students)}${tile("alert","Below "+MIN()+"%",risk.length,risk.length?"bad":"good")}${tile("send","Pending leave",pend,pend?"warn":"")}${tile("list","Lists in progress",ls?openL:"–")}</div>`;
+    h+=op?liveSummary(op.items):"";
+    if(risk.length)h+=`<div class="card"><div class="row"><h3>Needs attention</h3><button class="btn ghost sm" data-act="tab" data-t="Report">Full report</button></div>${risk.slice(0,5).map(function(z){return `<div class="row nw" style="padding:10px 0;border-top:1px solid var(--line);margin-top:10px"><div style="display:flex;align-items:center;gap:12px;min-width:0">${avatar(z.name,"",36)}<div style="min-width:0"><h3 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(z.name)}</h3><span class="meta">Roll ${esc(z.roll||"–")}</span></div></div>${pTag(z.pct)}</div>`}).join("")}${risk.length>5?`<div class="meta" style="margin-top:6px">and ${risk.length-5} more</div>`:""}</div>`;
+    h+=`<div class="card"><h3 style="margin-bottom:8px">Post an announcement</h3><input class="field" id="at" placeholder="Title"><textarea class="field" id="ab" rows="2" placeholder="Message"></textarea><label class="chk" style="margin-bottom:12px"><input type="checkbox" id="apin"> Pin to the top</label><button class="btn" data-act="postann">${ic("mega",18)}Post</button></div>`;
   }else{
-    var t=x&&x.totals||{e:0};
-    h+='<div class="tiles">'+tile("tasks","Pending assignments",s.pending,s.pending?"warn":"good")+tile("flame","Day streak",x?streakOf(x.records)+"d":"–")+
-      tile("trophy","Group rank",mg&&mg.rank?"#"+mg.rank+" of "+mg.ranked_of:"–")+(t.e?tile("leaf","Days on leave",t.e,"leave"):tile("users","Classmates",s.students))+'</div>';
+    var t=x&&x.totals||{e:0};selfHtml=selfCards(op?op.items:[]);
+    h+=`<div id="selfbox">${selfHtml}</div>`;
+    h+=`<div class="tiles">${tile("tasks","Pending assignments",s.pending,s.pending?"warn":"good")}${tile("list","Pending lists",s.pending_lists||0,s.pending_lists?"warn":"good")}${tile("flame","Day streak",x?streakOf(x.records)+"d":"–")}${t.e?tile("leaf","Days on leave",t.e,"leave"):tile("users","Classmates",s.students)}</div>`;
     if(x)h+=coach(x.by_subject);
   }
-  if(F.timetable!==false&&tt){var dn=new Date().getDay()||7,td=tt.filter(function(z){return z.day===dn});h+='<h2 class="h2">Today’s classes</h2>'+(td.length?td.map(ttRow).join(""):empty("cal","No classes today","Enjoy the free time."))}
-  if(F.exams!==false&&ex){var t0=today(),up=ex.filter(function(z){return z.date>=t0}).reverse().slice(0,3);if(up.length)h+='<h2 class="h2">Upcoming exams</h2>'+up.map(function(z){return '<div class="card row"><div><h3>'+esc(z.title)+'</h3><span class="meta">'+esc(z.subject||"General")+'</span></div><span class="tag brand">'+z.date+'</span></div>'}).join("")}
-  h+='<h2 class="h2">Announcements</h2>';
+  if(F.timetable!==false&&tt){var dn=new Date().getDay()||7,td=tt.filter(function(z){return z.day===dn});h+=`<h2 class="h2">Today’s classes</h2>`+(td.length?td.map(ttRow).join(""):empty("cal","No classes today","Enjoy the free time."))}
+  if(F.exams!==false&&ex){var t0=today(),up=ex.filter(function(z){return z.date>=t0}).reverse().slice(0,3);if(up.length)h+=`<h2 class="h2">Upcoming exams</h2>`+up.map(function(z){return `<div class="card row"><div><h3>${esc(z.title)}</h3><span class="meta">${esc(z.subject||"General")}</span></div><span class="tag brand">${z.date}</span></div>`}).join("")}
+  h+=`<h2 class="h2">Announcements</h2>`;
   if(!l.length)h+=empty("mega","No announcements yet","Updates from your CR will show up here.");
-  l.forEach(function(a){h+='<div class="card"><div class="row"><div class="fl" style="margin:0"><span class="tag brand">'+new Date(a.created_at).toLocaleDateString()+'</span>'+(a.pinned?'<span class="tag pin">'+ic("pin",12)+'Pinned</span>':'')+'</div>'+(cr?'<div class="fl" style="margin:0"><button class="btn ghost sm" data-act="pinann" data-id="'+a.id+'" data-p="'+(a.pinned?0:1)+'" aria-label="'+(a.pinned?"Unpin":"Pin")+'">'+ic("pin",16)+'</button><button class="btn ghost sm danger" data-act="delann" data-id="'+a.id+'" aria-label="Delete announcement">'+ic("trash",16)+'</button></div>':'')+'</div><h3 style="margin:10px 0 4px">'+esc(a.title)+'</h3><div class="meta" style="font-size:14px;white-space:pre-wrap">'+esc(a.body)+'</div></div>'});
+  l.forEach(function(a){h+=`<div class="card"><div class="row"><div class="fl" style="margin:0"><span class="tag brand">${new Date(a.created_at).toLocaleDateString()}</span>${a.pinned?`<span class="tag pin">${ic("pin",12)}Pinned</span>`:""}</div>${cr?`<div class="fl" style="margin:0"><button class="btn ghost sm" data-act="pinann" data-id="${a.id}" data-p="${a.pinned?0:1}" aria-label="${a.pinned?"Unpin":"Pin"}">${ic("pin",16)}</button><button class="btn ghost sm danger" data-act="delann" data-id="${a.id}" aria-label="Delete announcement">${ic("trash",16)}</button></div>`:""}</div><h3 style="margin:10px 0 4px">${esc(a.title)}</h3><div class="meta" style="font-size:14px;white-space:pre-wrap">${esc(a.body)}</div></div>`});
   return h;
 }
 
@@ -487,211 +556,179 @@ function dayStatus(rs){if(!rs)return"";var a=0,l=0,p=0,e=0;rs.forEach(function(r
 function calHtml(){
   var records=lastMe.records,by={};records.forEach(function(r){(by[r.date]=by[r.date]||[]).push(r)});
   var y=+cmonth.slice(0,4),m=+cmonth.slice(5,7),first=new Date(y,m-1,1),dim=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7;
-  var h='<div class="row" style="margin-bottom:12px"><h3>'+first.toLocaleDateString(undefined,{month:"long",year:"numeric"})+'</h3><div class="seg"><button data-act="calnav" data-d="-1" aria-label="Previous month">'+ic("chevl",16)+'</button><button data-act="calnav" data-d="1" aria-label="Next month"'+(cmonth>=today().slice(0,7)?' disabled':'')+'>'+ic("chevr",16)+'</button></div></div><div class="cal">';
-  ["M","T","W","T","F","S","S"].forEach(function(d){h+='<span class="dh">'+d+'</span>'});
-  for(var i=0;i<off;i++)h+='<span class="dn blank"></span>';
+  var h=`<div class="row" style="margin-bottom:12px"><h3>${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h3><div class="seg"><button data-act="calnav" data-d="-1" aria-label="Previous month">${ic("chevl",16)}</button><button data-act="calnav" data-d="1" aria-label="Next month"${cmonth>=today().slice(0,7)?" disabled":""}>${ic("chevr",16)}</button></div></div><div class="cal">`;
+  ["M","T","W","T","F","S","S"].forEach(function(d){h+=`<span class="dh">${d}</span>`});
+  for(var i=0;i<off;i++)h+=`<span class="dn blank"></span>`;
   for(var d=1;d<=dim;d++){var ds=y+"-"+pad(m)+"-"+pad(d),rs=by[ds],st=dayStatus(rs);
-    h+='<button class="dn'+(st?' d-'+st:'')+(ds===today()?' today':'')+(ds===cday?' sel':'')+'" data-act="calday" data-d="'+ds+'"'+(rs?'':' disabled')+' aria-label="'+ds+'">'+d+'</button>'}
-  h+='</div><div class="legend"><span><i style="background:var(--present)"></i>Present</span><span><i style="background:var(--late)"></i>Late</span><span><i style="background:var(--absent)"></i>Absent</span><span><i style="background:var(--leave)"></i>On leave</span></div>';
-  if(cday&&by[cday])h+='<div class="mng">'+fmtDay(cday,{weekday:"long",day:"numeric",month:"long"})+by[cday].map(function(r){return '<div class="row" style="padding:6px 0"><b style="font-size:14px">'+esc(r.subject)+'</b>'+sTag(r.status)+'</div>'}).join("")+'</div>';
+    h+=`<button class="dn${st?" d-"+st:""}${ds===today()?" today":""}${ds===cday?" sel":""}" data-act="calday" data-d="${ds}"${rs?"":" disabled"} aria-label="${ds}">${d}</button>`}
+  h+=`</div><div class="legend"><span><i style="background:var(--present)"></i>Present</span><span><i style="background:var(--late)"></i>Late</span><span><i style="background:var(--absent)"></i>Absent</span><span><i style="background:var(--leave)"></i>On leave</span></div>`;
+  if(cday&&by[cday])h+=`<div class="mng">${fmtDay(cday,{weekday:"long",day:"numeric",month:"long"})}${by[cday].map(function(r){return `<div class="row" style="padding:6px 0"><b style="font-size:14px">${esc(r.subject)}</b>${sTag(r.status)}</div>`}).join("")}</div>`;
   return h;
 }
 async function attStudent(){
-  var m=await api("GET","/attendance/me"),g=null,h="";lastMe=m;
-  try{g=await api("GET","/groups")}catch(e){}
-  var mg=g&&g.groups[0],t=m.totals||{p:0,l:0,a:0,e:0};
-  h+='<div class="hero"><div><h2>Overall attendance</h2><p>Late counts as attended. Days on approved leave are not counted against you.</p>'+gchip(me.group_name)+'</div>'+ring(m.pct,104)+'</div>';
-  if(!m.records.length)return h+empty("check","No attendance recorded for you yet","Your CR will mark attendance after each class.");
-  h+='<div class="tiles">'+tile("check","Present",t.p,"good")+tile("alert","Late",t.l,"warn")+tile("x","Absent",t.a,"bad")+tile("leaf","On leave",t.e,"leave")+'</div>';
+  var R=await Promise.all([api("GET","/attendance/me"),api("GET","/attendance/open").catch(function(){return{items:[]}})]),m=R[0],h="";lastMe=m;
+  selfHtml=selfCards(R[1].items);
+  var t=m.totals||{p:0,l:0,a:0,e:0};
+  h+=`<div id="selfbox">${selfHtml}</div>`;
+  h+=`<div class="hero"><div><h2>Overall attendance</h2><p>Late counts as attended. Days on approved leave are not counted against you.</p></div>${ring(m.pct,104)}</div>`;
+  if(!m.records.length)return h+empty("check","No attendance recorded for you yet","Your CR will mark attendance, or you can mark yourself when a session is open.");
+  h+=`<div class="tiles">${tile("check","Present",t.p,"good")}${tile("alert","Late",t.l,"warn")}${tile("x","Absent",t.a,"bad")}${tile("leaf","On leave",t.e,"leave")}</div>`;
   h+=coach(m.by_subject);
-  h+='<div class="card" id="calcard">'+calHtml()+'</div>';
-  h+='<div class="row" style="margin:28px 0 12px"><h2 class="h2" style="margin:0">By subject</h2><button class="btn ghost sm noprint" data-act="print">'+ic("print",16)+'Print</button></div>';
+  h+=`<div class="card" id="calcard">${calHtml()}</div>`;
+  h+=`<div class="row" style="margin:28px 0 12px"><h2 class="h2" style="margin:0">By subject</h2><button class="btn ghost sm noprint" data-act="print">${ic("print",16)}Print</button></div>`;
   m.by_subject.forEach(function(x){
-    var gs=mg?mg.by_subject.filter(function(y){return y.subject_id===x.id})[0]:null,att=x.present+x.late,c=calc(att,att+x.absent);
-    h+='<div class="card"><div class="row"><div><h3>'+esc(x.name)+'</h3><span class="meta">Present '+x.present+' · Late '+x.late+' · Absent '+x.absent+(x.excused?' · Leave '+x.excused:'')+'</span></div>'+pTag(x.pct)+'</div>'+
-    '<div class="mrow"><span class="nm">You</span>'+bar(x.pct)+'<span class="pc">'+(x.pct===null?"–":x.pct+"%")+'</span></div>'+
-    (gs?'<div class="mrow"><span class="nm">'+esc(mg.name)+'</span>'+bar(gs.pct)+'<span class="pc">'+(gs.pct===null?"–":gs.pct+"%")+'</span></div>':'')+
-    (c?'<div class="meta" style="margin-top:8px;font-weight:600;color:'+(c.ok?'var(--present)':'var(--absent)')+'">'+calcText(c)+'</div>':'')+'</div>';
+    var att=x.present+x.late,c=calc(att,att+x.absent);
+    h+=`<div class="card"><div class="row"><div><h3>${esc(x.name)}</h3><span class="meta">Present ${x.present} · Late ${x.late} · Absent ${x.absent}${x.excused?" · Leave "+x.excused:""}</span></div>${pTag(x.pct)}</div>
+    <div class="mrow"><span class="nm">You</span>${bar(x.pct)}<span class="pc">${x.pct===null?"–":x.pct+"%"}</span></div>
+    ${c?`<div class="meta" style="margin-top:8px;font-weight:600;color:${c.ok?"var(--present)":"var(--absent)"}">${calcText(c)}</div>`:""}</div>`;
   });
-  h+='<h2 class="h2">Recent records</h2>';
-  m.records.slice(0,60).forEach(function(r){h+='<div class="card row" style="padding:12px 16px"><span><b>'+esc(r.subject)+'</b> <span class="meta">· '+r.date+'</span></span>'+sTag(r.status)+'</div>'});
-  return h;
+  h+=`<h2 class="h2">Recent records</h2>`;
+  m.records.slice(0,60).forEach(function(r){h+=`<div class="card row" style="padding:12px 16px"><span><b>${esc(r.subject)}</b> <span class="meta">· ${r.date}</span></span>${sTag(r.status)}</div>`});
+  return `<div class="printonly">${lhead("Attendance record: "+me.name,"Roll "+(me.roll||"–")+" · generated "+today())}</div>`+h;
 }
 
 /* ---------- attendance: CR ---------- */
 function subjectsCard(list){
-  return '<div class="card"><h3>Subjects</h3><div class="fl" style="margin:10px 0 14px">'+(list.length?list.map(function(x){return '<span class="tag brand" style="padding:5px 6px 5px 12px">'+esc(x.name)+'<button class="btn ghost sm danger" style="padding:0 6px;border:0;background:none" data-act="delsub" data-id="'+x.id+'" data-n="'+esc(x.name)+'" title="Delete subject" aria-label="Delete '+esc(x.name)+'">'+ic("x",14)+'</button></span>'}).join(""):'<span class="meta">No subjects yet. Add the first one below.</span>')+'</div><div class="row nw"><input class="field" id="ns" placeholder="New subject (e.g. Mathematics)" style="margin:0"><button class="btn" data-act="addsub">'+ic("plus",18)+'Add</button></div></div>';
+  return `<div class="card"><h3>Subjects</h3><div class="fl" style="margin:10px 0 14px">${list.length?list.map(function(x){return `<span class="tag brand" style="padding:5px 6px 5px 12px">${esc(x.name)}<button class="btn ghost sm" style="padding:0 6px;border:0;background:none" data-act="rensub" data-id="${x.id}" data-n="${esc(x.name)}" title="Rename subject" aria-label="Rename ${esc(x.name)}">${ic("edit",14)}</button><button class="btn ghost sm danger" style="padding:0 6px;border:0;background:none" data-act="delsub" data-id="${x.id}" data-n="${esc(x.name)}" title="Delete subject" aria-label="Delete ${esc(x.name)}">${ic("x",14)}</button></span>`}).join(""):`<span class="meta">No subjects yet. Add the first one below.</span>`}</div><div class="row nw"><input class="field" id="ns" placeholder="New subject (e.g. Mathematics)" style="margin:0"><button class="btn" data-act="addsub">${ic("plus",18)}Add</button></div></div>`;
 }
 function markBtns(s,cur){
   var L={P:["Present","P"],L:["Late","L"],A:["Absent","A"],E:["Leave","Lv"]};
-  return '<div class="seg">'+["P","L","A","E"].map(function(v){return '<button data-act="mark" data-sid="'+s.id+'" data-v="'+v+'" class="'+(cur===v?'on-'+v:'')+'" aria-pressed="'+(cur===v)+'" title="'+L[v][0]+'"><span class="l">'+L[v][0]+'</span><span class="s">'+L[v][1]+'</span></button>'}).join("")+'<button class="x" data-act="clr" data-sid="'+s.id+'" title="Clear this mark" aria-label="Clear mark">'+ic("x",14)+'</button></div>';
+  return `<div class="seg">${["P","L","A","E"].map(function(v){return `<button data-act="mark" data-sid="${s.id}" data-v="${v}" class="${cur===v?"on-"+v:""}" aria-pressed="${cur===v}" title="${L[v][0]}"><span class="l">${L[v][0]}</span><span class="s">${L[v][1]}</span></button>`}).join("")}<button class="x" data-act="clr" data-sid="${s.id}" title="Clear this mark" aria-label="Clear mark">${ic("x",14)}</button></div>`;
+}
+function liveCard(){
+  var o=(openS||[]).filter(function(x){return x.subject_id===asub&&x.state==="open"})[0];
+  if(o)return `<div class="card live-card fade"><div class="row"><div><div class="live"><i></i>Self-marking is open</div><div class="meta" style="margin-top:4px">Show this code on the board. Students enter it on their phones.</div></div><div class="codebig">${esc(o.code)}</div></div>
+    <div class="row" style="margin-top:12px"><span class="meta" style="font-weight:700">${o.marked} of ${o.total} students marked · closes ${hhmm(o.closes_at)}${o.late_after?` · late after ${o.late_after} min`:""}</span><div class="seg"><button data-act="closeopen" data-id="${o.id}" data-abs="0">Close</button><button class="danger" data-act="closeopen" data-id="${o.id}" data-abs="1">Close and mark the rest absent</button></div></div>
+    <div class="bar" style="margin-top:12px"><i style="width:${o.total?Math.round(o.marked/o.total*100):0}%;background:var(--present)"></i></div></div>`;
+  if(adate!==today())return "";
+  return `<div class="card"><div class="row"><div><h3>${ic("radio",18)} Let students mark themselves</h3><div class="meta">Start a session, show the code in class. Only students who enter it are marked.</div></div></div>
+    <div class="inl" style="margin-top:6px"><div><label class="lbl" for="om">Open for</label><select class="field" id="om"><option value="10">10 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></div><div><label class="lbl" for="ol">Mark late after</label><select class="field" id="ol"><option value="0">Never (all present)</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option></select></div><button class="btn" data-act="startopen">${ic("radio",18)}Open for students</button></div></div>`;
 }
 function attView(){
   var d=lastAtt,onl=d.on_leave||{},q=asearch.toLowerCase(),h="";
-  h+='<div class="pills">'+d.subjects.map(function(s){return '<button class="pill'+(s.id===asub?' on':'')+'" data-act="pick" data-id="'+s.id+'">'+esc(s.name)+'</button>'}).join("")+'<button class="pill" data-act="manage">'+ic("plus",15)+'Subjects</button></div>';
+  h+=`<div class="pills">${d.subjects.map(function(s){return `<button class="pill${s.id===asub?" on":""}" data-act="pick" data-id="${s.id}">${esc(s.name)}</button>`}).join("")}<button class="pill" data-act="manage">${ic("plus",15)}Subjects</button></div>`;
   if(manage||!d.subjects.length)h+=subjectsCard(d.subjects);
   if(!d.subjects.length)return h+empty("book","Add your first subject","Attendance is taken subject by subject.");
-  var all=groupsOf(d.students);
-  if(agrp&&!all.some(function(g){return g.key===agrp}))agrp="";
-  var inGrp=d.students.filter(function(s){return !agrp||gkey(s.group_name)===agrp});
-  var c={P:0,A:0,L:0,E:0,N:0};inGrp.forEach(function(s){var m=d.marks[s.id];if(m)c[m]++;else c.N++});
-  var list=inGrp.filter(function(s){return !q||(s.name+" "+s.roll+" "+s.group_name).toLowerCase().indexOf(q)>=0});
+  var c={P:0,A:0,L:0,E:0,N:0};d.students.forEach(function(s){var m=d.marks[s.id];if(m)c[m]++;else c.N++});
+  var list=d.students.filter(function(s){return !q||(s.name+" "+s.roll).toLowerCase().indexOf(q)>=0});
   var waiting=d.students.filter(function(s){return onl[s.id]&&d.marks[s.id]!=="E"}).length;
-  h+='<div class="card"><div class="inl"><div><label class="lbl" for="adate">Date</label><div class="row nw" style="gap:6px"><button class="btn ghost sm" data-act="dprev" aria-label="Previous day" style="padding:11px 10px">'+ic("chevl",16)+'</button><input type="date" id="adate" class="field" value="'+adate+'" max="'+today()+'" style="margin:0"><button class="btn ghost sm" data-act="dnext" aria-label="Next day" style="padding:11px 10px"'+(adate>=today()?' disabled':'')+'>'+ic("chevr",16)+'</button></div></div>'+
-     '<button class="btn ghost" data-act="allp">'+ic("check",18)+'Mark '+(agrp?'this group':'everyone')+' present</button>'+
-     (waiting?'<button class="btn ghost" data-act="applyleave">'+ic("leaf",18)+'Apply approved leave ('+waiting+')</button>':'')+'</div>'+
-     '<div style="margin-top:14px">'+searchBox("asr",asearch,"Search student, roll or group")+'</div>'+
-     (all.length>1||(all.length===1&&all[0].key)?'<div class="meta" style="margin:16px 0 8px;font-weight:700">Groups</div><div class="pills" style="margin:0;padding-bottom:2px"><button class="pill'+(agrp?'':' on')+'" data-act="gfilter" data-g="">All groups<i>'+d.students.length+'</i></button>'+all.map(function(g){return '<button class="pill g'+(agrp===g.key?' on':'')+'" style="--h:'+hue(g.name)+'" data-act="gfilter" data-g="'+esc(g.key)+'">'+esc(g.name||"No group")+'<i>'+g.list.length+'</i></button>'}).join("")+'</div>':'')+'</div>';
-  h+='<div class="tiles">'+tile("check","Present",c.P,"good")+tile("alert","Late",c.L,"warn")+tile("x","Absent",c.A,"bad")+tile("leaf","On leave",c.E,"leave")+tile("users","Not marked",c.N)+'</div>';
+  h+=liveCard();
+  h+=`<div class="card"><div class="inl"><div><label class="lbl" for="adate">Date</label><div class="row nw" style="gap:6px"><button class="btn ghost sm" data-act="dprev" aria-label="Previous day" style="padding:11px 10px">${ic("chevl",16)}</button><input type="date" id="adate" class="field" value="${adate}" max="${today()}" style="margin:0"><button class="btn ghost sm" data-act="dnext" aria-label="Next day" style="padding:11px 10px"${adate>=today()?" disabled":""}>${ic("chevr",16)}</button></div></div>
+     <button class="btn ghost" data-act="allp">${ic("check",18)}Mark everyone present</button>${waiting?`<button class="btn ghost" data-act="applyleave">${ic("leaf",18)}Apply approved leave (${waiting})</button>`:""}${c.A?`<button class="btn ghost" data-act="shareabs">${ic("share",18)}Copy absentees</button>`:""}</div>
+     <div style="margin-top:14px">${searchBox("asr",asearch,"Search student or roll")}</div></div>`;
+  h+=`<div class="tiles">${tile("check","Present",c.P,"good")}${tile("alert","Late",c.L,"warn")}${tile("x","Absent",c.A,"bad")}${tile("leaf","On leave",c.E,"leave")}${tile("users","Not marked",c.N)}</div>`;
   if(!d.students.length)return h+empty("users","No students yet","Students can sign up, or add them in the Students tab.");
   if(!list.length)h+=empty("search","No student matches “"+esc(asearch)+"”");
-  groupsOf(list).forEach(function(g){
-    var gp=0,gl=0,ga=0,ge=0;g.list.forEach(function(s){var m=d.marks[s.id];if(m==="P")gp++;else if(m==="L")gl++;else if(m==="A")ga++;else if(m==="E")ge++});
-    h+='<section class="card gsec" style="--h:'+hue(g.name)+'"><header><div class="st">'+gchip(g.name)+'<span class="meta">'+g.list.length+' student'+(g.list.length>1?'s':'')+' · '+gp+' present · '+gl+' late · '+ga+' absent'+(ge?' · '+ge+' leave':'')+'</span></div><div class="seg"><button data-act="gmark" data-g="'+esc(g.key)+'" data-v="P">All present</button><button data-act="gmark" data-g="'+esc(g.key)+'" data-v="A">All absent</button></div></header>'+
-    g.list.map(function(s){return '<div class="srow"><div class="who">'+avatar(s.name,s.group_name)+'<div style="min-width:0"><h3>'+esc(s.name)+'</h3><span class="meta">Roll '+esc(s.roll||"–")+(onl[s.id]?' · <span class="tag leave" style="padding:1px 8px">Leave approved</span>':'')+'</span></div></div>'+markBtns(s,d.marks[s.id])+'</div>'}).join("")+'</section>';
-  });
-  h+='<h2 class="h2">Recent sessions</h2><div class="meta" style="margin:-6px 0 12px">Edit a past session to correct it, or delete it.</div>';
+  else h+=`<section class="card gsec">${list.map(function(s){return `<div class="srow"><div class="who">${avatar(s.name)}<div style="min-width:0"><h3>${esc(s.name)}</h3><span class="meta">Roll ${esc(s.roll||"–")}${onl[s.id]?` · <span class="tag leave" style="padding:1px 8px">Leave approved</span>`:""}</span></div></div>${markBtns(s,d.marks[s.id])}</div>`}).join("")}</section>`;
+  h+=`<h2 class="h2">Recent sessions</h2><div class="meta" style="margin:-6px 0 12px">Marked the wrong subject? Use Move to fix it in one tap.</div>`;
   if(!lastSess.length)h+=empty("cal","No sessions marked yet");
-  lastSess.forEach(function(x){h+='<div class="card row"><div><h3>'+esc(x.subject)+'</h3><span class="meta">'+x.date+' · Present '+x.present+' · Late '+x.late+' · Absent '+x.absent+(x.excused?' · Leave '+x.excused:'')+'</span></div><div class="seg"><button data-act="editsess" data-d="'+x.date+'" data-s="'+x.subject_id+'">Edit</button><button class="danger" data-act="delsess" data-d="'+x.date+'" data-s="'+x.subject_id+'" data-n="'+esc(x.subject)+'" aria-label="Delete session">'+ic("trash",16)+'</button></div></div>'});
+  lastSess.forEach(function(x){h+=`<div class="card row"><div><h3>${esc(x.subject)}</h3><span class="meta">${x.date} · Present ${x.present} · Late ${x.late} · Absent ${x.absent}${x.excused?" · Leave "+x.excused:""}</span></div><div class="seg"><button data-act="editsess" data-d="${x.date}" data-s="${x.subject_id}">Edit</button><button data-act="movesess" data-d="${x.date}" data-s="${x.subject_id}" data-n="${esc(x.subject)}">${ic("edit",15)}Move</button><button class="danger" data-act="delsess" data-d="${x.date}" data-s="${x.subject_id}" data-n="${esc(x.subject)}" aria-label="Delete session">${ic("trash",16)}</button></div></div>`});
   return h;
 }
 function keepFocus(fn){var a=document.activeElement,id=a&&a.id,s=a&&a.selectionStart;fn();if(id){var n=$(id);if(n){n.focus();try{if(s!=null)n.setSelectionRange(s,s)}catch(e){}}}}
 function repaintAtt(){var b=$("vb");if(tab!=="Attendance"||!b||!lastAtt||me.role!=="cr")return;keepFocus(function(){b.innerHTML=attView()})}
 var refreshSess=debounce(async function(){try{lastSess=await api("GET","/attendance/sessions");repaintAtt()}catch(e){}},350);
-/* optimistic: the sheet updates instantly, the server catches up in the background (and rolls back if it fails) */
 async function setMarks(map){
   var d=lastAtt,date=adate,sid=asub,old={};
   Object.keys(map).forEach(function(k){old[k]=d.marks[k];if(map[k])d.marks[k]=map[k];else delete d.marks[k]});
-  repaintAtt();
+  repaintAtt();busyMarks++;
   try{await api("PUT","/attendance",{date:date,subject_id:sid,marks:map});refreshSess()}
   catch(e){if(lastAtt===d){Object.keys(old).forEach(function(k){if(old[k])d.marks[k]=old[k];else delete d.marks[k]});repaintAtt()}throw e}
+  finally{busyMarks--}
 }
 function bulkMap(test,v){var o={},onl=lastAtt.on_leave||{};lastAtt.students.forEach(function(s){if(test(s))o[s.id]=(onl[s.id]&&(v==="P"||v==="A"))?"E":v});return o}
 async function attendance(){
   if(me.role!=="cr")return attStudent();
-  var R=await Promise.all([api("GET","/attendance?date="+adate+(asub?"&subject_id="+asub:"")),api("GET","/attendance/sessions")]);
-  asub=R[0].subject_id;lastAtt=R[0];lastSess=R[1];
+  var R=await Promise.all([api("GET","/attendance?date="+adate+(asub?"&subject_id="+asub:"")),api("GET","/attendance/sessions"),api("GET","/attendance/open")]);
+  asub=R[0].subject_id;lastAtt=R[0];lastSess=R[1];openS=R[2].items;
   return attView();
 }
 
-/* ---------- groups ---------- */
-function gcard(x,cr,stu){
-  var editing=cr&&x.id&&gedit===x.id;
-  var rk=x.rank?(cr?' <span class="rk r'+(x.rank<=3?x.rank:'')+'" style="width:auto;padding:0 8px;height:24px;font-size:12px;vertical-align:2px">#'+x.rank+'</span>':''):'';
-  var h='<article class="card gcard fade" style="--h:'+hue(x.name)+'"><div class="row nw"><div class="grow"><h3 style="font-size:18px">'+esc(x.name||"No group")+rk+'</h3><span class="meta">'+x.size+' member'+(x.size===1?'':'s')+(!cr&&x.rank?' · rank #'+x.rank+' of '+x.ranked_of:'')+(x.on_leave?' · '+x.on_leave+' leave day'+(x.on_leave>1?'s':''):'')+'</span></div>'+ring(x.pct,64)+'</div>';
-  if(x.description)h+='<div class="meta" style="margin-top:8px">'+esc(x.description)+'</div>';
-  h+='<div class="mem">'+(x.members.length?x.members.map(function(m){return '<span>'+avatar(m.name,x.name,24)+esc(m.name)+(editing?'<button class="rm" data-act="rmmem" data-g="'+x.id+'" data-id="'+m.id+'" aria-label="Remove '+esc(m.name)+'">'+ic("x",14)+'</button>':'')+'</span>'}).join(""):'<span class="meta" style="border:0;background:none">No members yet</span>')+'</div>';
-  h+='<div class="meta" style="font-weight:700;margin:12px 0 4px">Attendance by subject</div>'+
-    (x.by_subject.length?x.by_subject.map(function(b){return '<div class="mrow"><span class="nm" title="'+esc(b.subject)+'">'+esc(b.subject)+'</span>'+bar(b.pct)+'<span class="pc">'+(b.pct===null?"–":b.pct+"%")+'</span></div>'}).join(""):'<div class="meta">No subjects yet.</div>');
-  if(cr&&x.id)h+='<div class="fl" style="margin-top:12px"><button class="btn ghost sm" data-act="editgrp" data-id="'+x.id+'">'+ic(editing?"check":"edit",16)+(editing?"Done":"Manage")+'</button></div>';
-  if(editing){
-    var avail=(stu?stu.items:[]).filter(function(s){return gkey(s.group_name)!==gkey(x.name)});
-    h+='<div class="mng"><label class="lbl" for="gn">Group name</label><input class="field" id="gn" value="'+esc(x.name)+'" maxlength="40"><label class="lbl" for="gdsc">Description (optional)</label><input class="field" id="gdsc" value="'+esc(x.description)+'" maxlength="160" placeholder="e.g. Morning batch, project team"><div class="fl" style="margin:0 0 14px"><button class="btn sm" data-act="savegrp" data-id="'+x.id+'">Save changes</button><button class="btn ghost sm danger" data-act="delgrp" data-id="'+x.id+'" data-n="'+esc(x.name)+'">'+ic("trash",15)+'Delete group</button></div>'+
-      '<label class="lbl" for="gadd">Add a student</label><div class="row nw"><select class="field" id="gadd" style="margin:5px 0 0">'+(avail.length?avail.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+(s.group_name?' (now in '+esc(s.group_name)+')':' (no group)')+'</option>'}).join(""):'<option value="">Everyone is already here</option>')+'</select><button class="btn sm" data-act="addmem" data-id="'+x.id+'"'+(avail.length?'':' disabled')+'>'+ic("plus",16)+'Add</button></div></div>';
-  }
-  return h+'</article>';
+/* ---------- lists (custom: submissions, fees, forms, marks, anything) ---------- */
+var LKIND={tick:"Done / not done",marks:"Marks",text:"Text or link"};
+function dueTag(x,doneAll){if(!x.due)return"";var late=x.due<today()&&!doneAll;return `<span class="tag ${late?"warn":"brand"}">${late?"Overdue · ":"Due "}${fmtDay(x.due)}</span>`}
+function listForm(){
+  return `<div class="card fade"><h3 style="margin-bottom:8px">Create a list</h3>
+  <div class="grid2"><div><label class="lbl" for="lt1">Title</label><input class="field" id="lt1" placeholder="e.g. Assignment 2 submission" maxlength="120"></div><div><label class="lbl" for="lk1">What do you record?</label><select class="field" id="lk1"><option value="tick">Done / not done (tick)</option><option value="marks">Marks out of a total</option><option value="text">Text or link per student</option></select></div></div>
+  <input class="field" id="ld1" placeholder="Description (optional)" maxlength="300">
+  <div class="grid2"><div><label class="lbl" for="ldue">Due date (optional)</label><input class="field" id="ldue" type="date"></div><div><label class="lbl" for="lmx">Total marks (marks lists)</label><input class="field" id="lmx" type="number" min="1" value="10"></div></div>
+  <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="lself"> Students can tick or submit themselves</label>
+  <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="lall" checked> Add all students now</label>
+  <div class="fl" style="margin:0"><button class="btn" data-act="mklist">${ic("plus",18)}Create list</button><button class="btn ghost" data-act="newlist">Cancel</button></div></div>`;
 }
-async function groups(){
-  var cr=me.role==="cr",R=await Promise.all([api("GET","/groups"),cr&&gedit!==null?api("GET","/students"):null]),g=R[0],stu=R[1],h="";
-  if(!cr&&!g.groups.length)return empty("users","You are not in a group yet","Choose your group in Account → My details and it will appear here.");
-  var named=g.groups.filter(function(x){return x.name}),loose=g.groups.filter(function(x){return !x.name})[0];
+function myListCard(x){
+  var isM=x.kind==="marks",doneAll=isM?x.value!=="":x.done,st;
+  if(isM)st=x.value===""?`<span class="tag late">Not graded</span>`:`<span class="tag">${num(+x.value)} / ${num(x.max_marks)}</span>`;
+  else st=x.done?`<span class="tag">Done</span>`:`<span class="tag late">Pending</span>`;
+  var act="";
+  if(x.self_mark&&x.kind==="tick")act=`<button class="btn${x.done?" ghost":""} sm" data-act="selftick" data-id="${x.id}" data-d="${x.done?0:1}">${ic(x.done?"x":"check",16)}${x.done?"Undo":"Mark done"}</button>`;
+  if(x.self_mark&&x.kind==="text")act=`<button class="btn${x.done?" ghost":""} sm" data-act="selftext" data-id="${x.id}" data-v="${esc(x.value)}" data-t="${esc(x.title)}">${ic("edit",16)}${x.done?"Edit":"Submit"}</button>`;
+  return `<div class="card fade"><div class="row"><div><h3>${esc(x.title)}</h3><div class="fl"><span class="tag leave">${LKIND[x.kind]}</span>${dueTag(x,doneAll)}</div></div>${st}</div>${x.description?`<div class="meta" style="margin-top:8px;font-size:14px">${esc(x.description)}</div>`:""}${!isM&&x.value?`<div class="meta" style="margin-top:8px"><b>${x.kind==="text"?"Your submission":"CR note"}:</b> ${/^https?:\/\//i.test(x.value)?`<a href="${esc(x.value)}" target="_blank" rel="noopener noreferrer">${esc(x.value)}</a>`:esc(x.value)}</div>`:""}${act?`<div class="fl" style="margin-top:12px">${act}</div>`:""}</div>`;
+}
+async function lists(){
+  var cr=me.role==="cr";
+  if(cr&&curList)return listDetail();
+  var ls=await api("GET","/lists"),h="";
   if(cr){
-    var total=g.groups.reduce(function(a,x){return a+x.size},0);
-    h+='<div class="tiles">'+tile("cap","Groups",named.length)+tile("users","Students",total)+(loose?tile("alert","Without a group",loose.size,"warn"):tile("check","Students without a group",0,"good"))+'</div>';
-    h+='<div class="card"><h3 style="margin-bottom:8px">Create a group</h3><div class="grid2"><div><input class="field" id="ngn" placeholder="Group name (e.g. Group A)" maxlength="40"></div><div><input class="field" id="ngd" placeholder="Description (optional)" maxlength="160"></div></div><button class="btn" data-act="mkgrp">'+ic("plus",18)+'Create group</button><span class="meta" style="margin-left:10px">Then add students from the group card.</span></div>';
-    if(loose)h+=hint("alert",loose.size+' student'+(loose.size>1?'s have':' has')+' no group yet. Add them from a group card, or set it in the Students tab.',true);
-    var ranked=named.filter(function(x){return x.rank}).sort(function(a,b){return a.rank-b.rank});
-    if(ranked.length>1)h+='<div class="card"><div class="row" style="margin-bottom:8px"><h3 class="hi">'+ic("trophy",18)+'Group leaderboard</h3><span class="meta">by overall attendance</span></div>'+ranked.map(function(x){return '<div class="mrow"><span class="rk r'+(x.rank<=3?x.rank:'')+'">'+x.rank+'</span><span class="nm" style="width:130px" title="'+esc(x.name)+'">'+esc(x.name)+'</span>'+bar(x.pct)+'<span class="pc">'+x.pct+'%</span></div>'}).join("")+'</div>';
-    if(!g.groups.length)return h+empty("users","No groups yet","Create the first group above, or let students create their own at sign-up.");
-  }
-  return h+'<div class="gg">'+g.groups.map(function(x){return gcard(x,cr,stu)}).join("")+'</div>';
-}
-
-/* ---------- report ---------- */
-function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
-function pctC(v){return v===null||v===undefined?"":v}
-function shownStudents(r){return ronly?r.students.filter(function(s){return s.total.pct!==null&&s.total.pct<r.min_pct}):r.students}
-function makeCsv(r){
-  var rows;
-  if(rview==="register"&&r.register){
-    rows=[["Group","Roll","Name"].concat(r.register.dates,["Present","Late","Absent","On leave","Attendance %"])];
-    shownStudents(r).forEach(function(st){var c=r.register.cells[st.id]||{};rows.push([st.group_name,st.roll,st.name].concat(r.register.dates.map(function(d){return c[d]||""}),[st.total.p,st.total.l,st.total.a,st.total.e,pctC(st.total.pct)]))});
-  }else{
-    var head=["Group","Roll","Name"];
-    r.subjects.forEach(function(x){head.push(x.name+" Present",x.name+" Late",x.name+" Absent",x.name+" On leave",x.name+" %")});
-    head.push("Total Present","Total Late","Total Absent","Total On leave","Overall %");
-    rows=[head];
-    shownStudents(r).forEach(function(st){var row=[st.group_name,st.roll,st.name];
-      r.subjects.forEach(function(x){var y=st.by[x.id]||{p:0,l:0,a:0,e:0,pct:null};row.push(y.p,y.l,y.a,y.e,pctC(y.pct))});
-      row.push(st.total.p,st.total.l,st.total.a,st.total.e,pctC(st.total.pct));rows.push(row)});
-  }
-  return rows.map(function(r){return r.map(csvCell).join(",")}).join("\r\n");
-}
-function regCell(s){return s?'<span class="cellp c-'+s+'">'+(s==="E"?"Lv":s)+'</span>':'<span class="meta">·</span>'}
-async function report(){
-  var R=await Promise.all([api("GET","/subjects"),api("GET","/reports?from="+rfrom+"&to="+rto+(rsub?"&subject_id="+rsub:"")+(rgrp?"&group="+encodeURIComponent(rgrp):""))]),subs=R[0],r=R[1];
-  lastRep=r;
-  if(rview==="register"&&!r.register)rview="summary";
-  var go='<option value="">All groups</option>'+r.groups.map(function(x){return '<option value="'+esc(x)+'"'+(x.toLowerCase()===rgrp.toLowerCase()?' selected':'')+'>'+esc(x)+'</option>'}).join("");
-  var P=function(k,t){return '<button class="pill" data-act="preset" data-p="'+k+'">'+t+'</button>'};
-  var h='<div class="card noprint"><div class="inl"><div><label class="lbl" for="rs">Subject</label><select id="rs" class="field">'+subOpts(subs,rsub,true)+'</select></div><div><label class="lbl" for="rg2">Group</label><select id="rg2" class="field">'+go+'</select></div><div><label class="lbl" for="rf">From</label><input type="date" id="rf" class="field" value="'+r.from+'" max="'+today()+'"></div><div><label class="lbl" for="rt">To</label><input type="date" id="rt" class="field" value="'+r.to+'" max="'+today()+'"></div></div>'+
-    '<div class="pills" style="margin:14px 0 0;padding-bottom:0">'+P("week","This week")+P("month","This month")+P("30","Last 30 days")+P("all","All time")+'</div></div>';
-  if(!subs.length)return h+empty("book","Add subjects first","Mark attendance in the Attendance tab, then come back here.");
-  var sn=r.subject_id?(r.subjects[0]?r.subjects[0].name:""):"All subjects",rng=sn+" · "+(r.group||"All groups")+" · "+r.from+" to "+r.to;
-  h+='<div class="printonly"><h2>Attendance report</h2><div>'+esc(rng)+' · generated '+today()+'</div></div>';
-  var all=r.students,rows=shownStudents(r);
-  var below=all.filter(function(s){return s.total.pct!==null&&s.total.pct<r.min_pct}).length;
-  var T=all.reduce(function(a,s){a.p+=s.total.p;a.l+=s.total.l;a.a+=s.total.a;a.e+=s.total.e;return a},{p:0,l:0,a:0,e:0}),avg=(T.p+T.l+T.a)?Math.round((T.p+T.l)/(T.p+T.l+T.a)*100):null;
-  var held=r.subjects.reduce(function(a,x){return a+x.classes},0);
-  h+='<div class="meta" style="margin:4px 2px 12px;font-weight:600">'+esc(rng)+'</div>';
-  h+='<div class="tiles">'+tile("users","Students",all.length)+tile("trend","Average attendance",avg===null?"–":avg+"%",avg===null?"":avg>=r.min_pct?"good":"bad")+tile("alert","Below "+r.min_pct+"%",below,below?"bad":"good")+tile("leaf","Leave marks",T.e,"leave")+tile("cal","Classes held",held)+'</div>';
-  if(!all.length)return h+empty("users","No students match","Try another group.");
-  if(r.subjects.length>1)h+='<div class="tiles">'+r.subjects.map(function(x){return '<div class="tile"><div class="ti">'+ring(x.avg_pct,44).replace('<b','<b style="font-size:11px"')+'</div><div><b style="font-size:15px">'+esc(x.name)+'</b><span>'+x.classes+(x.classes===1?' class':' classes')+' held</span></div></div>'}).join("")+'</div>';
-  var gs={};all.forEach(function(st){var k=st.group_name||"",x=gs[k]=gs[k]||{n:k,p:0,l:0,a:0,c:0};x.p+=st.total.p;x.l+=st.total.l;x.a+=st.total.a;x.c++});
-  var gl=Object.keys(gs).map(function(k){return gs[k]}).sort(function(a,b){return a.n.localeCompare(b.n)});
-  if(gl.length>1||(gl.length===1&&gl[0].n)){
-    h+='<h2 class="h2">Group summary</h2><div class="tiles">'+gl.map(function(x){var t=x.p+x.l+x.a,p=t?Math.round((x.p+x.l)/t*100):null;return '<div class="tile"><span class="av" style="--h:'+hue(x.n)+';--s:44px">'+esc((x.n||"?").charAt(0).toUpperCase())+'</span><div><b style="font-size:15px">'+esc(x.n||"No group")+'</b><span>'+x.c+' students · '+(p===null?"no data":p+"%")+'</span></div></div>'}).join("")+'</div>';
-  }
-  h+='<div class="row noprint" style="margin:18px 0 12px"><div class="sw" style="margin:0;min-width:240px"><button class="'+(rview==="summary"?'on':'')+'" data-act="rview" data-v="summary">Summary</button><button class="'+(rview==="register"?'on':'')+'" data-act="rview" data-v="register"'+(r.register?'':' disabled title="Pick one subject (and at most 62 class days) to see the day-by-day register" style="opacity:.5;cursor:not-allowed"')+'>Day-by-day</button></div><button class="pill'+(ronly?' on':'')+'" data-act="ronly">'+ic("alert",15)+'Only below '+r.min_pct+'%<i>'+below+'</i></button></div>';
-  if(!rows.length)return h+empty("check","Nobody is below "+r.min_pct+"%","Turn the filter off to see everyone.");
-  if(rview==="register"&&r.register){
-    var D=r.register.dates;
-    h+='<div class="card scroll"><table class="reg"><thead><tr><th>Group</th><th>Roll</th><th>Name</th>'+D.map(function(d){return '<th title="'+d+'">'+d.slice(8)+'/'+d.slice(5,7)+'</th>'}).join("")+'<th>%</th></tr></thead><tbody>'+
-      rows.map(function(st){var c=r.register.cells[st.id]||{};return '<tr><td>'+gchip(st.group_name)+'</td><td>'+esc(st.roll||"–")+'</td><td style="white-space:nowrap;font-weight:600">'+esc(st.name)+'</td>'+D.map(function(d){return '<td>'+regCell(c[d])+'</td>'}).join("")+'<td>'+pTag(st.total.pct)+'</td></tr>'}).join("")+'</tbody></table></div>';
-  }else{
-    var one=r.subjects.length===1;
-    h+='<div class="card scroll"><table><thead><tr><th>Group</th><th>Roll</th><th>Name</th>'+(one?'<th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Attendance</th>':r.subjects.map(function(x){return '<th>'+esc(x.name)+'</th>'}).join("")+'<th>Leave</th><th>Overall</th>')+'</tr></thead><tbody>';
-    rows.forEach(function(st){
-      var row='<tr><td>'+gchip(st.group_name)+'</td><td>'+esc(st.roll||"–")+'</td><td><div class="tdn">'+avatar(st.name,st.group_name,30)+esc(st.name)+'</div></td>';
-      if(one){var t=st.total;row+='<td>'+t.p+'</td><td>'+t.l+'</td><td>'+t.a+'</td><td>'+t.e+'</td><td>'+pTag(t.pct)+'</td>'}
-      else{r.subjects.forEach(function(x){var y=st.by[x.id];row+='<td>'+(y?pTag(y.pct):'<span class="meta">–</span>')+'</td>'});row+='<td>'+st.total.e+'</td><td>'+pTag(st.total.pct)+'</td>'}
-      h+=row+'</tr>';
+    h+=`<div class="row" style="margin-bottom:14px"><span class="meta">Make any list you need: assignment submissions, fee records, forms, quiz marks.</span><button class="btn" data-act="newlist">${ic(lshowNew?"x":"plus",18)}${lshowNew?"Close":"New list"}</button></div>`;
+    if(lshowNew)h+=listForm();
+    if(!ls.length&&!lshowNew)return h+empty("list","No lists yet","Create one, for example “Assignment 1 submission”, and tick students as they hand in.");
+    ls.forEach(function(x){
+      var isM=x.kind==="marks",p=x.members?Math.round(x.done/x.members*100):0;
+      h+=`<div class="card fade listcard" data-act="openlist" data-id="${x.id}" role="button" tabindex="0"><div class="row nw"><div class="grow"><h3>${esc(x.title)}</h3><div class="fl"><span class="tag leave">${LKIND[x.kind]}</span>${dueTag(x,x.members&&x.done>=x.members)}${x.self_mark?`<span class="tag brand">Self-tick</span>`:""}</div></div>${ring(x.members?p:null,56)}</div>
+        <div class="mrow" style="margin-top:8px"><span class="meta" style="width:auto">${x.done} of ${x.members} ${isM?"graded":"done"}</span>${bar(p)}</div></div>`;
     });
-    h+='</tbody></table></div>';
+    return h;
   }
-  return h+'<div class="fl noprint" style="margin-top:14px"><button class="btn ghost" data-act="csv">'+ic("down",18)+'Download CSV</button><button class="btn ghost" data-act="print">'+ic("print",18)+'Print / Save as PDF</button></div><p class="meta" style="margin-top:12px">Late counts as attended. Days on leave are left out of the percentage. Below '+r.min_pct+'% is highlighted (change this in Account).</p>';
+  if(!ls.length)return empty("list","No lists for you","When your CR adds you to a list, it shows up here.");
+  return ls.map(myListCard).join("");
 }
-
-/* ---------- students ---------- */
-function stuView(){
-  var r=lastStu,q=ssearch.toLowerCase(),h="";
-  var h='<div class="card"><div class="row"><h3>Add an account</h3><button class="btn ghost sm" data-act="toggleadd">'+ic(showAdd?"x":"plus",16)+(showAdd?"Close":"New account")+'</button></div>'+(showAdd?
-    '<div class="grid2" style="margin-top:10px"><div><input class="field" id="sn" placeholder="Full name"></div><div><input class="field" id="sg" list="gdl" placeholder="Group (pick or type a new one)" maxlength="40"><datalist id="gdl">'+ginfo.names.map(function(n){return '<option value="'+esc(n)+'">'}).join("")+'</datalist></div><div><input class="field" id="sr" placeholder="Roll number"></div><div><select class="field" id="sl"><option value="student">Student</option><option value="cr">CR / teacher</option></select></div><div><input class="field" id="su" placeholder="Username" autocapitalize="none"></div><div><input class="field" id="sp" type="password" placeholder="Password (6+ characters)" autocomplete="new-password"></div></div><button class="btn" data-act="addstu">'+ic("userplus",18)+'Add account</button>':'')+'</div>';
-  if(!r.items.length)return h+empty("users","No students yet","Students can sign up with the class code.");
-  var list=r.items.filter(function(s){return !q||(s.name+" "+s.username+" "+s.roll+" "+s.group_name).toLowerCase().indexOf(q)>=0});
-  if(ssort==="name")list=list.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
-  else if(ssort==="low")list=list.slice().sort(function(a,b){return (a.pct===null?999:a.pct)-(b.pct===null?999:b.pct)});
-  h+='<div class="inl" style="margin-bottom:12px">'+searchBox("ssr",ssearch,"Search name, username, roll or group")+'<div class="pills" style="margin:0;padding:0"><button class="pill'+(ssort==="group"?' on':'')+'" data-act="ssort" data-v="group">By group</button><button class="pill'+(ssort==="name"?' on':'')+'" data-act="ssort" data-v="name">By name</button><button class="pill'+(ssort==="low"?' on':'')+'" data-act="ssort" data-v="low">Lowest attendance</button></div></div>';
-  if(!list.length)return h+empty("search","No student matches “"+esc(ssearch)+"”");
-  h+='<div class="card scroll"><table><thead><tr><th>Student</th><th>Group</th><th>Roll</th><th>Attendance</th><th>Leave</th><th>Done</th><th></th></tr></thead><tbody>';
-  list.forEach(function(s){h+='<tr><td><div class="tdn">'+avatar(s.name,s.group_name,34)+'<div><div>'+esc(s.name)+'</div><span class="meta" style="font-weight:500">@'+esc(s.username)+'</span></div></div></td><td>'+gchip(s.group_name)+'</td><td>'+esc(s.roll||"–")+'</td><td>'+pTag(s.pct)+'</td><td>'+(s.excused||0)+'</td><td>'+s.done+' / '+r.total_assignments+'</td><td><div class="fl" style="margin:0;flex-wrap:nowrap"><button class="btn ghost sm" data-act="setgrp" data-id="'+s.id+'" data-n="'+esc(s.name)+'" data-g="'+esc(s.group_name)+'">Group</button><button class="btn ghost sm" data-act="resetpw" data-id="'+s.id+'" data-n="'+esc(s.name)+'">Password</button><button class="btn ghost sm danger" data-act="delstu" data-id="'+s.id+'" data-n="'+esc(s.name)+'" aria-label="Remove student">'+ic("trash",16)+'</button></div></td></tr>'});
-  return h+'</tbody></table></div>';
+async function listDetail(){
+  var r=await api("GET","/lists/"+curList);lastList=r;
+  return listView();
 }
-function repaintStu(){var b=$("vb");if(tab!=="Students"||!b||!lastStu)return;keepFocus(function(){b.innerHTML=stuView()})}
-async function students(){
-  var R=await Promise.all([api("GET","/students"),api("GET","/group-names").catch(function(){return ginfo})]);
-  lastStu=R[0];ginfo=R[1];return stuView();
+function listStats(L,rows){
+  var m=rows.filter(function(x){return x.member}),isM=L.kind==="marks";
+  var done=m.filter(function(x){return isM?x.value!=="":x.done}).length,avg=null;
+  if(isM&&done)avg=m.filter(function(x){return x.value!==""}).reduce(function(a,x){return a+(+x.value)},0)/done;
+  return {total:m.length,done:done,avg:avg};
 }
+function lrow(r,L){
+  var ctl;
+  if(L.kind==="marks")ctl=`<input class="field lv" type="number" min="0" max="${L.max_marks}" step="any" data-uid="${r.id}" placeholder="Marks" value="${esc(r.value)}" style="width:100px;margin:0"><span class="meta">/ ${num(L.max_marks)}</span>`;
+  else ctl=`<button class="chkb${r.done?" on":""}" data-act="ltog" data-id="${r.id}" aria-pressed="${!!r.done}">${ic("check",15)}<span>${r.done?"Done":"Pending"}</span></button><input class="field lv" type="text" data-uid="${r.id}" maxlength="300" placeholder="${L.kind==="text"?"Link or text":"Note (optional)"}" value="${esc(r.value)}" style="margin:0;min-width:0;flex:1">`;
+  return `<div class="srow lrow"><div class="who">${avatar(r.name)}<div style="min-width:0"><h3>${esc(r.name)}</h3><span class="meta">Roll ${esc(r.roll||"–")}</span></div></div><div class="lctl">${ctl}<button class="btn ghost sm danger" data-act="lrm" data-id="${r.id}" data-n="${esc(r.name)}" title="Remove from list" aria-label="Remove ${esc(r.name)}">${ic("x",14)}</button></div></div>`;
+}
+function listRowsText(L,r){return L.kind==="marks"?(r.value===""?"–":num(+r.value)+" / "+num(L.max_marks)):((r.done?"Done":"Pending")+(r.value?" · "+r.value:""))}
+function listView(){
+  var L=lastList.list,rows=lastList.rows,st=listStats(L,rows),isM=L.kind==="marks",q=lsearch.toLowerCase(),h="";
+  var mem=rows.filter(function(x){return x.member}),non=rows.filter(function(x){return !x.member});
+  var shown=mem.filter(function(x){
+    if(q&&(x.name+" "+x.roll).toLowerCase().indexOf(q)<0)return false;
+    var d=isM?x.value!=="":x.done;return lfilt==="all"||(lfilt==="done"?d:!d);
+  });
+  var pct=st.total?Math.round(st.done/st.total*100):0;
+  h+=`<div class="row noprint" style="margin-bottom:12px"><button class="btn ghost" data-act="backlist">${ic("chevl",16)}All lists</button><div class="fl" style="margin:0"><button class="btn ghost sm" data-act="editlist">${ic("edit",15)}Edit</button><button class="btn ghost sm" data-act="duplist">${ic("copy",15)}Duplicate</button><button class="btn ghost sm danger" data-act="dellist" aria-label="Delete list">${ic("trash",15)}</button></div></div>`;
+  h+=lhead(L.title,`${LKIND[L.kind]}${L.due?" · due "+L.due:""} · ${today()}`);
+  if(L.description)h+=`<p class="meta" style="margin:-4px 0 14px;text-align:center">${esc(L.description)}</p>`;
+  h+=`<div class="tiles">${tile("users","On this list",st.total)}${tile("check",isM?"Graded":"Done",st.done,"good")}${tile("alert","Pending",st.total-st.done,st.total-st.done?"warn":"good")}${isM?tile("trend","Average",st.avg===null?"–":num(st.avg)+" / "+num(L.max_marks)):tile("chart","Progress",pct+"%")}</div>`;
+  h+=`<div class="card noprint"><div class="inl">${searchBox("lsr",lsearch,"Search student or roll")}<div class="pills" style="margin:0;padding:0"><button class="pill${lfilt==="all"?" on":""}" data-act="lfilt" data-v="all">All<i>${mem.length}</i></button><button class="pill${lfilt==="pending"?" on":""}" data-act="lfilt" data-v="pending">Pending<i>${st.total-st.done}</i></button><button class="pill${lfilt==="done"?" on":""}" data-act="lfilt" data-v="done">${isM?"Graded":"Done"}<i>${st.done}</i></button></div></div>
+    <div class="fl" style="margin-top:12px">${!isM?`<button class="btn ghost sm" data-act="lalldone">${ic("check",15)}Mark all done</button>`:""}<button class="btn ghost sm" data-act="lshare">${ic("share",15)}Copy pending (WhatsApp)</button><button class="btn ghost sm" data-act="lcsv">${ic("down",15)}CSV</button><button class="btn ghost sm" data-act="print">${ic("print",15)}Print / PDF</button></div></div>`;
+  if(!mem.length)h+=empty("users","Nobody is on this list yet","Add students below.");
+  else if(!shown.length)h+=empty("search","No student matches");
+  else h+=`<section class="card gsec noprint">${shown.map(function(r){return lrow(r,L)}).join("")}</section>`;
+  h+=`<div class="printonly"><table><thead><tr><th>Roll</th><th>Name</th><th>${isM?"Marks":"Status"}</th></tr></thead><tbody>${mem.map(function(r){return `<tr><td>${esc(r.roll||"–")}</td><td>${esc(r.name)}</td><td>${esc(listRowsText(L,r))}</td></tr>`}).join("")}</tbody></table></div>`;
+  if(non.length)h+=`<div class="card noprint"><h3 style="margin-bottom:8px">Add students</h3><div class="row nw"><select class="field" id="ladd" style="margin:0">${non.map(function(s){return `<option value="${s.id}">${esc(s.name)} (${esc(s.roll||"no roll")})</option>`}).join("")}</select><button class="btn sm" data-act="laddone">${ic("plus",16)}Add</button><button class="btn ghost sm" data-act="laddall">Add all (${non.length})</button></div></div>`;
+  return h;
+}
+function repaintList(){var b=$("vb");if(tab!=="Lists"||!b||!lastList||!curList)return;keepFocus(function(){b.innerHTML=listView()})}
+var saveListRow=async function(uid,patch){
+  var r=lastList.rows.filter(function(x){return String(x.id)===String(uid)})[0],old={done:r.done,value:r.value};
+  Object.assign(r,patch);if(lastList.list.kind==="marks")r.done=r.value!=="";
+  repaintList();
+  try{await api("PUT","/lists/"+curList+"/items",{items:Object.fromEntries([[uid,{done:r.done,value:r.value}]])})}
+  catch(e){r.done=old.done;r.value=old.value;repaintList();throw e}
+};
 
 /* ---------- timetable / resources / exams ---------- */
 var DAYS=["","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
@@ -761,34 +798,109 @@ async function leave(){
   ls.forEach(function(x){
     var d=daysBetween(x.from_date,x.to_date);
     var btns=cr?(x.status!=="approved"?'<button data-act="lvok" data-id="'+x.id+'">Approve</button>':'')+(x.status!=="rejected"?'<button class="danger" data-act="lvno" data-id="'+x.id+'">Reject</button>':'')+'<button data-act="lvdel" data-id="'+x.id+'" aria-label="Delete request">'+ic("trash",16)+'</button>':(x.status==="pending"?'<button class="danger" data-act="lvdel" data-id="'+x.id+'">Cancel request</button>':'');
-    h+='<div class="card fade"><div class="row"><div><h3>'+(cr?esc(x.name)+(x.roll?' · Roll '+esc(x.roll):''):fmtDay(x.from_date)+' – '+fmtDay(x.to_date))+'</h3><div class="fl"><span class="tag leave">'+esc(x.kind||"Personal")+'</span>'+(cr?gchip(x.group_name)+'<span class="meta">'+fmtDay(x.from_date)+' – '+fmtDay(x.to_date)+'</span>':'')+'<span class="meta">'+d+' day'+(d>1?'s':'')+'</span></div></div>'+lvTag(x.status)+'</div><div class="meta" style="margin-top:8px;font-size:14px">'+esc(x.reason)+'</div>'+(x.note?'<div class="meta" style="margin-top:6px">CR note: '+esc(x.note)+'</div>':'')+(btns?'<div class="seg" style="margin-top:12px">'+btns+'</div>':'')+'</div>';
+    h+='<div class="card fade"><div class="row"><div><h3>'+(cr?esc(x.name)+(x.roll?' · Roll '+esc(x.roll):''):fmtDay(x.from_date)+' – '+fmtDay(x.to_date))+'</h3><div class="fl"><span class="tag leave">'+esc(x.kind||"Personal")+'</span>'+(cr?'<span class="meta">'+fmtDay(x.from_date)+' – '+fmtDay(x.to_date)+'</span>':'')+'<span class="meta">'+d+' day'+(d>1?'s':'')+'</span></div></div>'+lvTag(x.status)+'</div><div class="meta" style="margin-top:8px;font-size:14px">'+esc(x.reason)+'</div>'+(x.note?'<div class="meta" style="margin-top:6px">CR note: '+esc(x.note)+'</div>':'')+(btns?'<div class="seg" style="margin-top:12px">'+btns+'</div>':'')+'</div>';
   });
   return h;
 }
 
+/* ---------- report ---------- */
+function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function pctC(v){return v===null||v===undefined?"":v}
+function shownStudents(r){return ronly?r.students.filter(function(s){return s.total.pct!==null&&s.total.pct<r.min_pct}):r.students}
+function repTitle(r){var sn=r.subject_id?(r.subjects[0]?r.subjects[0].name:""):"All subjects";return "Attendance report · "+sn+" · "+r.from+" to "+r.to}
+function makeCsv(r){
+  var rows;
+  if(rview==="register"&&r.register){
+    rows=[["Roll","Name"].concat(r.register.dates,["Present","Late","Absent","On leave","Attendance %"])];
+    shownStudents(r).forEach(function(st){var c=r.register.cells[st.id]||{};rows.push([st.roll,st.name].concat(r.register.dates.map(function(d){return c[d]||""}),[st.total.p,st.total.l,st.total.a,st.total.e,pctC(st.total.pct)]))});
+  }else{
+    var head=["Roll","Name"];
+    r.subjects.forEach(function(x){head.push(x.name+" Present",x.name+" Late",x.name+" Absent",x.name+" On leave",x.name+" %")});
+    head.push("Total Present","Total Late","Total Absent","Total On leave","Overall %");
+    rows=[head];
+    shownStudents(r).forEach(function(st){var row=[st.roll,st.name];
+      r.subjects.forEach(function(x){var y=st.by[x.id]||{p:0,l:0,a:0,e:0,pct:null};row.push(y.p,y.l,y.a,y.e,pctC(y.pct))});
+      row.push(st.total.p,st.total.l,st.total.a,st.total.e,pctC(st.total.pct));rows.push(row)});
+  }
+  return rows;
+}
+function regCell(s){return s?`<span class="cellp c-${s}">${s==="E"?"Lv":s}</span>`:`<span class="meta">·</span>`}
+async function report(){
+  var R=await Promise.all([api("GET","/subjects"),api("GET","/reports?from="+rfrom+"&to="+rto+(rsub?"&subject_id="+rsub:""))]),subs=R[0],r=R[1];
+  lastRep=r;
+  if(rview==="register"&&!r.register)rview="summary";
+  var P=function(k,t){return `<button class="pill" data-act="preset" data-p="${k}">${t}</button>`};
+  var h=`<div class="card noprint"><div class="inl"><div><label class="lbl" for="rs">Subject</label><select id="rs" class="field">${subOpts(subs,rsub,true)}</select></div><div><label class="lbl" for="rf">From</label><input type="date" id="rf" class="field" value="${r.from}" max="${today()}"></div><div><label class="lbl" for="rt">To</label><input type="date" id="rt" class="field" value="${r.to}" max="${today()}"></div></div>
+    <div class="pills" style="margin:14px 0 0;padding-bottom:0">${P("week","This week")}${P("month","This month")}${P("30","Last 30 days")}${P("all","All time")}</div></div>`;
+  if(!subs.length)return h+empty("book","Add subjects first","Mark attendance in the Attendance tab, then come back here.");
+  var sn=r.subject_id?(r.subjects[0]?r.subjects[0].name:""):"All subjects";
+  h+=lhead("Attendance Report",`${sn} · ${r.from} to ${r.to} · generated ${today()}`);
+  var all=r.students,rows=shownStudents(r);
+  var below=all.filter(function(s){return s.total.pct!==null&&s.total.pct<r.min_pct}).length;
+  var T=all.reduce(function(a,s){a.p+=s.total.p;a.l+=s.total.l;a.a+=s.total.a;a.e+=s.total.e;return a},{p:0,l:0,a:0,e:0}),avg=(T.p+T.l+T.a)?Math.round((T.p+T.l)/(T.p+T.l+T.a)*100):null;
+  var held=r.subjects.reduce(function(a,x){return a+x.classes},0);
+  h+=`<div class="tiles">${tile("users","Students",all.length)}${tile("trend","Average attendance",avg===null?"–":avg+"%",avg===null?"":avg>=r.min_pct?"good":"bad")}${tile("alert","Below "+r.min_pct+"%",below,below?"bad":"good")}${tile("leaf","Leave marks",T.e,"leave")}${tile("cal","Classes held",held)}</div>`;
+  if(!all.length)return h+empty("users","No students yet");
+  if(r.subjects.length>1)h+=`<div class="tiles">${r.subjects.map(function(x){return `<div class="tile"><div class="ti">${ring(x.avg_pct,44).replace("<b",'<b style="font-size:11px"')}</div><div><b style="font-size:15px">${esc(x.name)}</b><span>${x.classes} ${x.classes===1?"class":"classes"} held</span></div></div>`}).join("")}</div>`;
+  h+=`<div class="row noprint" style="margin:18px 0 12px"><div class="sw" style="margin:0;min-width:240px"><button class="${rview==="summary"?"on":""}" data-act="rview" data-v="summary">Summary</button><button class="${rview==="register"?"on":""}" data-act="rview" data-v="register"${r.register?"":' disabled title="Pick one subject (and at most 62 class days) to see the day-by-day register" style="opacity:.5;cursor:not-allowed"'}>Day-by-day</button></div><button class="pill${ronly?" on":""}" data-act="ronly">${ic("alert",15)}Only below ${r.min_pct}%<i>${below}</i></button></div>`;
+  if(!rows.length)return h+empty("check","Nobody is below "+r.min_pct+"%","Turn the filter off to see everyone.");
+  if(rview==="register"&&r.register){
+    var D=r.register.dates;
+    h+=`<div class="card scroll"><table class="reg"><thead><tr><th>Roll</th><th>Name</th>${D.map(function(d){return `<th title="${d}">${d.slice(8)}/${d.slice(5,7)}</th>`}).join("")}<th>%</th></tr></thead><tbody>${rows.map(function(st){var c=r.register.cells[st.id]||{};return `<tr><td>${esc(st.roll||"–")}</td><td style="white-space:nowrap;font-weight:600">${esc(st.name)}</td>${D.map(function(d){return `<td>${regCell(c[d])}</td>`}).join("")}<td>${pTag(st.total.pct)}</td></tr>`}).join("")}</tbody></table></div>`;
+  }else{
+    var one=r.subjects.length===1;
+    h+=`<div class="card scroll"><table><thead><tr><th>Roll</th><th>Name</th>${one?"<th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Attendance</th>":r.subjects.map(function(x){return `<th>${esc(x.name)}</th>`}).join("")+"<th>Leave</th><th>Overall</th>"}</tr></thead><tbody>`;
+    rows.forEach(function(st){
+      var row=`<tr><td>${esc(st.roll||"–")}</td><td><div class="tdn">${avatar(st.name,"",30)}${esc(st.name)}</div></td>`;
+      if(one){var t=st.total;row+=`<td>${t.p}</td><td>${t.l}</td><td>${t.a}</td><td>${t.e}</td><td>${pTag(t.pct)}</td>`}
+      else{r.subjects.forEach(function(x){var y=st.by[x.id];row+=`<td>${y?pTag(y.pct):'<span class="meta">–</span>'}</td>`});row+=`<td>${st.total.e}</td><td>${pTag(st.total.pct)}</td>`}
+      h+=row+"</tr>";
+    });
+    h+=`</tbody></table></div>`;
+  }
+  return h+`<div class="fl noprint" style="margin-top:14px"><button class="btn ghost" data-act="csv">${ic("down",18)}Download CSV</button><button class="btn ghost" data-act="print">${ic("print",18)}Print / Save as PDF</button><button class="btn ghost" data-act="sharedef">${ic("share",18)}Copy defaulters (WhatsApp)</button></div><p class="meta noprint" style="margin-top:12px">Late counts as attended. Days on leave are left out of the percentage. Below ${r.min_pct}% is highlighted (change this in Account).</p>`;
+}
+
+/* ---------- students ---------- */
+function stuView(){
+  var r=lastStu,q=ssearch.toLowerCase();
+  var h=`<div class="card"><div class="row"><h3>Add accounts</h3><div class="fl" style="margin:0"><button class="btn ghost sm" data-act="bulkadd">${ic("users",16)}Paste a list</button><button class="btn ghost sm" data-act="toggleadd">${ic(showAdd?"x":"plus",16)}${showAdd?"Close":"New account"}</button></div></div>${showAdd?
+    `<div class="grid2" style="margin-top:10px"><div><input class="field" id="sn" placeholder="Full name"></div><div><input class="field" id="sr" placeholder="Roll number"></div><div><select class="field" id="sl"><option value="student">Student</option><option value="cr">CR / teacher</option></select></div><div><input class="field" id="su" placeholder="Username" autocapitalize="none"></div><div><input class="field" id="sp" type="password" placeholder="Password (6+ characters)" autocomplete="new-password"></div></div><button class="btn" data-act="addstu">${ic("userplus",18)}Add account</button>`:""}</div>`;
+  if(!r.items.length)return h+empty("users","No students yet","Students can sign up with the class code, or paste your class list above.");
+  var list=r.items.filter(function(s){return !q||(s.name+" "+s.username+" "+s.roll).toLowerCase().indexOf(q)>=0});
+  if(ssort==="name")list=list.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
+  else if(ssort==="low")list=list.slice().sort(function(a,b){return (a.pct===null?999:a.pct)-(b.pct===null?999:b.pct)});
+  h+=`<div class="inl" style="margin-bottom:12px">${searchBox("ssr",ssearch,"Search name, username or roll")}<div class="pills" style="margin:0;padding:0"><button class="pill${ssort==="roll"?" on":""}" data-act="ssort" data-v="roll">By roll</button><button class="pill${ssort==="name"?" on":""}" data-act="ssort" data-v="name">By name</button><button class="pill${ssort==="low"?" on":""}" data-act="ssort" data-v="low">Lowest attendance</button></div></div>`;
+  if(!list.length)return h+empty("search","No student matches “"+esc(ssearch)+"”");
+  h+=`<div class="card scroll"><table><thead><tr><th>Student</th><th>Roll</th><th>Attendance</th><th>Leave</th><th>Done</th><th></th></tr></thead><tbody>`;
+  list.forEach(function(s){h+=`<tr><td><div class="tdn">${avatar(s.name,"",34)}<div><div>${esc(s.name)}</div><span class="meta" style="font-weight:500">@${esc(s.username)}</span></div></div></td><td>${esc(s.roll||"–")}</td><td>${pTag(s.pct)}</td><td>${s.excused||0}</td><td>${s.done} / ${r.total_assignments}</td><td><div class="fl" style="margin:0;flex-wrap:nowrap"><button class="btn ghost sm" data-act="editstu" data-id="${s.id}" data-n="${esc(s.name)}" data-r="${esc(s.roll)}">Edit</button><button class="btn ghost sm" data-act="resetpw" data-id="${s.id}" data-n="${esc(s.name)}">Password</button><button class="btn ghost sm danger" data-act="delstu" data-id="${s.id}" data-n="${esc(s.name)}" aria-label="Remove student">${ic("trash",16)}</button></div></td></tr>`});
+  return h+`</tbody></table></div>`;
+}
+function repaintStu(){var b=$("vb");if(tab!=="Students"||!b||!lastStu)return;keepFocus(function(){b.innerHTML=stuView()})}
+async function students(){lastStu=await api("GET","/students");return stuView()}
+
 /* ---------- account ---------- */
 async function account(){
-  var cr=me.role==="cr",R=await Promise.all([cr?api("GET","/settings"):null,cr?null:api("GET","/group-names").catch(function(){return ginfo})]),s=R[0];
-  if(R[1])ginfo=R[1];
-  var h='<div class="card"><div class="row nw" style="justify-content:flex-start;gap:16px">'+avatar(me.name,me.group_name,56)+'<div><h3 style="font-size:18px">'+esc(me.name)+'</h3><span class="meta">@'+esc(me.username)+' · '+(cr?"CR / teacher":"Student")+'</span>'+(cr?'':'<div style="margin-top:6px">'+gchip(me.group_name)+'</div>')+'</div></div></div>';
-  h+='<div class="card"><h3 style="margin-bottom:10px">Appearance</h3><div class="sw" style="margin:0">'+[["auto","Auto"],["light","Light"],["dark","Dark"]].map(function(t){return '<button class="'+(themePref===t[0]?'on':'')+'" data-act="themepref" data-v="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div></div>';
-  h+='<div class="card"><h3 style="margin-bottom:8px">My details</h3><label class="lbl" for="pn">Name</label><input class="field" id="pn" value="'+esc(me.name)+'">'+(cr?'':'<div class="grid2"><div><label class="lbl" for="pgs">Group</label>'+groupPicker("pg",me.group_name,ginfo)+'</div><div><label class="lbl" for="pr">Roll number</label><input class="field" id="pr" value="'+esc(me.roll)+'"></div></div>')+'<button class="btn" data-act="saveprof">Save details</button></div>';
+  var cr=me.role==="cr",s=cr?await api("GET","/settings"):null;
+  var h=`<div class="card"><div class="row nw" style="justify-content:flex-start;gap:16px">${avatar(me.name,"",56)}<div><h3 style="font-size:18px">${esc(me.name)}</h3><span class="meta">@${esc(me.username)} · ${cr?"CR / teacher":"Student"}</span>${cr?"":`<div class="meta" style="margin-top:4px">${PORTAL}</div>`}</div></div></div>`;
+  h+=`<div class="card"><h3 style="margin-bottom:10px">Appearance</h3><div class="sw" style="margin:0">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(function(t){return `<button class="${themePref===t[0]?"on":""}" data-act="themepref" data-v="${t[0]}">${t[1]}</button>`}).join("")}</div></div>`;
+  h+=`<div class="card"><h3 style="margin-bottom:8px">My details</h3><label class="lbl" for="pn">Name</label><input class="field" id="pn" value="${esc(me.name)}">${cr?"":`<label class="lbl" for="pr">Roll number</label><input class="field" id="pr" value="${esc(me.roll)}">`}<button class="btn" data-act="saveprof">Save details</button></div>`;
   if(cr){
     cfg=s;
-    h+='<div class="card"><h3>Attendance rules</h3><div class="meta" style="margin-bottom:10px">Students below this percentage are flagged everywhere, and get “attend the next N classes” advice.</div><div class="row nw"><input class="field" id="minp" type="number" min="1" max="100" value="'+s.min_pct+'" style="margin:0;max-width:120px"><span class="meta">% minimum attendance</span><button class="btn ghost sm" data-act="savemin" style="margin-left:auto">Save</button></div>'+
-      '<div class="row" style="padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)"><div><b style="font-weight:600">Students can create new groups</b><div class="meta">When off, students must pick a group you created.</div></div><button class="tog'+(s.group_create?' on':'')+'" data-act="grpcreate" role="switch" aria-checked="'+s.group_create+'" aria-label="Students can create groups"></button></div></div>';
-    h+='<div class="card"><div class="row"><div><h3>Maintenance mode</h3><div class="meta">'+(s.maint?'On: students see a maintenance screen':'Off: portal is live')+'</div></div><button class="tog'+(s.maint?' on':'')+'" data-act="maint" role="switch" aria-checked="'+s.maint+'" aria-label="Maintenance mode"></button></div><label class="lbl" style="margin-top:14px" for="mm">Message shown to students</label><textarea class="field" id="mm" rows="3">'+esc(s.message)+'</textarea><button class="btn ghost" data-act="savemsg">Save message</button></div>';
-    h+='<div class="card"><h3>Student portal sections</h3><div class="meta" style="margin-bottom:6px">Turn sections on or off for students. CRs always see everything.</div>'+[["timetable","Timetable"],["resources","Resources"],["exams","Exams and marks"],["leaves","Leave requests"]].map(function(x){var on=(s.features||{})[x[0]]!==false;return '<div class="row" style="padding:9px 0;border-top:1px solid var(--line)"><span style="font-weight:600">'+x[1]+'</span><button class="tog'+(on?' on':'')+'" data-act="feat" data-f="'+x[0]+'" data-on="'+(on?1:0)+'" role="switch" aria-checked="'+on+'" aria-label="'+x[1]+'"></button></div>'}).join("")+'</div>';
+    h+=`<div class="card"><h3>Attendance rules</h3><div class="meta" style="margin-bottom:10px">Students below this percentage are flagged everywhere, and get “attend the next N classes” advice.</div><div class="row nw"><input class="field" id="minp" type="number" min="1" max="100" value="${s.min_pct}" style="margin:0;max-width:120px"><span class="meta">% minimum attendance</span><button class="btn ghost sm" data-act="savemin" style="margin-left:auto">Save</button></div></div>`;
+    h+=`<div class="card"><div class="row"><div><h3>Maintenance mode</h3><div class="meta">${s.maint?"On: students see a maintenance screen":"Off: portal is live"}</div></div><button class="tog${s.maint?" on":""}" data-act="maint" role="switch" aria-checked="${s.maint}" aria-label="Maintenance mode"></button></div><label class="lbl" style="margin-top:14px" for="mm">Message shown to students</label><textarea class="field" id="mm" rows="3">${esc(s.message)}</textarea><button class="btn ghost" data-act="savemsg">Save message</button></div>`;
+    h+=`<div class="card"><h3>Student portal sections</h3><div class="meta" style="margin-bottom:6px">Turn sections on or off for students. CRs always see everything.</div>${[["timetable","Timetable"],["resources","Resources"],["exams","Exams and marks"],["leaves","Leave requests"]].map(function(x){var on=(s.features||{})[x[0]]!==false;return `<div class="row" style="padding:9px 0;border-top:1px solid var(--line)"><span style="font-weight:600">${x[1]}</span><button class="tog${on?" on":""}" data-act="feat" data-f="${x[0]}" data-on="${on?1:0}" role="switch" aria-checked="${on}" aria-label="${x[1]}"></button></div>`}).join("")}</div>`;
+    h+=`<div class="card"><h3>Backup</h3><div class="meta" style="margin:4px 0 12px">Download all students, attendance, leave and lists as one file. Keep it safe.</div><button class="btn ghost" data-act="backup">${ic("down",18)}Download backup</button></div>`;
   }
-  h+='<div class="card"><h3 style="margin-bottom:8px">Change password</h3><input class="field" id="cp" type="password" placeholder="Current password" autocomplete="current-password"><input class="field" id="np" type="password" placeholder="New password (6+ characters)" autocomplete="new-password"><button class="btn ghost" data-act="chpw">Update password</button></div><button class="btn ghost danger" data-act="logout">'+ic("out",18)+'Log out</button>';
+  h+=`<div class="card"><h3 style="margin-bottom:8px">Change password</h3><input class="field" id="cp" type="password" placeholder="Current password" autocomplete="current-password"><input class="field" id="np" type="password" placeholder="New password (6+ characters)" autocomplete="new-password"><button class="btn ghost" data-act="chpw">Update password</button></div><button class="btn ghost danger" data-act="logout">${ic("out",18)}Log out</button>`;
   return h;
 }
 
 /* ---------- shell ---------- */
-var VIEWS={Home:home,Assignments:assignments,Attendance:attendance,Groups:groups,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
-var META={Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Groups:["Groups","Create groups and see how each one is doing",'cap'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject and group",'chart'],Students:["Students","Accounts, groups and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
+var VIEWS={Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
+var META={Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
 function tabsFor(){
-  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves"},t=["Home","Attendance","Groups"];
+  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves"},t=["Home","Attendance","Lists"];
   if(cr)t.push("Report");
   t.push("Assignments");
   ["Timetable","Resources","Exams","Leave"].forEach(function(x){if(F[FT[x]]!==false||cr)t.push(x)});
@@ -797,17 +909,17 @@ function tabsFor(){
   return {list:t,FT:FT,F:F};
 }
 function drawShell(){
-  var T=tabsFor(),isCR=me.role==="cr",key=[tab,me.name,me.group_name,JSON.stringify(cfg.features),pend,effTheme()].join("|");
+  var T=tabsFor(),isCR=me.role==="cr",key=[tab,me.name,JSON.stringify(cfg.features),pend,effTheme()].join("|");
   if(key===shellKey)return;shellKey=key;
   var label=function(t){return META[t][0]+(isCR&&T.FT[t]&&T.F[T.FT[t]]===false?" (off)":"")};
-  var tbtn='<button class="themebtn" data-act="theme" title="Switch light / dark" aria-label="Switch light or dark theme">'+ic(effTheme()==="dark"?"sun":"moon",18)+'</button>';
-  $("side").innerHTML='<div class="brand"><span class="logo">'+ic("cap",22)+'</span>Class Portal</div><nav class="navs" aria-label="Main">'+T.list.map(function(t){return '<button class="navb" data-act="tab" data-t="'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+ic(META[t][2],20)+label(t)+(isCR&&t==="Leave"&&pend?'<small class="dot">'+pend+'</small>':'')+'</button>'}).join("")+'</nav>'+
-    '<div class="me">'+avatar(me.name,me.group_name,38)+'<div style="min-width:0"><b>'+esc(me.name)+'</b><span class="sub">'+(isCR?"CR / teacher":esc(me.group_name||"Student"))+'</span></div>'+tbtn+'<button class="out" data-act="logout" title="Log out" aria-label="Log out">'+ic("out",18)+'</button></div>';
-  $("top").innerHTML='<div class="brand"><span class="logo">'+ic("cap",20)+'</span>Class Portal</div><div style="display:flex;align-items:center;gap:6px">'+tbtn+avatar(me.name,me.group_name,36)+'</div>';
+  var tbtn=`<button class="themebtn" data-act="theme" title="Switch light / dark" aria-label="Switch light or dark theme">${ic(effTheme()==="dark"?"sun":"moon",18)}</button>`;
+  $("side").innerHTML=`<div class="brand">${brandHtml()}</div><nav class="navs" aria-label="Main">${T.list.map(function(t){return `<button class="navb" data-act="tab" data-t="${t}"${t===tab?' aria-current="page"':""}>${ic(META[t][2],20)}${label(t)}${isCR&&t==="Leave"&&pend?`<small class="dot">${pend}</small>`:""}</button>`}).join("")}</nav>
+    <div class="me">${avatar(me.name,"",38)}<div style="min-width:0"><b>${esc(me.name)}</b><span class="sub">${isCR?"CR / teacher":"Roll "+esc(me.roll||"–")}</span></div>${tbtn}<button class="out" data-act="logout" title="Log out" aria-label="Log out">${ic("out",18)}</button></div>`;
+  $("top").innerHTML=`<div class="brand">${brandHtml(20)}</div><div style="display:flex;align-items:center;gap:6px">${tbtn}${avatar(me.name,"",36)}</div>`;
   var main=T.list.slice(0,4),more=T.list.slice(4),onMore=more.indexOf(tab)>=0;
-  $("dock").innerHTML=main.map(function(t){return '<button data-act="tab" data-t="'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+ic(META[t][2],22)+META[t][0].split(" ")[0]+'</button>'}).join("")+'<button data-act="opensheet"'+(onMore?' aria-current="page"':'')+'>'+ic("more",22)+'More'+(isCR&&pend?' <small style="color:var(--absent)">●</small>':'')+'</button>';
+  $("dock").innerHTML=main.map(function(t){return `<button data-act="tab" data-t="${t}"${t===tab?' aria-current="page"':""}>${ic(META[t][2],22)}${META[t][0].split(" ")[0]}</button>`}).join("")+`<button data-act="opensheet"${onMore?' aria-current="page"':""}>${ic("more",22)}More${isCR&&pend?' <small style="color:var(--absent)">●</small>':""}</button>`;
   $("sheet").className="sheet"+(sheetOpen?" open":"");
-  $("sheet").innerHTML='<div class="panel" data-stop="1"><div class="grab"></div><div class="grid">'+more.map(function(t){return '<button data-act="tab" data-t="'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+ic(META[t][2],24)+META[t][0].split(" ")[0]+'</button>'}).join("")+'<button data-act="logout">'+ic("out",24)+'Log out</button></div></div>';
+  $("sheet").innerHTML=`<div class="panel" data-stop="1"><div class="grab"></div><div class="grid">${more.map(function(t){return `<button data-act="tab" data-t="${t}"${t===tab?' aria-current="page"':""}>${ic(META[t][2],24)}${META[t][0].split(" ")[0]}</button>`}).join("")}<button data-act="logout">${ic("out",24)}Log out</button></div></div>`;
 }
 async function render(skel){
   var my=++seq,v=$("view"),sh=$("shell");
@@ -818,41 +930,59 @@ async function render(skel){
   var T=tabsFor(),isCR=me.role==="cr";
   if(T.list.indexOf(tab)<0)tab="Home";
   drawShell();
-  var head=(tab==="Home"||(tab==="Exams"&&mexam))?'':'<div class="ph"><h1>'+META[tab][0]+'</h1><p>'+(tab==="Groups"&&!isCR?"Your group and how it is doing in each subject":tab==="Attendance"&&!isCR?"Your attendance in every subject":META[tab][1])+'</p></div>';
-  var banner=cfg.maint&&isCR?'<div class="banner">'+ic("tool",20)+'Maintenance mode is on. Students currently see the maintenance screen.</div>':'';
-  if(skel)v.innerHTML=banner+head+'<div id="vb">'+skeleton()+'</div>';
+  var hideHead=tab==="Home"||(tab==="Exams"&&mexam)||(tab==="Lists"&&curList);
+  var head=hideHead?"":`<div class="ph"><h1>${META[tab][0]}</h1><p>${tab==="Attendance"&&!isCR?"Your attendance in every subject":META[tab][1]}</p></div>`;
+  var banner=cfg.maint&&isCR?`<div class="banner">${ic("tool",20)}Maintenance mode is on. Students currently see the maintenance screen.</div>`:"";
+  if(skel)v.innerHTML=banner+head+`<div id="vb">${skeleton()}</div>`;
   if(isCR&&skel&&tab!=="Home"&&tab!=="Leave")api("GET","/summary").then(function(s){if(s.pending_leaves!==pend){pend=s.pending_leaves;drawShell()}}).catch(function(){});
   try{
     var h=await VIEWS[tab]();if(my!==seq)return;
     drawShell();
-    v.innerHTML=banner+head+'<div id="vb"'+(skel?' class="fade"':'')+'>'+h+'</div>';
+    v.innerHTML=banner+head+`<div id="vb"${skel?' class="fade"':""}>${h}</div>`;
   }catch(e){if(my===seq)fail(e)}
 }
 
+/* ---------- live refresh (self-marking) ---------- */
+var polling=false;
+setInterval(async function(){
+  if(!me||document.hidden||polling)return;polling=true;
+  try{
+    if(me.role==="cr"&&tab==="Attendance"&&lastAtt&&openS.some(function(o){return o.state==="open"})){
+      var R=await Promise.all([api("GET","/attendance/open"),api("GET","/attendance?date="+adate+"&subject_id="+asub)]);
+      if(tab==="Attendance"&&!busyMarks&&R[1].subject_id===asub&&adate===R[1].date){openS=R[0].items;lastAtt.marks=R[1].marks;repaintAtt()}
+    }else if(me.role!=="cr"&&(tab==="Home"||tab==="Attendance")){
+      var r=await api("GET","/attendance/open"),h=selfCards(r.items),b=$("selfbox"),ae=document.activeElement;
+      if(b&&h!==selfHtml&&!(ae&&ae.tagName==="INPUT"&&b.contains(ae)&&ae.value)){selfHtml=h;b.innerHTML=h}
+    }
+  }catch(e){}
+  polling=false;
+},6000);
+
 /* ---------- events ---------- */
-function setGroupUI(sel){var t=$(sel.dataset.gp+"t");if(t){t.style.display=sel.value==="__new"?"block":"none";if(sel.value==="__new")t.focus()}}
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;
   if(b.dataset.act==="closesheet"&&e.target.closest("[data-stop]")&&e.target.closest("[data-act]")===b)return;
+  if(e.target.closest("a")&&b.dataset.act==="openlist")return;
   var a=b.dataset.act,id=b.dataset.id;
   act(async function(){
-    if(a==="tab"){tab=b.dataset.t;mexam=null;gedit=null;sheetOpen=false;window.scrollTo(0,0);return render(true)}
+    if(a==="tab"){tab=b.dataset.t;mexam=null;curList=null;lshowNew=false;sheetOpen=false;window.scrollTo(0,0);return render(true)}
+    if(a==="gotoatt"){tab="Attendance";asub=b.dataset.s;adate=today();window.scrollTo(0,0);return render(true)}
     if(a==="opensheet"){sheetOpen=true;$("sheet").className="sheet open";return}
     if(a==="closesheet"){sheetOpen=false;$("sheet").className="sheet";return}
     if(a==="theme"){setTheme(effTheme()==="dark"?"light":"dark");shellKey="";drawShell();return tab==="Account"?render():undefined}
     if(a==="themepref"){setTheme(b.dataset.v);shellKey="";return render()}
-    if(a==="mode"){mode=b.dataset.m;if(mode==="signup"){try{ginfo=await api("GET","/group-names")}catch(er){}}return render()}
+    if(a==="mode"){mode=b.dataset.m;return render()}
     if(a==="login"||a==="signup"){
       $("aerr").textContent="";
       try{
-        var r=a==="login"?await api("POST","/login",{username:val("un"),password:$("pw").value}):await api("POST","/register",{name:val("rn"),group_name:readGroup("rg"),roll:val("rr"),code:val("rc"),username:val("un"),password:$("pw").value});
+        var r=a==="login"?await api("POST","/login",{username:val("un"),password:$("pw").value}):await api("POST","/register",{name:val("rn"),roll:val("rr"),code:val("rc"),username:val("un"),password:$("pw").value});
         me=r.user;cfg=r.settings;tab="Home";shellKey="";return render(true);
       }catch(er){
         if(er.status===503&&er.data&&er.data.error==="maintenance"){cfg.maint=true;cfg.message=er.data.message}
         $("aerr").textContent=er.status===503?"The portal is under maintenance. "+(cfg.message||""):er.message;return;
       }
     }
-    if(a==="logout"){await api("POST","/logout",{});me=null;mode="login";sheetOpen=false;lastAtt=lastRep=lastStu=lastMe=null;return render(true)}
+    if(a==="logout"){await api("POST","/logout",{});me=null;mode="login";sheetOpen=false;curList=null;lastAtt=lastRep=lastStu=lastMe=lastList=null;return render(true)}
     /* home / announcements / assignments */
     if(a==="tick"){await api("POST","/assignments/"+id+"/done",{done:b.checked});return render()}
     if(a==="postann"){if(!val("at"))return toast("Add a title");await api("POST","/announcements",{title:val("at"),body:val("ab"),pinned:$("apin").checked});toast("Posted");return render()}
@@ -860,36 +990,60 @@ document.addEventListener("click",function(e){
     if(a==="delann"){if(!await confirmD("Delete announcement?","Students will no longer see it."))return;await api("DELETE","/announcements/"+id);return render()}
     if(a==="postasg"){if(!val("gt"))return toast("Add a title");await api("POST","/assignments",{title:val("gt"),subject:val("gs"),due:val("gd")});return render()}
     if(a==="delasg"){if(!await confirmD("Delete assignment?","This removes it for everyone."))return;await api("DELETE","/assignments/"+id);return render()}
+    /* student self-marking */
+    if(a==="selfmark"){var cd=val("sc"+id);if(!/^\d{4}$/.test(cd))return toast("Enter the 4-digit code");var sr=await api("POST","/attendance/self",{id:id,code:cd});toast(sr.already?"Already marked":sr.status==="L"?"Marked as late":"Marked present");return render()}
     /* attendance (CR) */
     if(a==="pick"){asub=id;return render()}
     if(a==="manage"){manage=!manage;return repaintAtt()}
-    if(a==="gfilter"){agrp=b.dataset.g;return repaintAtt()}
     if(a==="mark"){var sid=b.dataset.sid,v=b.dataset.v;return setMarks(Object.fromEntries([[sid,lastAtt.marks[sid]===v?"":v]]))}
     if(a==="clr")return setMarks(Object.fromEntries([[b.dataset.sid,""]]));
-    if(a==="gmark")return setMarks(bulkMap(function(s){return gkey(s.group_name)===b.dataset.g},b.dataset.v));
-    if(a==="allp")return setMarks(bulkMap(function(s){return !agrp||gkey(s.group_name)===agrp},"P"));
+    if(a==="allp")return setMarks(bulkMap(function(){return true},"P"));
     if(a==="applyleave"){var rr=await api("POST","/attendance/apply-leaves",{date:adate,subject_id:asub});toast(rr.count+" student"+(rr.count===1?"":"s")+" marked on leave");return render()}
+    if(a==="shareabs"){var sub=lastAtt.subjects.filter(function(s){return s.id===asub})[0],ab=lastAtt.students.filter(function(s){return lastAtt.marks[s.id]==="A"});return copyText("*"+PORTAL+"*\nAbsent: "+(sub?sub.name:"")+" · "+fmtDay(adate,{day:"numeric",month:"short",year:"numeric"})+"\n"+ab.map(function(s,i){return (i+1)+". "+(s.roll?s.roll+" ":"")+s.name}).join("\n"))}
     if(a==="dprev"){adate=shiftDay(adate,-1);return render()}
     if(a==="dnext"){if(adate>=today())return;adate=shiftDay(adate,1);return render()}
     if(a==="addsub"){var n=val("ns");if(!n)return toast("Enter a subject name");var rs=await api("POST","/subjects",{name:n});asub=rs.id;return render()}
+    if(a==="rensub"){var nn=await dialog({title:"Rename subject",text:"All attendance stays with the subject. Only the name changes.",fields:[{label:"Subject name",value:b.dataset.n}],ok:"Save"});if(!nn||!nn[0])return;await api("PUT","/subjects/"+id,{name:nn[0]});toast("Subject renamed");return render()}
     if(a==="delsub"){if(!await confirmD("Delete "+b.dataset.n+"?","All its attendance records will be deleted too."))return;await api("DELETE","/subjects/"+id);if(String(asub)===String(id))asub=null;if(String(rsub)===String(id))rsub="";return render()}
     if(a==="editsess"){adate=b.dataset.d;asub=b.dataset.s;window.scrollTo(0,0);return render()}
+    if(a==="movesess"){
+      var opts=lastAtt.subjects.map(function(s){return{v:s.id,t:s.name}}),f=await dialog({title:"Move “"+b.dataset.n+"” session",text:"Attendance was taken under the wrong subject? Pick the right one. Every mark in this session moves together.",fields:[{label:"Correct subject",type:"select",options:opts,value:b.dataset.s},{label:"Date",type:"date",value:b.dataset.d,max:today()}],ok:"Move"});
+      if(!f)return;
+      var body={date:b.dataset.d,from_subject_id:+b.dataset.s,to_subject_id:+f[0],new_date:f[1]};
+      try{await api("PUT","/attendance/session",body)}
+      catch(er){if(er.status===409&&er.data&&er.data.error==="clash"){if(!await dialog({title:"Already marked",text:"That subject already has attendance on that date. Merge them? Moved marks replace marks for the same students.",ok:"Merge"}))return;await api("PUT","/attendance/session",Object.assign(body,{merge:true}))}else throw er}
+      toast("Session moved");asub=f[0];adate=f[1]||adate;return render();
+    }
     if(a==="delsess"){if(!await confirmD("Delete this session?","All "+b.dataset.n+" attendance for "+b.dataset.d+" will be removed."))return;await api("DELETE","/attendance?date="+b.dataset.d+"&subject_id="+b.dataset.s);return render()}
+    if(a==="startopen"){var so=await api("POST","/attendance/open",{subject_id:asub,date:adate,minutes:val("om"),late_after:val("ol")});toast("Open. Code: "+so.code);return render()}
+    if(a==="closeopen"){var ab=b.dataset.abs==="1";if(ab&&!await dialog({title:"Close and mark the rest absent?",text:"Everyone who has not marked themselves becomes Absent (or On leave if their leave is approved).",ok:"Close and mark",danger:true}))return;var cr2=await api("POST","/attendance/open/"+id+"/close",{mark_absent:ab});toast(ab?cr2.absent+" marked absent":"Session closed");return render()}
     /* student calendar */
     if(a==="calnav"){var y=+cmonth.slice(0,4),m=+cmonth.slice(5,7)+(+b.dataset.d);var dd=new Date(y,m-1,1);cmonth=dd.getFullYear()+"-"+pad(dd.getMonth()+1);cday="";$("calcard").innerHTML=calHtml();return}
     if(a==="calday"){cday=cday===b.dataset.d?"":b.dataset.d;$("calcard").innerHTML=calHtml();return}
-    /* groups */
-    if(a==="mkgrp"){if(!val("ngn"))return toast("Enter a group name");var g=await api("POST","/groups",{name:val("ngn"),description:val("ngd")});gedit=g.id;toast("Group created. Add its students below.");return render()}
-    if(a==="editgrp"){gedit=gedit===+id?null:+id;return render()}
-    if(a==="savegrp"){if(!val("gn"))return toast("Enter a group name");await api("PUT","/groups/"+id,{name:val("gn"),description:val("gdsc")});toast("Group saved");return render()}
-    if(a==="delgrp"){if(!await confirmD("Delete group “"+b.dataset.n+"”?","Its students stay in the class but will have no group. Attendance records are kept."))return;await api("DELETE","/groups/"+id);gedit=null;return render()}
-    if(a==="addmem"){var u=val("gadd");if(!u)return;await api("PUT","/groups/"+id+"/members",{add:[+u]});return render()}
-    if(a==="rmmem"){await api("PUT","/groups/"+b.dataset.g+"/members",{remove:[+id]});return render()}
+    /* lists */
+    if(a==="newlist"){lshowNew=!lshowNew;return render()}
+    if(a==="mklist"){if(!val("lt1"))return toast("Give the list a title");var nl=await api("POST","/lists",{title:val("lt1"),description:val("ld1"),kind:val("lk1"),due:val("ldue"),max_marks:val("lmx"),self_mark:$("lself").checked,members:$("lall").checked?undefined:[]});lshowNew=false;curList=nl.id;lsearch="";lfilt="all";window.scrollTo(0,0);toast("List created");return render(true)}
+    if(a==="openlist"){curList=id;lsearch="";lfilt="all";window.scrollTo(0,0);return render(true)}
+    if(a==="backlist"){curList=null;lastList=null;return render(true)}
+    if(a==="lfilt"){lfilt=b.dataset.v;return repaintList()}
+    if(a==="ltog"){var rw=lastList.rows.filter(function(x){return String(x.id)===String(id)})[0];return saveListRow(id,{done:!rw.done})}
+    if(a==="lalldone"){var its={};lastList.rows.forEach(function(x){if(x.member){x.done=true;its[x.id]={done:true,value:x.value}}});repaintList();return api("PUT","/lists/"+curList+"/items",{items:its}).then(function(){toast("All marked done")})}
+    if(a==="lrm"){if(!await confirmD("Remove "+b.dataset.n+"?","They will no longer be on this list."))return;await api("PUT","/lists/"+curList+"/members",{remove:[+id]});return render()}
+    if(a==="laddone"){var au=val("ladd");if(!au)return;await api("PUT","/lists/"+curList+"/members",{add:[+au]});return render()}
+    if(a==="laddall"){await api("PUT","/lists/"+curList+"/members",{all:true});return render()}
+    if(a==="duplist"){var dl=await api("POST","/lists/"+curList+"/duplicate",{});curList=dl.id;toast("Copy created");return render(true)}
+    if(a==="dellist"){if(!await confirmD("Delete “"+lastList.list.title+"”?","The list and everything recorded in it will be removed."))return;await api("DELETE","/lists/"+curList);curList=null;lastList=null;return render(true)}
+    if(a==="editlist"){var L0=lastList.list,isM0=L0.kind==="marks",ef=await dialog({title:"Edit list",fields:[{label:"Title",value:L0.title},{label:"Description",value:L0.description},{label:"Due date",type:"date",value:L0.due}].concat(isM0?[{label:"Total marks",type:"number",value:L0.max_marks}]:[{label:"Students can tick / submit themselves",type:"select",options:[{v:"0",t:"No, only I can"},{v:"1",t:"Yes"}],value:L0.self_mark?"1":"0"}]),ok:"Save"});if(!ef)return;await api("PUT","/lists/"+curList,{title:ef[0],description:ef[1],due:ef[2],max_marks:isM0?ef[3]:undefined,self_mark:!isM0&&ef[3]==="1"});toast("Saved");return render()}
+    if(a==="lshare"){var L1=lastList.list,pd=lastList.rows.filter(function(x){return x.member&&(L1.kind==="marks"?x.value==="":!x.done)});if(!pd.length)return toast("Nobody is pending");return copyText("*"+PORTAL+"*\n"+L1.title+(L1.due?" (due "+fmtDay(L1.due)+")":"")+"\nPending ("+pd.length+"):\n"+pd.map(function(s,i){return (i+1)+". "+(s.roll?s.roll+" ":"")+s.name}).join("\n"))}
+    if(a==="lcsv"){var L2=lastList.list,mm=lastList.rows.filter(function(x){return x.member});dlCsv("list-"+L2.title.replace(/[^\w-]+/g,"_")+"-"+today()+".csv",L2.title+" · "+today(),[["Roll","Name",L2.kind==="marks"?"Marks (out of "+num(L2.max_marks)+")":"Status","Note"]].concat(mm.map(function(r){return L2.kind==="marks"?[r.roll,r.name,r.value,""]:[r.roll,r.name,r.done?"Done":"Pending",r.value]})));return}
+    if(a==="selftick"){await api("POST","/lists/"+id+"/self",{done:b.dataset.d==="1"});return render()}
+    if(a==="selftext"){var tv=await dialog({title:b.dataset.t,text:"Paste your link or write a short note for your CR.",fields:[{label:"Your submission",type:"textarea",value:b.dataset.v}],ok:"Submit"});if(!tv)return;await api("POST","/lists/"+id+"/self",{done:!!tv[0],value:tv[0]});toast("Saved");return render()}
     /* reports */
     if(a==="preset"){var p=b.dataset.p,t=today();rto=t;rfrom=p==="week"?shiftDay(t,-((new Date().getDay()+6)%7)):p==="month"?t.slice(0,8)+"01":p==="30"?shiftDay(t,-29):"2000-01-01";return render()}
     if(a==="rview"){if(b.disabled)return;rview=b.dataset.v;return render()}
     if(a==="ronly"){ronly=!ronly;return render()}
-    if(a==="csv"){if(!lastRep)return;var u2=URL.createObjectURL(new Blob(["\ufeff"+makeCsv(lastRep)],{type:"text/csv;charset=utf-8"})),l=document.createElement("a");l.href=u2;l.download="attendance-"+lastRep.from+"-to-"+lastRep.to+".csv";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u2)},2000);return}
+    if(a==="csv"){if(!lastRep)return;dlCsv("attendance-"+lastRep.from+"-to-"+lastRep.to+".csv",repTitle(lastRep),makeCsv(lastRep));return}
+    if(a==="sharedef"){var rp=lastRep,bl=rp.students.filter(function(s){return s.total.pct!==null&&s.total.pct<rp.min_pct}).sort(function(x,y){return x.total.pct-y.total.pct});if(!bl.length)return toast("Nobody is below "+rp.min_pct+"%");return copyText("*"+PORTAL+"*\nBelow "+rp.min_pct+"% attendance ("+(rp.subject_id&&rp.subjects[0]?rp.subjects[0].name:"all subjects")+", "+rp.from+" to "+rp.to+")\n"+bl.map(function(s,i){return (i+1)+". "+(s.roll?s.roll+" ":"")+s.name+" – "+s.total.pct+"%"}).join("\n"))}
     if(a==="print"){window.print();return}
     /* timetable / resources / exams */
     if(a==="addtt"){await api("POST","/timetable",{day:val("td"),start:val("ts"),finish:val("te"),subject_id:val("tsub"),title:val("ttl"),room:val("trm"),teacher:val("ttc")});return render()}
@@ -909,35 +1063,41 @@ document.addEventListener("click",function(e){
     /* students / account / settings */
     if(a==="toggleadd"){showAdd=!showAdd;return repaintStu()}
     if(a==="ssort"){ssort=b.dataset.v;return repaintStu()}
-    if(a==="addstu"){await api("POST","/students",{name:val("sn"),group_name:val("sg"),roll:val("sr"),username:val("su"),password:$("sp").value,role:val("sl")});toast("Account added");showAdd=false;return render()}
-    if(a==="setgrp"){var gn=await dialog({title:"Group for "+b.dataset.n,text:"Pick an existing group name or type a new one. Leave empty for no group.",fields:[{label:"Group name",value:b.dataset.g||"",placeholder:ginfo.names.slice(0,3).join(", ")}],ok:"Save"});if(!gn)return;await api("PUT","/students/"+id+"/group",{group_name:gn[0]});toast("Group updated");return render()}
+    if(a==="addstu"){await api("POST","/students",{name:val("sn"),roll:val("sr"),username:val("su"),password:$("sp").value,role:val("sl")});toast("Account added");showAdd=false;return render()}
+    if(a==="bulkadd"){var bf=await dialog({title:"Paste your class list",text:"One student per line, like “24-IT-01, Ali Khan”. The roll number becomes the username.",fields:[{label:"Students",type:"textarea",placeholder:"24-IT-01, Ali Khan\n24-IT-02, Sara Ahmed"},{label:"Default password for everyone (6+ characters)",type:"text",value:"portal123"}],ok:"Create accounts"});if(!bf||!bf[0])return;var bk=await api("POST","/students/bulk",{text:bf[0],password:bf[1]});toast(bk.made.length+" account"+(bk.made.length===1?"":"s")+" created"+(bk.skipped.length?", "+bk.skipped.length+" skipped":"")+". Tell students to change their password.");return render()}
+    if(a==="editstu"){var es=await dialog({title:"Edit student",fields:[{label:"Name",value:b.dataset.n},{label:"Roll number",value:b.dataset.r}],ok:"Save"});if(!es||!es[0])return;await api("PUT","/students/"+id,{name:es[0],roll:es[1]});toast("Saved");return render()}
     if(a==="resetpw"){var pw=await dialog({title:"New password for "+b.dataset.n,fields:[{label:"Password (6+ characters)",type:"password"}],ok:"Update"});if(!pw||!pw[0])return;await api("POST","/students/"+id+"/password",{password:pw[0]});return toast("Password updated")}
     if(a==="delstu"){if(!await confirmD("Remove "+b.dataset.n+"?","Their attendance, marks and leave records will be deleted."))return;await api("DELETE","/students/"+id);return render()}
-    if(a==="saveprof"){var rp=await api("PUT","/me",{name:val("pn"),group_name:readGroup("pg"),roll:val("pr")});me=rp.user;toast("Details saved");return render()}
+    if(a==="saveprof"){var rp2=await api("PUT","/me",{name:val("pn"),roll:val("pr")});me=rp2.user;toast("Details saved");return render()}
     if(a==="maint"){await api("PUT","/settings",{maint:!cfg.maint});return render()}
     if(a==="savemsg"){await api("PUT","/settings",{message:val("mm")});return toast("Message saved")}
     if(a==="savemin"){cfg=await api("PUT","/settings",{min_pct:val("minp")});toast("Minimum attendance set to "+cfg.min_pct+"%");return render()}
-    if(a==="grpcreate"){cfg=await api("PUT","/settings",{group_create:!cfg.group_create});return render()}
     if(a==="feat"){var fo={};fo[b.dataset.f]=b.dataset.on!=="1";cfg=await api("PUT","/settings",{features:fo});shellKey="";return render()}
+    if(a==="backup"){var bkp=await api("GET","/export");dlFile("portal-backup-"+today()+".json","application/json",JSON.stringify(bkp,null,2));return toast("Backup downloaded")}
     if(a==="chpw"){await api("POST","/me/password",{current:$("cp").value,password:$("np").value});$("cp").value="";$("np").value="";return toast("Password updated")}
   },b);
+});
+document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("listcard")){e.preventDefault();e.target.click()}
 });
 document.addEventListener("input",function(e){
   var id=e.target.id;
   if(id==="asr"){asearch=e.target.value;repaintAtt()}
   else if(id==="ssr"){ssearch=e.target.value;repaintStu()}
+  else if(id==="lsr"){lsearch=e.target.value;repaintList()}
 });
 document.addEventListener("change",function(e){
   var t=e.target,id=t.id;
-  if(t.dataset&&t.dataset.gp)return setGroupUI(t);
+  if(t.classList&&t.classList.contains("lv")){act(function(){return saveListRow(t.dataset.uid,{value:t.value.trim()})});return}
   if(id==="adate"&&t.value){adate=t.value>today()?today():t.value;render()}
-  else if(id==="rs"||id==="rg2"||id==="rf"||id==="rt"){
+  else if(id==="rs"||id==="rf"||id==="rt"){
     var f=val("rf"),to=val("rt");if(f&&to&&f>to)return toast("Start date must be before end date");
-    rfrom=f||rfrom;rto=to||rto;rsub=val("rs");rgrp=val("rg2");render();
+    rfrom=f||rfrom;rto=to||rto;rsub=val("rs");render();
   }
 });
 document.addEventListener("keydown",function(e){
-  if(e.key!=="Enter"||e.target.tagName!=="INPUT"||e.target.type==="search")return;
+  if(e.key!=="Enter"||e.target.tagName!=="INPUT"||e.target.type==="search"||e.target.classList.contains("lv"))return;
+  if(e.target.classList.contains("code")){var bb=e.target.closest(".card").querySelector('[data-act="selfmark"]');if(bb)bb.click();return}
   var c=e.target.closest(".card,.auth-box"),b=c&&c.querySelector('.btn:not(.ghost):not(.sm)[data-act]:not([data-act="mode"])');
   if(b)b.click();
 });

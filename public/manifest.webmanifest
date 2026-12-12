@@ -1,0 +1,10 @@
+{
+  "name": "BS IT 5M (2024-28) Portal",
+  "short_name": "BS IT 5M",
+  "description": "The Islamia University of Bahawalpur, Department of Information Technology",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f3fa",
+  "theme_color": "#171a3d",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

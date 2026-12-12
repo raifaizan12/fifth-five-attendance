@@ -1,4 +1,5 @@
-# Class Portal (Vercel + Neon Postgres)
+# BS IT 5M (2024-28) Portal
+The Islamia University of Bahawalpur · Department of Information Technology
 
 CR/teacher login, student login, **subject-wise attendance with reports (CSV / print to PDF)**, assignments,
 announcements and maintenance mode.
@@ -30,6 +31,44 @@ node server.js
 - The CR can add more CR accounts in the Students tab.
 - Database data lives in Neon, so redeploys never erase it.
 
+## Version 4: what changed
+**Removed:** groups (tab, picker, leaderboard, filters). Students only need a name and roll number.
+
+**Reports** now start with the letterhead: *The Islamia University of Bahawalpur*, then *Department of Information Technology*, then *BS IT 5M (2024-28)*. Same header on print/PDF and as the first lines of every CSV.
+
+**Custom Lists (new tab "Lists")** - the CR builds any list: assignment submission, fee record, form, quiz marks.
+Choose the type (Done/Not done, Marks out of N, or Text/link per student), due date, and which students are on it. Tick students, type marks or notes (saved instantly).
+Search, filter Pending/Done, mark all done, duplicate, edit, CSV, print/PDF, copy pending names for WhatsApp.
+Optional "Students can tick/submit themselves" so students hand in on their own.
+
+**Attendance fixes**
+- **Move a session** to the correct subject (and/or date) with one tap: Attendance -> Recent sessions -> Move. Merge is offered if the target already has marks.
+- **Rename subjects** (pencil icon in Subjects).
+- Server date now uses Asia/Karachi (set `PORTAL_TZ` to change) so "today" is correct late at night.
+
+**Students mark their own attendance**
+- CR: Attendance -> "Open for students" -> choose duration and when "late" starts. A 4-digit code appears; show it on the board.
+- Students see "Attendance is open" on Home/Attendance, enter the code, and are marked Present (or Late after the chosen minutes).
+- CR sees the live count and the sheet fills in by itself. "Close and mark the rest absent" finishes the class (approved leave becomes Leave).
+
+**More features**
+1. Live counter + auto-refreshing sheet while a session is open
+2. Automatic Late after N minutes
+3. Close and mark the rest absent / on leave
+4. Wrong-code throttling for self-marking
+5. Copy absentees (WhatsApp) from the sheet
+6. Copy defaulters (below minimum %) from Reports
+7. Paste a class list to create all student accounts at once (Students -> Paste a list)
+8. Edit a student's name / roll
+9. List progress rings, overdue badges, due dates
+10. Duplicate a list for next week
+11. Backup download (Account -> Backup, JSON)
+12. Installable on phones (Add to Home Screen) with app icon
+13. Day-by-day register and report CSV without group columns
+14. Cleaner header/brand and a lighter, faster UI
+
+Upgrading: nothing to run. New tables are created on first request; existing attendance, leave and exams are kept. Old group names stay in the database but are no longer used.
+
 ## Subjects and reports
 - CR: Attendance tab -> add subjects (Mathematics, Physics...), pick subject + date, mark Present/Absent/Late.
 - CR: Report tab -> choose subject (or all), date range, Generate. Download CSV (opens in Excel) or
@@ -45,38 +84,3 @@ node server.js
 - **Leave requests:** students request leave; CR approves or rejects with a note; students see the status.
 - **On/off switches:** Account tab (CR) -> "Student portal sections". Turned-off sections disappear for students.
 - New tables are created automatically on the first request after deploy; existing data is kept.
-
-## Version 3: what's new
-**Leave in attendance**
-- A fourth attendance status, **Leave (Lv)**, next to Present / Late / Absent. Days on leave are *not* counted in anyone's percentage.
-- Approved leave requests show a "Leave approved" badge on the attendance sheet. **Apply approved leave (N)** marks them all in one click, and
-  "All present" / "All absent" automatically mark those students as on leave instead.
-- Leave requests have a type (Sick, Personal, Family, Event, Other), a day count, and CR filters (Pending / Approved / Rejected / All).
-  The CR gets a badge on the Leave tab for pending requests.
-
-**Groups, created by the CR**
-- Groups tab -> **Create a group** (name + description), rename, delete, and add / remove students from the group card.
-- Students **pick their group from a list** at sign-up and in Account. Account -> Attendance rules -> "Students can create new groups" lets you
-  force them to use only groups you made.
-- Group **leaderboard** and rank by attendance. Groups that students typed in older versions are converted automatically.
-
-**Reports**
-- Presets (This week / This month / Last 30 days / All time), filters apply instantly.
-- **Day-by-day register** for one subject (P / L / A / Lv for every class day) and an **"Only below X%"** filter.
-- Summary tiles (average, number below the minimum, classes held, leave marks). CSV and Print include the leave columns.
-
-**More features**
-1. **Light / Dark / Auto theme** (sidebar button or Account).
-2. **Attendance coach** for students: "you can miss N more classes" or "attend the next N classes to reach 75%".
-3. **Monthly attendance calendar** and **day streak** for students.
-4. **Needs attention** list on the CR's Home (students below the minimum).
-5. **Search** on the attendance sheet and the Students tab, plus sort by group / name / lowest attendance.
-6. **Pinned announcements.**
-7. **Configurable minimum attendance %** (default 75, set in Account).
-
-**Smoothness**
-- Marking attendance is instant (optimistic update with automatic rollback), the date has previous / next-day buttons, tapping an active mark clears it.
-- Loading skeletons and fade-in transitions, parallel data loading, no full-page flicker on actions, busy buttons, in-app dialogs instead of browser pop-ups.
-
-Upgrading: nothing to run. On the first request the new `class_groups` table is created, the attendance status rule is widened to allow Leave,
-and existing groups / data are kept.
