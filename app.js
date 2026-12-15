@@ -80,6 +80,18 @@ CREATE TABLE IF NOT EXISTS custom_list_items(
   list_id INT NOT NULL REFERENCES custom_lists(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   done BOOLEAN NOT NULL DEFAULT false, value TEXT NOT NULL DEFAULT '', updated_at DOUBLE PRECISION NOT NULL, PRIMARY KEY(list_id,user_id)
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS photo TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS confessions(id SERIAL PRIMARY KEY, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS confession_likes(confession_id INT NOT NULL REFERENCES confessions(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, PRIMARY KEY(confession_id,user_id));
+CREATE TABLE IF NOT EXISTS lost_found(id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL DEFAULT '', photo TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created_at DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS market(id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', price TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL DEFAULT '', photo TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'open', created_at DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS events(id SERIAL PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'Event', date TEXT NOT NULL, time TEXT NOT NULL DEFAULT '', created_at DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS qotd_questions(id SERIAL PRIMARY KEY, question TEXT NOT NULL, options TEXT NOT NULL, correct INT NOT NULL, explanation TEXT NOT NULL DEFAULT '', date TEXT NOT NULL DEFAULT '', created_at DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS qotd_answers(date TEXT NOT NULL, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, qkey TEXT NOT NULL, choice INT NOT NULL, correct BOOLEAN NOT NULL, answered_at DOUBLE PRECISION NOT NULL, PRIMARY KEY(date,user_id));
+CREATE TABLE IF NOT EXISTS battles(id SERIAL PRIMARY KEY, status TEXT NOT NULL DEFAULT 'lobby', q_count INT NOT NULL, secs INT NOT NULL, questions TEXT NOT NULL, date TEXT NOT NULL, started_at DOUBLE PRECISION, created_at DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS battle_players(battle_id INT NOT NULL REFERENCES battles(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, score INT NOT NULL DEFAULT 0, correct INT NOT NULL DEFAULT 0, PRIMARY KEY(battle_id,user_id));
+CREATE TABLE IF NOT EXISTS battle_answers(battle_id INT NOT NULL REFERENCES battles(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, qi INT NOT NULL, choice INT NOT NULL, correct BOOLEAN NOT NULL, points INT NOT NULL, at DOUBLE PRECISION NOT NULL, PRIMARY KEY(battle_id,user_id,qi));
+CREATE TABLE IF NOT EXISTS challenge_claims(user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, week TEXT NOT NULL, ckey TEXT NOT NULL, xp INT NOT NULL, PRIMARY KEY(user_id,week,ckey));
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS throttle(key TEXT PRIMARY KEY, n INT NOT NULL, t DOUBLE PRECISION NOT NULL);
 `;
@@ -89,7 +101,7 @@ ALTER TABLE attendance ALTER COLUMN subject_id SET NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS attendance_uniq ON attendance(date, subject_id, user_id);
 CREATE INDEX IF NOT EXISTS attendance_subject ON attendance(subject_id, date);
 `;
-const FEATURES = ["timetable", "resources", "exams", "leaves"];
+const FEATURES = ["timetable", "resources", "exams", "leaves", "quiz", "countdown", "community", "battle"];
 const DEFAULT_MSG = "The portal is being updated. Please check back soon.";
 
 let ready = null, configError = "";
@@ -128,7 +140,7 @@ const putSet = (k, v) => q("INSERT INTO settings(key,value) VALUES($1,$2) ON CON
 const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
-app.use(express.json({ limit: "100kb" }));
+app.use(express.json({ limit: "320kb" }));
 app.use((req, res, next) => {
   res.set({
     "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin",
@@ -140,7 +152,7 @@ const A = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(
 const parseCookies = (h) => Object.fromEntries((h || "").split(";").map((s) => s.trim().split("=")).filter((a) => a[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join("="))]));
 const clean = (s, max) => String(s == null ? "" : s).trim().slice(0, max);
 const tidy = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
-const userOut = (u) => ({ id: u.id, username: u.username, name: u.name, roll: u.roll, role: u.role });
+const userOut = (u) => ({ id: u.id, username: u.username, name: u.name, roll: u.roll, role: u.role, has_photo: !!u.photo, pv: (u.photo || "").length });
 const TZ = process.env.PORTAL_TZ || "Asia/Karachi";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d));
@@ -175,7 +187,7 @@ app.use("/api", A(async (req, res, next) => {
   next();
 }));
 
-const FEATURE_PATHS = { timetable: "timetable", resources: "resources", exams: "exams", leaves: "leaves" };
+const FEATURE_PATHS = { timetable: "timetable", resources: "resources", exams: "exams", leaves: "leaves", qotd: "quiz", events: "countdown", confessions: "community", lostfound: "community", market: "community", battles: "battle" };
 app.use("/api", A(async (req, res, next) => {
   if (req.user && req.user.role !== "cr") {
     const f = FEATURE_PATHS[req.path.split("/")[1]];
@@ -743,6 +755,411 @@ app.post("/api/lists/:id/self", need, A(async (req, res) => {
   const value = l.kind === "text" ? clean(req.body.value, 300) : "";
   const r = await one("UPDATE custom_list_items SET done=$1, value=CASE WHEN $4 THEN $2 ELSE value END, updated_at=$3 WHERE list_id=$5 AND user_id=$6 RETURNING list_id", [!!req.body.done, value, Date.now(), l.kind === "text", id, req.user.id]);
   if (!r) return res.status(403).json({ error: "You are not on this list" });
+  res.json({ ok: true });
+}));
+
+// =====================================================================
+// v5: photos, ID card + XP, Wrapped, confession box, lost & found, countdown, marketplace, question of the day
+// =====================================================================
+const cleanPhoto = (p) => {
+  p = String(p || "");
+  if (!p) return "";
+  const m = p.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  return m && p.length <= 200000 ? p : null;
+};
+const IMG_TABLES = { user: "users", lost: "lost_found", market: "market" };
+app.get("/api/img/:type/:id", need, A(async (req, res) => {
+  const t = IMG_TABLES[req.params.type], id = intId(req.params.id);
+  if (!t || !id) return res.status(404).end();
+  const r = await one(`SELECT photo FROM ${t} WHERE id=$1`, [id]);
+  const m = r && r.photo && r.photo.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+  if (!m) return res.status(404).end();
+  res.set({ "Content-Type": m[1], "Cache-Control": "private, max-age=86400" });
+  res.send(Buffer.from(m[2], "base64"));
+}));
+app.put("/api/me/photo", need, A(async (req, res) => {
+  const p = cleanPhoto(req.body.photo);
+  if (p === null) return res.status(400).json({ error: "Use a smaller JPG or PNG photo" });
+  const u = await one("UPDATE users SET photo=$1 WHERE id=$2 RETURNING *", [p, req.user.id]);
+  statCache = null;
+  res.json({ user: userOut(u) });
+}));
+
+// ---------- XP, levels, badges (computed from what students actually did) ----------
+let statCache = null;
+const dayNum = (d) => Math.floor(Date.parse(d + "T12:00:00Z") / 864e5);
+const LEVEL_XP = 250;
+async function allStats() {
+  if (statCache && Date.now() - statCache.t < 20000) return statCache.v;
+  const [users, att, bySub, days, exams, asgDone, asgTot, lst, quiz, posts, mkt, found] = await Promise.all([
+    q("SELECT id,name,roll,(photo<>'') AS has_photo,length(photo) AS pv FROM users WHERE role='student'"),
+    q(`SELECT user_id,COUNT(*) FILTER (WHERE status='P')::int AS p,COUNT(*) FILTER (WHERE status='L')::int AS l,COUNT(*) FILTER (WHERE status='A')::int AS a,COUNT(*) FILTER (WHERE status='E')::int AS e FROM attendance GROUP BY user_id`),
+    q(`SELECT a.user_id,s.name,COUNT(*) FILTER (WHERE a.status='P')::int AS p,COUNT(*) FILTER (WHERE a.status='L')::int AS l,COUNT(*) FILTER (WHERE a.status='A')::int AS a FROM attendance a JOIN subjects s ON s.id=a.subject_id GROUP BY a.user_id,s.id,s.name`),
+    q(`SELECT user_id,date,bool_or(status='A') AS bad,bool_or(status IN ('P','L')) AS ok FROM attendance GROUP BY user_id,date ORDER BY user_id,date`),
+    q(`SELECT m.user_id,e.title,COALESCE(s.name,'General') AS subject,m.score/e.max_marks*100 AS pct FROM marks m JOIN exams e ON e.id=m.exam_id LEFT JOIN subjects s ON s.id=e.subject_id`),
+    q("SELECT user_id,COUNT(*)::int AS c FROM completions GROUP BY user_id"),
+    one("SELECT COUNT(*)::int AS c FROM assignments"),
+    q("SELECT i.user_id,COUNT(*)::int AS c FROM custom_list_items i JOIN custom_lists l ON l.id=i.list_id WHERE l.kind<>'marks' AND i.done GROUP BY i.user_id"),
+    q("SELECT user_id,date,correct FROM qotd_answers ORDER BY user_id,date"),
+    q("SELECT user_id,COUNT(*)::int AS c FROM (SELECT user_id FROM market UNION ALL SELECT user_id FROM lost_found) t GROUP BY user_id"),
+    q("SELECT user_id,COUNT(*)::int AS c FROM market GROUP BY user_id"),
+    q("SELECT user_id,COUNT(*)::int AS c FROM lost_found WHERE kind='found' GROUP BY user_id")
+  ]);
+  const [claims, bplay] = await Promise.all([
+    q("SELECT user_id,SUM(xp)::int AS c,COUNT(*)::int AS n FROM challenge_claims GROUP BY user_id"),
+    q("SELECT p.battle_id,p.user_id,p.score,p.correct FROM battle_players p JOIN battles b ON b.id=p.battle_id WHERE b.status='done' ORDER BY p.battle_id,p.score DESC,p.correct DESC")
+  ]);
+  const mClaim = new Map(claims.map((r) => [r.user_id, r])), mBat = new Map();
+  { let cur = null, rank = 0, n = 0; const grp = new Map(); bplay.forEach((r) => { if (!grp.has(r.battle_id)) grp.set(r.battle_id, []); grp.get(r.battle_id).push(r); });
+    grp.forEach((arr) => arr.forEach((r, i) => { const o = mBat.get(r.user_id) || { xp: 0, played: 0, wins: 0 };
+      o.played++; o.xp += 10 + r.correct * 5 + (arr.length >= 2 ? [30, 20, 10][i] || 0 : 0); if (i === 0 && arr.length >= 2 && r.score > 0) o.wins++; mBat.set(r.user_id, o); })); }
+  const by = (rows) => { const m = new Map(); rows.forEach((r) => { if (!m.has(r.user_id)) m.set(r.user_id, []); m.get(r.user_id).push(r); }); return m; };
+  const mAtt = new Map(att.map((r) => [r.user_id, r])), mSub = by(bySub), mDays = by(days), mEx = by(exams), mQ = by(quiz);
+  const num = (rows) => new Map(rows.map((r) => [r.user_id, r.c]));
+  const mAsg = num(asgDone), mLst = num(lst), mPost = num(posts), mMkt = num(mkt), mFound = num(found);
+  const pct = (p, l, a) => (p + l + a ? Math.round((p + l) / (p + l + a) * 100) : null);
+  const out = users.map((u) => {
+    const a = mAtt.get(u.id) || { p: 0, l: 0, a: 0, e: 0 };
+    const subs = (mSub.get(u.id) || []).map((x) => ({ name: x.name, classes: x.p + x.l + x.a, pct: pct(x.p, x.l, x.a) })).filter((x) => x.pct !== null);
+    let longest = 0, run = 0;
+    const ds = mDays.get(u.id) || [];
+    ds.forEach((d) => { if (!d.bad && d.ok) { run++; longest = Math.max(longest, run); } else if (d.bad) run = 0; });
+    let current = 0; for (let i = ds.length - 1; i >= 0; i--) { if (ds[i].bad) break; if (ds[i].ok) current++; }
+    const ex = mEx.get(u.id) || [], exAvg = ex.length ? Math.round(ex.reduce((s, x) => s + x.pct, 0) / ex.length) : null;
+    const bestEx = ex.slice().sort((x, y) => y.pct - x.pct)[0];
+    const exSub = {}; ex.forEach((x) => { (exSub[x.subject] = exSub[x.subject] || []).push(x.pct); });
+    const bestExSub = Object.entries(exSub).map(([n, v]) => ({ name: n, avg: Math.round(v.reduce((s, y) => s + y, 0) / v.length) })).sort((x, y) => y.avg - x.avg)[0] || null;
+    const qs = mQ.get(u.id) || [], qCorrect = qs.filter((x) => x.correct).length;
+    let qStreak = 0, qRun = 0, prev = null;
+    qs.forEach((x) => { qRun = prev !== null && dayNum(x.date) - prev === 1 ? qRun + 1 : 1; prev = dayNum(x.date); qStreak = Math.max(qStreak, qRun); });
+    const s = {
+      id: u.id, name: u.name, roll: u.roll, has_photo: u.has_photo, pv: u.pv || 0,
+      att: { present: a.p, late: a.l, absent: a.a, leave: a.e, classes: a.p + a.l + a.a, pct: pct(a.p, a.l, a.a) },
+      subjects: subs, streak: { longest, current },
+      exams: { count: ex.length, avg: exAvg, best: bestEx ? { title: bestEx.title, subject: bestEx.subject, pct: Math.round(bestEx.pct) } : null, best_subject: bestExSub },
+      assignments: { done: mAsg.get(u.id) || 0, total: asgTot.c }, lists_done: mLst.get(u.id) || 0,
+      quiz: { answered: qs.length, correct: qCorrect, streak: qStreak }, posts: mPost.get(u.id) || 0, found: mFound.get(u.id) || 0
+    };
+    const cl = mClaim.get(u.id) || { c: 0, n: 0 }, bb = mBat.get(u.id) || { xp: 0, played: 0, wins: 0 };
+    s.battles = bb; s.challenges_done = cl.n;
+    s.xp = a.p * 10 + a.l * 5 + qCorrect * 15 + (qs.length - qCorrect) * 3 + s.assignments.done * 10 + s.lists_done * 5 + (exAvg || 0) * 2 + longest * 2 + s.posts * 5 + cl.c + bb.xp;
+    s.level = Math.floor(s.xp / LEVEL_XP) + 1;
+    const P = (c, g) => Math.max(0, Math.min(1, c / g));
+    const B = (id, emoji, name, desc, earned, prog, hint) => ({ id, emoji, name, desc, earned: !!earned, prog: earned ? 1 : +(prog || 0).toFixed(2), hint: hint || "" });
+    s.badges = [
+      B("member", "🎓", "Class Member", "Joined the BS IT 5M portal", true),
+      B("perfect", "💯", "Perfect Attendance", "95%+ attendance after 10 classes", s.att.pct !== null && s.att.pct >= 95 && s.att.classes >= 10, (s.att.pct === null ? 0 : P(s.att.pct, 95)) * P(s.att.classes, 10), `${s.att.pct === null ? 0 : s.att.pct}% attendance, ${Math.min(s.att.classes, 10)}/10 classes`),
+      B("fire", "🔥", "On Fire", "5 class days in a row without an absence", longest >= 5, P(longest, 5), `${Math.min(longest, 5)}/5 days`),
+      B("unstop", "⚡", "Unstoppable", "15 class days in a row without an absence", longest >= 15, P(longest, 15), `${Math.min(longest, 15)}/15 days`),
+      B("thinker", "📅", "Daily Thinker", "Answered 5 daily questions", qs.length >= 5, P(qs.length, 5), `${Math.min(qs.length, 5)}/5 answers`),
+      B("quiz", "🧠", "Quiz Master", "10 correct daily answers", qCorrect >= 10, P(qCorrect, 10), `${Math.min(qCorrect, 10)}/10 correct`),
+      B("scorer", "🏆", "Top Scorer", "80%+ average in exams", exAvg !== null && exAvg >= 80, exAvg === null ? 0 : P(exAvg, 80), exAvg === null ? "No exam marks yet" : `${exAvg}% average`),
+      B("hero", "📚", "Homework Hero", "Finished every assignment (3 or more)", asgTot.c >= 3 && s.assignments.done >= asgTot.c, asgTot.c >= 3 ? P(s.assignments.done, asgTot.c) : 0, asgTot.c >= 3 ? `${s.assignments.done}/${asgTot.c} done` : "Needs 3 assignments"),
+      B("organized", "✅", "Organized", "Completed 3 lists", s.lists_done >= 3, P(s.lists_done, 3), `${Math.min(s.lists_done, 3)}/3 lists`),
+      B("battler", "⚔️", "Battle Ready", "Played a live class battle", bb.played >= 1, P(bb.played, 1), "Join the next battle"),
+      B("champ", "👑", "Class Champion", "Won a live class battle", bb.wins >= 1, bb.played ? 0.4 : 0, "Finish 1st in a battle"),
+      B("challenger", "🎯", "Challenge Accepted", "Completed a weekly challenge", cl.n >= 1, 0.3, "Finish any weekly challenge"),
+      B("samaritan", "🤝", "Good Samaritan", "Posted a found item", s.found >= 1, P(s.found, 1), "Post a found item"),
+      B("trader", "🛍️", "Entrepreneur", "Posted in the marketplace", mMkt.get(u.id) >= 1, P(mMkt.get(u.id) || 0, 1), "Post in the marketplace"),
+      B("star", "⭐", "Rising Star", "Reached level 2", s.level >= 2, P(s.xp, LEVEL_XP), `${s.xp}/${LEVEL_XP} XP`)
+    ];
+    return s;
+  });
+  out.sort((x, y) => y.xp - x.xp || x.name.localeCompare(y.name));
+  out.forEach((s, i) => { s.rank = i + 1; });
+  statCache = { t: Date.now(), v: out };
+  return out;
+}
+const statOut = (s, of) => ({ ...s, of, level_base: (s.level - 1) * LEVEL_XP, level_next: s.level * LEVEL_XP });
+app.get("/api/me/stats", need, A(async (req, res) => {
+  let uid = req.user.id;
+  if (req.user.role === "cr") { uid = intId(req.query.user_id); if (!uid) return res.json({ stats: null }); }
+  const all = await allStats(), s = all.find((x) => x.id === uid);
+  res.json({ stats: s ? statOut(s, all.length) : null });
+}));
+app.get("/api/leaderboard", need, A(async (req, res) => {
+  const all = await allStats();
+  res.json({ top: all.slice(0, 10).map((s) => ({ id: s.id, name: s.name, roll: s.roll, xp: s.xp, level: s.level, rank: s.rank, has_photo: s.has_photo, pv: s.pv, badges: s.badges.filter((b) => b.earned).length })), total: all.length });
+}));
+
+// ---------- confession box (anonymous: the author is never stored) ----------
+app.post("/api/confessions", need, A(async (req, res) => {
+  if (req.user.role === "cr") return res.status(403).json({ error: "Only students send confessions" });
+  const body = clean(req.body.body, 600);
+  if (body.length < 5) return res.status(400).json({ error: "Write at least a few words" });
+  if (await throttled("conf|" + req.user.id)) return res.status(429).json({ error: "Slow down. Try again in a few minutes." });
+  await q("INSERT INTO confessions(body,status,created_at) VALUES($1,'pending',$2)", [body, Date.now()]);
+  res.json({ ok: true });
+}));
+app.get("/api/confessions", need, A(async (req, res) => {
+  const cr = req.user.role === "cr", st = ["pending", "approved", "rejected"].includes(req.query.status) ? req.query.status : "approved";
+  const rows = await q(`SELECT c.id,c.body,c.status,c.created_at,(SELECT COUNT(*)::int FROM confession_likes l WHERE l.confession_id=c.id) AS likes,
+    EXISTS(SELECT 1 FROM confession_likes l WHERE l.confession_id=c.id AND l.user_id=$1) AS liked FROM confessions c WHERE c.status=$2 ORDER BY c.created_at DESC LIMIT 100`, [req.user.id, cr ? st : "approved"]);
+  const counts = cr ? await one("SELECT COUNT(*) FILTER (WHERE status='pending')::int AS pending, COUNT(*) FILTER (WHERE status='approved')::int AS approved, COUNT(*) FILTER (WHERE status='rejected')::int AS rejected FROM confessions") : null;
+  res.json({ items: rows, counts });
+}));
+app.put("/api/confessions/:id", needCR, A(async (req, res) => {
+  const id = intId(req.params.id), st = req.body.status;
+  if (!id || !["approved", "rejected", "pending"].includes(st)) return res.status(400).json({ error: "Invalid status" });
+  await q("UPDATE confessions SET status=$1 WHERE id=$2", [st, id]);
+  res.json({ ok: true });
+}));
+app.delete("/api/confessions/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM confessions WHERE id=$1", [id]); res.json({ ok: true }); }));
+app.post("/api/confessions/:id/like", need, A(async (req, res) => {
+  const id = intId(req.params.id);
+  if (!id || !(await one("SELECT 1 AS x FROM confessions WHERE id=$1 AND status='approved'", [id]))) return res.status(404).json({ error: "Not found" });
+  const del = await q("DELETE FROM confession_likes WHERE confession_id=$1 AND user_id=$2 RETURNING 1 AS x", [id, req.user.id]);
+  if (!del.length) await q("INSERT INTO confession_likes(confession_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING", [id, req.user.id]);
+  res.json({ ok: true });
+}));
+
+// ---------- lost & found / marketplace (same shape: posts with an optional photo) ----------
+const postRoutes = (path, table, kinds, extra) => {
+  const cols = extra.concat([]);
+  app.get("/api/" + path, need, A(async (req, res) => {
+    res.json(await q(`SELECT p.id,p.kind,p.title,p.description,p.contact,p.status,p.created_at,(p.photo<>'') AS has_photo,${cols.map((c) => "p." + c).join(",")}${cols.length ? "," : ""}u.name AS poster,(p.user_id=$1) AS mine
+      FROM ${table} p JOIN users u ON u.id=p.user_id ORDER BY CASE WHEN p.status='open' THEN 0 ELSE 1 END, p.created_at DESC LIMIT 150`, [req.user.id]));
+  }));
+  app.post("/api/" + path, need, A(async (req, res) => {
+    const kind = kinds.includes(req.body.kind) ? req.body.kind : kinds[0], title = clean(req.body.title, 100);
+    const photo = cleanPhoto(req.body.photo);
+    if (!title) return res.status(400).json({ error: "Add a title" });
+    if (photo === null) return res.status(400).json({ error: "That photo is too large. Try another." });
+    const contact = clean(req.body.contact, 80);
+    if (!contact) return res.status(400).json({ error: "Add how people can contact you" });
+    const vals = [req.user.id, kind, title, clean(req.body.description, 500), contact, photo, Date.now()];
+    let sql = `INSERT INTO ${table}(user_id,kind,title,description,contact,photo,created_at${cols.length ? "," + cols.join(",") : ""}) VALUES($1,$2,$3,$4,$5,$6,$7${cols.length ? "," + cols.map((c, i) => "$" + (8 + i)).join(",") : ""}) RETURNING id`;
+    cols.forEach((c) => vals.push(clean(req.body[c], 40)));
+    const r = await one(sql, vals);
+    statCache = null;
+    res.json({ id: r.id });
+  }));
+  app.put("/api/" + path + "/:id/status", need, A(async (req, res) => {
+    const id = intId(req.params.id), p = id && await one(`SELECT user_id,status FROM ${table} WHERE id=$1`, [id]);
+    if (!p) return res.status(404).json({ error: "Not found" });
+    if (p.user_id !== req.user.id && req.user.role !== "cr") return res.status(403).json({ error: "Only the poster can change this" });
+    await q(`UPDATE ${table} SET status=$1 WHERE id=$2`, [p.status === "open" ? "closed" : "open", id]);
+    res.json({ ok: true });
+  }));
+  app.delete("/api/" + path + "/:id", need, A(async (req, res) => {
+    const id = intId(req.params.id), p = id && await one(`SELECT user_id FROM ${table} WHERE id=$1`, [id]);
+    if (!p) return res.json({ ok: true });
+    if (p.user_id !== req.user.id && req.user.role !== "cr") return res.status(403).json({ error: "Only the poster can delete this" });
+    await q(`DELETE FROM ${table} WHERE id=$1`, [id]);
+    res.json({ ok: true });
+  }));
+};
+postRoutes("lostfound", "lost_found", ["lost", "found"], []);
+postRoutes("market", "market", ["sell", "exchange", "free"], ["price"]);
+
+// ---------- class countdown ----------
+const EVENT_KINDS = ["Midterm", "Final", "Presentation", "Quiz", "Assignment", "Holiday", "Event"];
+app.get("/api/events", need, A(async (req, res) => res.json(await q("SELECT id,title,kind,date,time FROM events WHERE date>=$1 OR date>=$2 ORDER BY date,time", [today(), new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)]))));
+app.post("/api/events", needCR, A(async (req, res) => {
+  const title = clean(req.body.title, 100), date = clean(req.body.date, 10), time = clean(req.body.time, 5);
+  if (!title) return res.status(400).json({ error: "Add a title" });
+  if (!validDate(date)) return res.status(400).json({ error: "Choose a date" });
+  if (time && !validTime(time)) return res.status(400).json({ error: "Invalid time" });
+  const r = await one("INSERT INTO events(title,kind,date,time,created_at) VALUES($1,$2,$3,$4,$5) RETURNING id", [title, EVENT_KINDS.includes(req.body.kind) ? req.body.kind : "Event", date, time, Date.now()]);
+  res.json({ id: r.id });
+}));
+app.delete("/api/events/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM events WHERE id=$1", [id]); res.json({ ok: true }); }));
+
+// ---------- question of the day ----------
+const BANK = [
+  ["What is the capital of Pakistan?", ["Karachi", "Lahore", "Islamabad", "Peshawar"], 2, "Islamabad has been the capital since the 1960s."],
+  ["Which language is used to style web pages?", ["HTML", "CSS", "SQL", "Python"], 1, "CSS controls colors, layout and fonts."],
+  ["What is decimal 10 in binary?", ["1000", "1010", "1100", "1001"], 1, "8 + 2 = 10, so 1010."],
+  ["Who wrote the words of the Pakistan national anthem?", ["Allama Iqbal", "Faiz Ahmed Faiz", "Hafeez Jalandhari", "Ahmed Faraz"], 2, "Hafeez Jalandhari wrote “Qaumi Tarana”."],
+  ["HTTP stands for…", ["HyperText Transfer Protocol", "High Transfer Text Process", "Hyper Tool Transfer Program", "Home Text Transfer Protocol"], 0, "It is the protocol browsers use to talk to web servers."],
+  ["Which is the largest planet in our solar system?", ["Saturn", "Earth", "Jupiter", "Neptune"], 2, "Jupiter is more than 1,300 times the volume of Earth."],
+  ["SQL is mainly used to…", ["Style pages", "Manage data in databases", "Draw graphics", "Compile C code"], 1, "SQL queries and changes relational data."],
+  ["Who founded Microsoft with Paul Allen?", ["Steve Jobs", "Bill Gates", "Linus Torvalds", "Mark Zuckerberg"], 1, "Bill Gates and Paul Allen founded Microsoft in 1975."],
+  ["Which data structure works on LIFO?", ["Queue", "Stack", "Array", "Tree"], 1, "Last In, First Out: the last item pushed is popped first."],
+  ["K2, in Pakistan, is the ___ highest mountain in the world.", ["Highest", "Second", "Third", "Fifth"], 1, "K2 is the second highest after Mount Everest."],
+  ["What is the time complexity of binary search?", ["O(n)", "O(n²)", "O(log n)", "O(1)"], 2, "Each step halves the search range."],
+  ["The Islamia University of Bahawalpur is in which province?", ["Sindh", "Punjab", "Balochistan", "KPK"], 1, "Bahawalpur is in southern Punjab."],
+  ["Which gas do plants absorb for photosynthesis?", ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], 2, "Plants turn CO₂ and water into glucose and oxygen."],
+  ["CPU stands for…", ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Core Processing Unit"], 0, "The CPU executes instructions."],
+  ["Which keyword declares a constant in JavaScript?", ["var", "let", "const", "static"], 2, "const cannot be reassigned."],
+  ["Which is the largest ocean?", ["Atlantic", "Indian", "Arctic", "Pacific"], 3, "The Pacific covers about a third of the Earth."],
+  ["What is 2 to the power 8?", ["128", "256", "512", "64"], 1, "2⁸ = 256, the number of values in one byte."],
+  ["Which protocol secures websites with encryption?", ["HTTPS", "FTP", "SMTP", "DNS"], 0, "HTTPS = HTTP over TLS."],
+  ["What is the smallest prime number?", ["0", "1", "2", "3"], 2, "2 is the smallest and the only even prime."],
+  ["Which of these is NOT an operating system?", ["Linux", "Android", "macOS", "Python"], 3, "Python is a programming language."],
+  ["Which is the longest river in Pakistan?", ["Jhelum", "Indus", "Ravi", "Chenab"], 1, "The Indus flows through the whole country."],
+  ["RAM stands for…", ["Random Access Memory", "Read All Memory", "Rapid Action Module", "Run Access Method"], 0, "RAM is the computer’s fast working memory."],
+  ["Git is used for…", ["Version control", "Video editing", "Web hosting", "Drawing"], 0, "Git tracks changes to code over time."],
+  ["Which planet is known as the Red Planet?", ["Venus", "Mars", "Mercury", "Saturn"], 1, "Iron oxide on its surface gives Mars its colour."],
+  ["Which HTML tag makes the biggest heading?", ["<h6>", "<head>", "<h1>", "<title>"], 2, "<h1> is the top-level heading."],
+  ["How many bits are in a byte?", ["4", "8", "16", "32"], 1, "1 byte = 8 bits."],
+  ["What is the chemical formula of water?", ["CO₂", "H₂O", "O₂", "NaCl"], 1, "Two hydrogen atoms and one oxygen atom."],
+  ["In which city was Quaid-e-Azam Muhammad Ali Jinnah born?", ["Lahore", "Delhi", "Karachi", "Bombay"], 2, "He was born in Karachi in 1876."],
+  ["Which company developed the Android operating system?", ["Apple", "Google", "Microsoft", "Nokia"], 1, "Google bought Android Inc. in 2005."]
+];
+async function questionFor(date) {
+  const sched = await one("SELECT * FROM qotd_questions WHERE date=$1 ORDER BY id LIMIT 1", [date]);
+  const toQ = (key, qs, opts, c, ex, src) => ({ key, question: qs, options: opts, correct: c, explanation: ex, source: src });
+  if (sched) return toQ("q" + sched.id, sched.question, JSON.parse(sched.options), sched.correct, sched.explanation, "CR");
+  const custom = await q("SELECT * FROM qotd_questions WHERE date='' ORDER BY id");
+  const pool = BANK.map((b, i) => toQ("b" + i, b[0], b[1], b[2], b[3], "Portal")).concat(custom.map((c) => toQ("q" + c.id, c.question, JSON.parse(c.options), c.correct, c.explanation, "CR")));
+  return pool[dayNum(date) % pool.length];
+}
+app.get("/api/qotd", need, A(async (req, res) => {
+  const d = today(), Q = await questionFor(d), cr = req.user.role === "cr";
+  const mine = await one("SELECT choice,correct FROM qotd_answers WHERE date=$1 AND user_id=$2", [d, req.user.id]);
+  const rank = await q("SELECT u.id,u.name,u.roll,a.correct,a.answered_at FROM qotd_answers a JOIN users u ON u.id=a.user_id WHERE a.date=$1 ORDER BY a.correct DESC, a.answered_at ASC LIMIT 15", [d]);
+  const board = await q(`SELECT u.id,u.name,u.roll,COUNT(*) FILTER (WHERE a.correct)::int AS correct,COUNT(*)::int AS answered FROM qotd_answers a JOIN users u ON u.id=a.user_id GROUP BY u.id,u.name,u.roll ORDER BY correct DESC, answered DESC, u.name LIMIT 10`);
+  const stats = await one("SELECT COUNT(*)::int AS answered, COUNT(*) FILTER (WHERE correct)::int AS correct FROM qotd_answers WHERE date=$1", [d]);
+  const all = await allStats(), me = all.find((x) => x.id === req.user.id);
+  const out = { date: d, question: Q.question, options: Q.options, source: Q.source, answered: stats.answered, correct_count: stats.correct, ranking: rank, board, my_streak: me ? me.quiz.streak : 0, mine: null };
+  if (mine || cr) { out.answer = Q.correct; out.explanation = Q.explanation; }
+  if (mine) out.mine = { choice: mine.choice, correct: mine.correct };
+  if (cr) out.custom = await q("SELECT id,question,date FROM qotd_questions ORDER BY id DESC LIMIT 50");
+  res.json(out);
+}));
+app.post("/api/qotd/answer", need, A(async (req, res) => {
+  if (req.user.role === "cr") return res.status(403).json({ error: "Only students answer" });
+  const d = today(), Q = await questionFor(d), choice = parseInt(req.body.choice, 10);
+  if (!(choice >= 0 && choice < Q.options.length)) return res.status(400).json({ error: "Pick an answer" });
+  const r = await one("INSERT INTO qotd_answers(date,user_id,qkey,choice,correct,answered_at) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING correct", [d, req.user.id, Q.key, choice, choice === Q.correct, Date.now()]);
+  statCache = null;
+  if (!r) return res.status(409).json({ error: "You already answered today" });
+  res.json({ ok: true, correct: r.correct, answer: Q.correct, explanation: Q.explanation });
+}));
+app.post("/api/qotd/questions", needCR, A(async (req, res) => {
+  const question = clean(req.body.question, 300), opts = (Array.isArray(req.body.options) ? req.body.options : []).map((o) => clean(o, 120)).filter(Boolean), c = parseInt(req.body.correct, 10), date = clean(req.body.date, 10);
+  if (!question) return res.status(400).json({ error: "Write the question" });
+  if (opts.length < 2 || opts.length > 4) return res.status(400).json({ error: "Give 2 to 4 options" });
+  if (!(c >= 0 && c < opts.length)) return res.status(400).json({ error: "Choose the correct option" });
+  if (date && !validDate(date)) return res.status(400).json({ error: "Invalid date" });
+  const r = await one("INSERT INTO qotd_questions(question,options,correct,explanation,date,created_at) VALUES($1,$2,$3,$4,$5,$6) RETURNING id", [question, JSON.stringify(opts), c, clean(req.body.explanation, 300), date, Date.now()]);
+  res.json({ id: r.id });
+}));
+app.delete("/api/qotd/questions/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM qotd_questions WHERE id=$1", [id]); res.json({ ok: true }); }));
+
+// =====================================================================
+// v6: game dashboard (weekly challenges), live class battles
+// =====================================================================
+const tzOffset = () => {
+  const p = new Intl.DateTimeFormat("en-US", { timeZone: TZ, timeZoneName: "longOffset" }).formatToParts(new Date()).find((x) => x.type === "timeZoneName");
+  const m = p && p.value.match(/GMT([+-]\d\d):?(\d\d)?/);
+  return m ? m[1] + ":" + (m[2] || "00") : "+00:00";
+};
+const weekInfo = () => {
+  const t = today(), dow = (new Date(t + "T12:00:00Z").getUTCDay() + 6) % 7;
+  const start = new Date(Date.parse(t + "T12:00:00Z") - dow * 864e5).toISOString().slice(0, 10);
+  return { start, ms: Date.parse(start + "T00:00:00" + tzOffset()), days_left: 7 - dow };
+};
+const CHALLENGES = [
+  { key: "show", title: "Show up", desc: "Attend 4 classes this week", goal: 4, xp: 40 },
+  { key: "perfect", title: "Perfect week", desc: "Attend a class and no absences this week", goal: 1, xp: 30 },
+  { key: "think", title: "Daily thinker", desc: "Answer 5 daily questions", goal: 5, xp: 30 },
+  { key: "sharp", title: "Sharp mind", desc: "Get 3 daily questions right", goal: 3, xp: 40 },
+  { key: "battle", title: "Battle ready", desc: "Play 2 live class battles", goal: 2, xp: 30 },
+  { key: "lists", title: "Get organized", desc: "Tick off 2 lists or submissions", goal: 2, xp: 30 }
+];
+app.get("/api/game", need, A(async (req, res) => {
+  if (req.user.role === "cr") return res.json({ game: null });
+  const uid = req.user.id, wk = weekInfo();
+  const [att, qa, bt, ls] = await Promise.all([
+    one("SELECT COUNT(*) FILTER (WHERE status IN ('P','L'))::int AS cls, COUNT(*) FILTER (WHERE status='A')::int AS abs FROM attendance WHERE user_id=$1 AND date>=$2", [uid, wk.start]),
+    one("SELECT COUNT(*)::int AS ans, COUNT(*) FILTER (WHERE correct)::int AS cor FROM qotd_answers WHERE user_id=$1 AND date>=$2", [uid, wk.start]),
+    one("SELECT COUNT(*)::int AS n FROM battle_players p JOIN battles b ON b.id=p.battle_id WHERE p.user_id=$1 AND b.date>=$2", [uid, wk.start]),
+    one("SELECT COUNT(*)::int AS n FROM custom_list_items i JOIN custom_lists l ON l.id=i.list_id WHERE i.user_id=$1 AND i.done AND l.kind<>'marks' AND i.updated_at>=$2", [uid, wk.ms])
+  ]);
+  const cur = { show: att.cls, perfect: att.cls >= 1 && att.abs === 0 ? 1 : 0, think: qa.ans, sharp: qa.cor, battle: bt.n, lists: ls.n };
+  const claimed = new Set((await q("SELECT ckey FROM challenge_claims WHERE user_id=$1 AND week=$2", [uid, wk.start])).map((r) => r.ckey));
+  let fresh = 0;
+  for (const c of CHALLENGES) {
+    if (cur[c.key] >= c.goal && !claimed.has(c.key)) {
+      const r = await q("INSERT INTO challenge_claims(user_id,week,ckey,xp) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING 1 AS x", [uid, wk.start, c.key, c.xp]);
+      if (r.length) { fresh += c.xp; claimed.add(c.key); }
+    }
+  }
+  if (fresh) statCache = null;
+  const all = await allStats(), s = all.find((x) => x.id === uid);
+  if (!s) return res.json({ game: null });
+  const next = s.badges.filter((b) => !b.earned).sort((a, b) => b.prog - a.prog)[0] || null;
+  const bt2 = await one("SELECT id,status FROM battles WHERE status IN ('lobby','live') ORDER BY id DESC LIMIT 1");
+  res.json({ game: {
+    name: s.name, xp: s.xp, level: s.level, level_base: (s.level - 1) * LEVEL_XP, level_next: s.level * LEVEL_XP, rank: s.rank, of: all.length,
+    next_badge: next, earned: s.badges.filter((b) => b.earned).length, badges: s.badges.length, fresh_xp: fresh,
+    week: { start: wk.start, days_left: wk.days_left },
+    challenges: CHALLENGES.map((c) => ({ key: c.key, title: c.title, desc: c.desc, goal: c.goal, xp: c.xp, cur: Math.min(cur[c.key], c.goal), done: claimed.has(c.key) })),
+    battle: bt2 || null
+  } });
+}));
+
+// ---------- live class battles (server-timed, clients poll) ----------
+const BGAP = 5000, BLEAD = 3000;
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(0, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+async function battleView(b, user) {
+  const cr = user.role === "cr", now = Date.now(), qs = JSON.parse(b.questions);
+  if (b.status === "live" && now >= b.started_at + b.q_count * (b.secs * 1000 + BGAP)) { await q("UPDATE battles SET status='done' WHERE id=$1 AND status='live'", [b.id]); b.status = "done"; statCache = null; }
+  const players = await q("SELECT p.user_id AS id,u.name,p.score,p.correct FROM battle_players p JOIN users u ON u.id=p.user_id WHERE p.battle_id=$1 ORDER BY p.score DESC,p.correct DESC,u.name", [b.id]);
+  const mi = players.findIndex((p) => p.id === user.id);
+  const out = { now, id: b.id, status: b.status, count: b.q_count, secs: b.secs, players: players.length, joined: mi >= 0,
+    board: players.slice(0, b.status === "done" ? 10 : 5).map((p, i) => ({ rank: i + 1, id: p.id, name: p.name, score: p.score, correct: p.correct })),
+    me: mi >= 0 ? { rank: mi + 1, score: players[mi].score, correct: players[mi].correct } : null, class_score: players.reduce((s, p) => s + p.score, 0) };
+  if (b.status === "lobby") out.names = players.slice(0, 40).map((p) => p.name);
+  if (b.status === "live") {
+    const slot = b.secs * 1000 + BGAP, el = now - b.started_at;
+    if (el < 0) { out.phase = "countdown"; out.starts_at = b.started_at; }
+    else {
+      const qi = Math.min(Math.floor(el / slot), b.q_count - 1), qStart = b.started_at + qi * slot, qEnd = qStart + b.secs * 1000, Q = qs[qi];
+      out.qi = qi; out.phase = now < qEnd ? "question" : "reveal"; out.q_end = qEnd; out.next_at = qStart + slot;
+      out.question = { text: Q.question, options: Q.options };
+      const mine = await one("SELECT choice,correct,points FROM battle_answers WHERE battle_id=$1 AND user_id=$2 AND qi=$3", [b.id, user.id, qi]);
+      out.answered = (await one("SELECT COUNT(*)::int AS n FROM battle_answers WHERE battle_id=$1 AND qi=$2", [b.id, qi])).n;
+      if (mine) out.mine = out.phase === "reveal" ? mine : { choice: mine.choice };
+      if (out.phase === "reveal" || cr) { out.correct = Q.correct; out.explanation = Q.explanation || ""; }
+    }
+  }
+  return out;
+}
+app.get("/api/battles/current", need, A(async (req, res) => {
+  const b = await one("SELECT * FROM battles ORDER BY id DESC LIMIT 1");
+  if (!b || (b.status === "done" && Date.now() - b.created_at > 3600e3)) return res.json({ battle: null, now: Date.now() });
+  res.json({ battle: await battleView(b, req.user), now: Date.now() });
+}));
+app.post("/api/battles", needCR, A(async (req, res) => {
+  const count = [5, 10, 15].includes(+req.body.count) ? +req.body.count : 10, secs = [15, 20, 30].includes(+req.body.secs) ? +req.body.secs : 20;
+  await q("UPDATE battles SET status='done' WHERE status IN ('lobby','live')");
+  const custom = await q("SELECT * FROM qotd_questions");
+  const pool = BANK.map((b) => ({ question: b[0], options: b[1], correct: b[2], explanation: b[3] }))
+    .concat(custom.map((c) => ({ question: c.question, options: JSON.parse(c.options), correct: c.correct, explanation: c.explanation })));
+  const picked = shuffle(pool).slice(0, count);
+  const r = await one("INSERT INTO battles(status,q_count,secs,questions,date,created_at) VALUES('lobby',$1,$2,$3,$4,$5) RETURNING id", [picked.length, secs, JSON.stringify(picked), today(), Date.now()]);
+  res.json({ id: r.id });
+}));
+app.post("/api/battles/:id/start", needCR, A(async (req, res) => {
+  const id = intId(req.params.id), r = id && await one("UPDATE battles SET status='live', started_at=$1 WHERE id=$2 AND status='lobby' RETURNING id", [Date.now() + BLEAD, id]);
+  if (!r) return res.status(409).json({ error: "This battle cannot be started" });
+  res.json({ ok: true });
+}));
+app.post("/api/battles/:id/end", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) { await q("UPDATE battles SET status='done' WHERE id=$1", [id]); statCache = null; } res.json({ ok: true }); }));
+app.post("/api/battles/:id/join", need, A(async (req, res) => {
+  if (req.user.role === "cr") return res.status(403).json({ error: "Students play, the CR hosts" });
+  const id = intId(req.params.id), b = id && await one("SELECT status FROM battles WHERE id=$1", [id]);
+  if (!b || b.status === "done") return res.status(409).json({ error: "This battle is over" });
+  await q("INSERT INTO battle_players(battle_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING", [id, req.user.id]);
+  res.json({ ok: true });
+}));
+app.post("/api/battles/:id/answer", need, A(async (req, res) => {
+  if (req.user.role === "cr") return res.status(403).json({ error: "Students play, the CR hosts" });
+  const id = intId(req.params.id), b = id && await one("SELECT * FROM battles WHERE id=$1", [id]), choice = parseInt(req.body.choice, 10), qi = parseInt(req.body.qi, 10);
+  if (!b || b.status !== "live") return res.status(409).json({ error: "No live question" });
+  const slot = b.secs * 1000 + BGAP, now = Date.now(), el = now - b.started_at, cur = Math.floor(el / slot);
+  const qEnd = b.started_at + cur * slot + b.secs * 1000;
+  if (el < 0 || cur !== qi || cur >= b.q_count || now > qEnd + 400) return res.status(409).json({ error: "Too late for this question" });
+  const Q = JSON.parse(b.questions)[qi];
+  if (!(choice >= 0 && choice < Q.options.length)) return res.status(400).json({ error: "Pick an answer" });
+  await q("INSERT INTO battle_players(battle_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING", [id, req.user.id]);
+  const ok = choice === Q.correct, left = Math.max(0, qEnd - now) / (b.secs * 1000), pts = ok ? 100 + Math.round(50 * left) : 0;
+  const ins = await q("INSERT INTO battle_answers(battle_id,user_id,qi,choice,correct,points,at) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING RETURNING 1 AS x", [id, req.user.id, qi, choice, ok, pts, now]);
+  if (!ins.length) return res.status(409).json({ error: "You already answered" });
+  await q("UPDATE battle_players SET score=score+$1, correct=correct+$2 WHERE battle_id=$3 AND user_id=$4", [pts, ok ? 1 : 0, id, req.user.id]);
   res.json({ ok: true });
 }));
 

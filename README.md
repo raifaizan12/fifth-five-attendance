@@ -31,6 +31,27 @@ node server.js
 - The CR can add more CR accounts in the Students tab.
 - Database data lives in Neon, so redeploys never erase it.
 
+## Version 6: game mode
+- **Game dashboard on Home (students):** big "Level 08" badge, XP, class rank, progress bar to the next level, the **next badge to unlock** (with progress), and **6 weekly challenges** (Show up, Perfect week, Daily thinker, Sharp mind, Battle ready, Get organized). Finished challenges pay bonus XP automatically. The week runs Monday to Sunday (Asia/Karachi).
+- **Live Class Battles (new "Class Battle" tab):** the CR opens a lobby (5/10/15 questions, 15/20/30 s each) and presses Start. Everyone gets the same question at the same moment with a countdown bar. Correct answers score 100 plus up to 50 speed points. After each question the correct answer and a live leaderboard are shown, then a podium at the end plus the class total score. Players earn XP (+10 for playing, +5 per correct, +30/20/10 podium). Questions come from the daily-quiz bank plus the CR's own questions.
+- 3 new badges (Battle Ready, Class Champion, Challenge Accepted). 15 badges in total.
+- CR can switch Live class battles on/off in Account.
+- Battles use short polling (every 1.5 s), so it works on Vercel without websockets.
+
+## Version 5: new sections
+All of these can be switched on/off for students in Account -> Student portal sections (except ID Card and Wrapped).
+
+- **Semester Wrapped** (students): Spotify-style story slides with attendance, best subject, longest streak, exam average, quiz results, what you got done, badges and your "persona". Open it from Home or the ID Card tab. Copy and share the summary.
+- **Digital Student ID Card**: photo (resized on the phone before upload), roll number, class identity, level and XP bar, earned badges, class rank. Print it. Plus a badge wall and a class XP leaderboard.
+- **XP, levels and 12 badges**: computed from real activity (attendance, daily questions, assignments, lists, exams, streaks, posts). Nothing to maintain.
+- **Daily Quiz (Question of the Day)**: 30 built-in MCQs (general knowledge + IT) rotate daily. CR can add own questions or schedule one for a date. One try per student per day, daily ranking (fastest correct first) and all-time leaders.
+- **Class Countdown**: live days/hours/minutes/seconds to midterms, finals, presentations, holidays and events. Next event also shows on Home. CR adds and removes events.
+- **Community**
+  - **Confession box**: students send anonymously. The author is never stored, so even the CR cannot see who wrote it. CR approves or rejects, students can heart approved ones.
+  - **Lost & Found**: post lost/found items with a photo and contact, WhatsApp button, mark resolved.
+  - **Marketplace**: sell, exchange or give away books and notes, with photo and price, mark sold.
+- Photos are stored in the database (resized to about 640px), so no extra storage service is needed.
+
 ## Version 4: what changed
 **Removed:** groups (tab, picker, leaderboard, filters). Students only need a name and roll number.
 
