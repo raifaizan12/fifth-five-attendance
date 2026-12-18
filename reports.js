@@ -1,7 +1,8 @@
 "use strict";
 // University-branded PDF and Excel reports. Every report is built once as a plain "doc" and rendered to either format.
-const PDFDocument = require("pdfkit");
-const ExcelJS = require("exceljs");
+// Loaded on first use so a problem in these libraries can never stop the portal (login etc.) from starting.
+const lazy = (name) => { let m; return () => (m = m || require(name)); };
+const getPdfkit = lazy("pdfkit"), getExcel = lazy("exceljs");
 
 const UNI = "The Islamia University of Bahawalpur", DEPT = "Department of Information Technology", PORTAL = "BS IT 5M (2024-28)";
 const BRAND = "#4a3fd8", INK = "#171a3d", RED = "#c0392b";
@@ -180,7 +181,7 @@ module.exports = function (d) {
 
   async function renderPdf(doc) {
     const landscape = doc.landscape || doc.sections.some((s) => s.table && s.table.head.length > 9);
-    const pd = new PDFDocument({ size: "A4", layout: landscape ? "landscape" : "portrait", margin: 36, bufferPages: true, info: { Title: S(doc.title), Author: PORTAL, Subject: UNI } });
+    const pd = new (getPdfkit())({ size: "A4", layout: landscape ? "landscape" : "portrait", margin: 36, bufferPages: true, info: { Title: S(doc.title), Author: PORTAL, Subject: UNI } });
     const chunks = [];
     pd.on("data", (c) => chunks.push(c));
     const done = new Promise((r) => pd.on("end", r));
@@ -272,7 +273,7 @@ module.exports = function (d) {
   }
 
   async function renderXlsx(doc) {
-    const wb = new ExcelJS.Workbook();
+    const wb = new (getExcel().Workbook)();
     wb.creator = PORTAL; wb.created = new Date();
     const used = new Set(), sheets = [];
     let n = 0;

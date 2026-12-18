@@ -166,6 +166,13 @@ function setCookie(req, res, id) {
   res.cookie("token", jwt.sign({ id }, JWT_SECRET, { expiresIn: "7d" }), { httpOnly: true, sameSite: "lax", secure: req.secure, maxAge: 7 * 864e5, path: "/" });
 }
 
+// Open this in the browser (/api/health) to see exactly what is wrong if the portal shows a server error.
+app.get("/api/health", async (req, res) => {
+  const out = { node: process.version, has_database_url: !!process.env.DATABASE_URL, has_admin_password: !!process.env.ADMIN_PASSWORD };
+  try { await init(); out.database = "ok"; if (configError) out.config = configError; } catch (e) { out.database = "FAILED: " + String(e.code || "") + " " + String(e.message).slice(0, 160); }
+  for (const m of ["pdfkit", "exceljs", "web-push"]) { try { require(m); out[m] = "ok"; } catch (e) { out[m] = "FAILED: " + String(e.code || e.message).slice(0, 100); } }
+  res.status(out.database === "ok" ? 200 : 500).json(out);
+});
 app.use("/api", A(async (req, res, next) => { await init(); next(); }));
 // CSRF defence: state-changing calls must carry a custom header
 app.use("/api", (req, res, next) => {
@@ -1194,6 +1201,6 @@ app.use(express.static(path.join(__dirname, "public"), { maxAge: "5m" }));
 app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") return res.status(400).json({ error: "Bad request" });
   console.error(err);
-  res.status(500).json({ error: "Server error. Check the database connection (DATABASE_URL)." });
+  res.status(500).json({ error: "Server error. Open /api/health on your site to see what is wrong.", code: err.code || undefined });
 });
 module.exports = app;

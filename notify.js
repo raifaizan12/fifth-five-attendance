@@ -1,6 +1,7 @@
 "use strict";
 // Notification centre: in-app inbox (read/unread, history) + Web Push to phones/browsers, even when the portal is closed.
-const webpush = require("web-push");
+let _wp = null;
+const wp = () => (_wp = _wp || require("web-push")); // lazy: never blocks startup
 
 module.exports = function (d) {
   const { q, one, today, clean, intId, A, need, needCR, settings, byRoll } = d;
@@ -19,11 +20,11 @@ module.exports = function (d) {
     };
     let keys = await read();
     if (!keys) {
-      const k = webpush.generateVAPIDKeys();
+      const k = wp().generateVAPIDKeys();
       await q("INSERT INTO settings(key,value) VALUES('vapid_pub',$1),('vapid_priv',$2) ON CONFLICT(key) DO NOTHING", [k.publicKey, k.privateKey]);
       keys = await read();
     }
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:portal@example.com", keys.publicKey, keys.privateKey);
+    wp().setVapidDetails(process.env.VAPID_SUBJECT || "mailto:portal@example.com", keys.publicKey, keys.privateKey);
     vap = keys;
     return vap;
   }
@@ -31,7 +32,7 @@ module.exports = function (d) {
   async function deliver(subs, payload) {
     if (!subs.length) return { sent: 0, failed: 0 };
     await vapid();
-    const send = sender || ((sub, body) => webpush.sendNotification(sub, body, { TTL: 86400, urgency: "high" }));
+    const send = sender || ((sub, body) => wp().sendNotification(sub, body, { TTL: 86400, urgency: "high" }));
     let sent = 0, failed = 0;
     const dead = [];
     await Promise.race([

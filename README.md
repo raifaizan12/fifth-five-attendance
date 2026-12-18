@@ -31,6 +31,12 @@ node server.js
 - The CR can add more CR accounts in the Students tab.
 - Database data lives in Neon, so redeploys never erase it.
 
+## Troubleshooting (server error / 500)
+Open `https://YOUR-SITE/api/health` in the browser. It shows the Node version, whether `DATABASE_URL` and `ADMIN_PASSWORD` are set, whether the database connects, and whether the PDF / Excel / push libraries load. Send that text to whoever is helping you.
+- `has_database_url: false` -> add `DATABASE_URL` in Vercel -> Settings -> Environment Variables, then Redeploy.
+- `database: FAILED ...` -> the Neon connection string is wrong or the Neon project is paused.
+- Use Node 22.x (Vercel -> Settings -> General -> Node.js Version). `package.json` already asks for 22.x.
+
 ## Version 7: notification centre, WhatsApp, push, reports
 **Notification centre (new "Notifications" tab + bell in the top bar)**
 - Automatic alerts: new assignment, new list, exam announced, result announced (once per exam), attendance uploaded, attendance open (self-marking), upcoming deadlines (due today / tomorrow, only for students who have not finished), attendance shortage, presentation and exam reminders, important CR announcements.
