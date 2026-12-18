@@ -92,6 +92,10 @@ CREATE TABLE IF NOT EXISTS battles(id SERIAL PRIMARY KEY, status TEXT NOT NULL D
 CREATE TABLE IF NOT EXISTS battle_players(battle_id INT NOT NULL REFERENCES battles(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, score INT NOT NULL DEFAULT 0, correct INT NOT NULL DEFAULT 0, PRIMARY KEY(battle_id,user_id));
 CREATE TABLE IF NOT EXISTS battle_answers(battle_id INT NOT NULL REFERENCES battles(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, qi INT NOT NULL, choice INT NOT NULL, correct BOOLEAN NOT NULL, points INT NOT NULL, at DOUBLE PRECISION NOT NULL, PRIMARY KEY(battle_id,user_id,qi));
 CREATE TABLE IF NOT EXISTS challenge_claims(user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, week TEXT NOT NULL, ckey TEXT NOT NULL, xp INT NOT NULL, PRIMARY KEY(user_id,week,ckey));
+CREATE TABLE IF NOT EXISTS notifications(id SERIAL PRIMARY KEY, kind TEXT NOT NULL DEFAULT 'general', title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', tab TEXT NOT NULL DEFAULT '', target_user INT REFERENCES users(id) ON DELETE CASCADE, important BOOLEAN NOT NULL DEFAULT false, nkey TEXT UNIQUE, created_by INT, created_at DOUBLE PRECISION NOT NULL);
+CREATE INDEX IF NOT EXISTS notifications_target_idx ON notifications(target_user, id DESC);
+CREATE TABLE IF NOT EXISTS notif_reads(user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, notif_id INT NOT NULL REFERENCES notifications(id) ON DELETE CASCADE, PRIMARY KEY(user_id,notif_id));
+CREATE TABLE IF NOT EXISTS push_subs(id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at DOUBLE PRECISION NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS throttle(key TEXT PRIMARY KEY, n INT NOT NULL, t DOUBLE PRECISION NOT NULL);
 `;
@@ -133,7 +137,7 @@ async function settings() {
   const rows = await q("SELECT key,value FROM settings");
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   const mp = parseInt(m.min_pct, 10);
-  return { maint: m.maint === "1", message: m.message || DEFAULT_MSG, min_pct: mp >= 1 && mp <= 100 ? mp : 75, features: Object.fromEntries(FEATURES.map((f) => [f, m["feat_" + f] !== "0"])) };
+  return { wa_link: m.wa_link || "", maint: m.maint === "1", message: m.message || DEFAULT_MSG, min_pct: mp >= 1 && mp <= 100 ? mp : 75, features: Object.fromEntries(FEATURES.map((f) => [f, m["feat_" + f] !== "0"])) };
 }
 const putSet = (k, v) => q("INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [k, String(v)]);
 
@@ -237,6 +241,11 @@ app.get("/api/settings", A(async (req, res) => res.json(await settings())));
 app.put("/api/settings", needCR, A(async (req, res) => {
   if (req.body.maint !== undefined) await putSet("maint", req.body.maint ? "1" : "0");
   if (req.body.message !== undefined) await putSet("message", clean(req.body.message, 300) || DEFAULT_MSG);
+  if (req.body.wa_link !== undefined) {
+    const w = String(req.body.wa_link || "").trim();
+    if (w && !/^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com\/channel)\/[A-Za-z0-9_\/.?=&-]{3,120}$/.test(w)) return res.status(400).json({ error: "Paste the WhatsApp group invite link (it starts with https://chat.whatsapp.com/)" });
+    await putSet("wa_link", w);
+  }
   if (req.body.min_pct !== undefined) { const n = parseInt(req.body.min_pct, 10); if (!(n >= 1 && n <= 100)) return res.status(400).json({ error: "Minimum attendance must be between 1 and 100" }); await putSet("min_pct", n); }
   if (req.body.features && typeof req.body.features === "object") for (const f of FEATURES) if (typeof req.body.features[f] === "boolean") await putSet("feat_" + f, req.body.features[f] ? "1" : "0");
   res.json(await settings());
@@ -272,6 +281,7 @@ app.post("/api/announcements", needCR, A(async (req, res) => {
   const title = clean(req.body.title, 120);
   if (!title) return res.status(400).json({ error: "Add a title" });
   const r = await one("INSERT INTO announcements(title,body,created_at) VALUES($1,$2,$3) RETURNING id", [title, clean(req.body.body, 2000), Date.now()]);
+  await notify({ kind: "announcement", title: "Announcement: " + title, body: clean(req.body.body, 200), tab: "Home", important: true, by: req.user.id });
   res.json({ id: r.id });
 }));
 app.delete("/api/announcements/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM announcements WHERE id=$1", [id]); res.json({ ok: true }); }));
@@ -290,6 +300,7 @@ app.post("/api/assignments", needCR, A(async (req, res) => {
   if (!title) return res.status(400).json({ error: "Add a title" });
   if (due && !validDate(due)) return res.status(400).json({ error: "Invalid due date" });
   const r = await one("INSERT INTO assignments(title,subject,due,created_at) VALUES($1,$2,$3,$4) RETURNING id", [title, clean(req.body.subject, 60), due, Date.now()]);
+  await notify({ kind: "assignment", title: "New assignment: " + title, body: (clean(req.body.subject, 60) ? clean(req.body.subject, 60) + " · " : "") + (due ? "Due " + due : "No due date"), tab: "Assignments", by: req.user.id });
   res.json({ id: r.id });
 }));
 app.delete("/api/assignments/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM assignments WHERE id=$1", [id]); res.json({ ok: true }); }));
@@ -382,6 +393,7 @@ app.put("/api/attendance", needCR, A(async (req, res) => {
     SELECT $1, $2, x.uid, x.st FROM unnest($3::int[], $4::text[]) AS x(uid,st) JOIN users u ON u.id=x.uid AND u.role='student'
     ON CONFLICT(date,subject_id,user_id) DO UPDATE SET status=excluded.status`, [date, sid, ups.map((u) => u[0]), ups.map((u) => u[1])]);
   if (dels.length) await q("DELETE FROM attendance WHERE date=$1 AND subject_id=$2 AND user_id = ANY($3::int[])", [date, sid, dels]);
+  if (ups.length) { const sb = await one("SELECT name FROM subjects WHERE id=$1", [sid]); await notify({ kind: "attendance", title: "Attendance uploaded: " + sb.name, body: date + " · open the portal to check your attendance", tab: "Attendance", key: "attgen|" + date + "|" + sid, by: req.user.id }); }
   res.json({ ok: true });
 }));
 // Marks every student with an approved leave on this date as "on leave" (E), unless they were already marked present or late.
@@ -505,6 +517,7 @@ app.post("/api/exams", needCR, A(async (req, res) => {
   if (!validDate(date)) return res.status(400).json({ error: "Choose the exam date" });
   if (!(max > 0 && max <= 1000)) return res.status(400).json({ error: "Total marks must be between 1 and 1000" });
   const r = await one("INSERT INTO exams(title,subject_id,date,max_marks,created_at) VALUES($1,$2,$3,$4,$5) RETURNING id", [title, await optSubject(req.body.subject_id), date, max, Date.now()]);
+  await notify({ kind: "exam", title: "Exam announced: " + title, body: "Date " + date + " · out of " + max + " marks", tab: "Exams", important: true, by: req.user.id });
   res.json({ id: r.id });
 }));
 app.delete("/api/exams/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM exams WHERE id=$1", [id]); res.json({ ok: true }); }));
@@ -531,6 +544,7 @@ app.put("/api/exams/:id/marks", needCR, A(async (req, res) => {
   if (ups.length) await q(`INSERT INTO marks(exam_id,user_id,score) SELECT $1, x.uid, x.sc FROM unnest($2::int[], $3::float8[]) AS x(uid,sc)
     JOIN users u ON u.id=x.uid AND u.role='student' ON CONFLICT(exam_id,user_id) DO UPDATE SET score=excluded.score`, [id, ups.map((u) => u[0]), ups.map((u) => u[1])]);
   if (dels.length) await q("DELETE FROM marks WHERE exam_id=$1 AND user_id = ANY($2::int[])", [id, dels]);
+  if (ups.length) { const ex = await one("SELECT title FROM exams WHERE id=$1", [id]); await notify({ kind: "result", title: "Result announced: " + ex.title, body: "Open Exams to see your marks.", tab: "Exams", important: true, key: "result|" + id, by: req.user.id }); }
   res.json({ ok: true });
 }));
 
@@ -602,6 +616,8 @@ app.post("/api/attendance/open", needCR, A(async (req, res) => {
   await q("UPDATE open_sessions SET closed=true WHERE subject_id=$1 AND date=$2 AND NOT closed", [sid, date]);
   const now = Date.now();
   const r = await one("INSERT INTO open_sessions(subject_id,date,code,opened_at,closes_at,late_after) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,code", [sid, date, newCode(), now, now + mins * 60000, late]);
+  const sbn = await one("SELECT name FROM subjects WHERE id=$1", [sid]);
+  await notify({ kind: "attendance_open", title: "Attendance is open: " + sbn.name, body: "Enter the class code in the portal now to mark yourself present (open for " + mins + " min).", tab: "Attendance", important: true, key: "open|" + r.id, by: req.user.id });
   res.json({ id: r.id, code: r.code });
 }));
 app.get("/api/attendance/open", need, A(async (req, res) => {
@@ -695,6 +711,7 @@ app.post("/api/lists", needCR, A(async (req, res) => {
   if (!f.title) return res.status(400).json({ error: "Give the list a title" });
   if (f.kind === "marks" && !(f.max > 0 && f.max <= 1000)) return res.status(400).json({ error: "Total marks must be between 1 and 1000" });
   const r = await one("INSERT INTO custom_lists(title,description,kind,max_marks,due,self_mark,created_at) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id", [f.title, f.description, f.kind, f.max, f.due, f.self, Date.now()]);
+  if (f.kind !== "marks") await notify({ kind: "list", title: "New list: " + f.title, body: f.due ? "Due " + f.due : f.description, tab: "Lists", by: req.user.id });
   const ids = Array.isArray(req.body.members) ? req.body.members.map(intId).filter(Boolean) : null;
   await q(`INSERT INTO custom_list_items(list_id,user_id,updated_at) SELECT $1,u.id,$2 FROM users u WHERE u.role='student' ${ids ? "AND u.id = ANY($3::int[])" : ""} ON CONFLICT DO NOTHING`, ids ? [r.id, Date.now(), ids] : [r.id, Date.now()]);
   res.json({ id: r.id });
@@ -960,7 +977,9 @@ app.post("/api/events", needCR, A(async (req, res) => {
   if (!title) return res.status(400).json({ error: "Add a title" });
   if (!validDate(date)) return res.status(400).json({ error: "Choose a date" });
   if (time && !validTime(time)) return res.status(400).json({ error: "Invalid time" });
-  const r = await one("INSERT INTO events(title,kind,date,time,created_at) VALUES($1,$2,$3,$4,$5) RETURNING id", [title, EVENT_KINDS.includes(req.body.kind) ? req.body.kind : "Event", date, time, Date.now()]);
+  const ek = EVENT_KINDS.includes(req.body.kind) ? req.body.kind : "Event";
+  const r = await one("INSERT INTO events(title,kind,date,time,created_at) VALUES($1,$2,$3,$4,$5) RETURNING id", [title, ek, date, time, Date.now()]);
+  await notify({ kind: ek === "Presentation" ? "presentation" : ["Midterm", "Final", "Quiz"].includes(ek) ? "exam" : "general", title: ek + " scheduled: " + title, body: date + (time ? " at " + time : ""), tab: "Countdown", important: ek !== "Event" && ek !== "Holiday", by: req.user.id });
   res.json({ id: r.id });
 }));
 app.delete("/api/events/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM events WHERE id=$1", [id]); res.json({ ok: true }); }));
@@ -1162,6 +1181,13 @@ app.post("/api/battles/:id/answer", need, A(async (req, res) => {
   await q("UPDATE battle_players SET score=score+$1, correct=correct+$2 WHERE battle_id=$3 AND user_id=$4", [pts, ok ? 1 : 0, id, req.user.id]);
   res.json({ ok: true });
 }));
+
+// ---------- v7: notification centre + report downloads ----------
+const NT = require("./notify")({ q, one, today, clean, intId, A, need, needCR, settings, byRoll });
+const notify = NT.notify;
+NT.register(app);
+require("./reports")({ q, one, today, intId, validDate, byRoll, settings, A, need }).register(app);
+app.NT = NT;
 
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
 app.use(express.static(path.join(__dirname, "public"), { maxAge: "5m" }));

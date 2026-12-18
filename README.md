@@ -31,6 +31,29 @@ node server.js
 - The CR can add more CR accounts in the Students tab.
 - Database data lives in Neon, so redeploys never erase it.
 
+## Version 7: notification centre, WhatsApp, push, reports
+**Notification centre (new "Notifications" tab + bell in the top bar)**
+- Automatic alerts: new assignment, new list, exam announced, result announced (once per exam), attendance uploaded, attendance open (self-marking), upcoming deadlines (due today / tomorrow, only for students who have not finished), attendance shortage, presentation and exam reminders, important CR announcements.
+- CR composer: Class cancelled, Exam, Presentation, Result, Important, General. Class cancelled and Important alerts stay on screen until dismissed.
+- Read / unread status, "Mark all read", filter (All / Unread), full history with "Load more". The unread count also appears on the app icon where the phone supports it.
+- Attendance: saving marks sends one "Attendance uploaded" alert per session (no spam on every tap). "Notify class" sends each student a personal message (Present / Late / Absent / shortage).
+- Daily job (`/api/cron/daily`, set in `vercel.json`, 03:00 UTC) creates deadline and reminder alerts even if nobody opens the portal.
+
+**Push notifications (work when the portal is closed)**
+- Each student taps "Turn on notifications" once (Notifications tab). Android Chrome/Edge: works with the browser closed. iPhone: Add to Home Screen first (iOS 16.4+), then open from the icon and turn notifications on.
+- No setup needed: VAPID keys are generated automatically and stored in the database. Optional: set `VAPID_SUBJECT=mailto:your-email` in Vercel (recommended for iPhone).
+- Optional: set `CRON_SECRET` in Vercel to protect the daily job.
+- Browsers never allow "forced" notifications: a student must allow them once. The CR sees how many students have them on.
+
+**WhatsApp group**
+- CR pastes the group invite link in Account. Students get a "Join class WhatsApp group" card on Home and in Notifications.
+- Every alert has a "Share to WhatsApp" button (and "Absentees" / "Defaulters" lists). WhatsApp does not let any website post into a group by itself, so the CR taps Send once.
+
+**Download centre (Reports tab)**
+- University-branded **PDF** and **Excel** reports: Attendance (any subject, any date range), Monthly attendance, Individual student, Subject-wise, Assignment completion, Examination results (all or one exam), Class performance (charts), Custom list.
+- Students can download their own report from the Attendance tab (CR can download any student).
+- Print-ready: every PDF has the letterhead (The Islamia University of Bahawalpur / Department of Information Technology / BS IT 5M (2024-28)), page numbers and a footer. The on-screen Print button still works too.
+
 ## Version 6: game mode
 - **Game dashboard on Home (students):** big "Level 08" badge, XP, class rank, progress bar to the next level, the **next badge to unlock** (with progress), and **6 weekly challenges** (Show up, Perfect week, Daily thinker, Sharp mind, Battle ready, Get organized). Finished challenges pay bonus XP automatically. The week runs Monday to Sunday (Asia/Karachi).
 - **Live Class Battles (new "Class Battle" tab):** the CR opens a lobby (5/10/15 questions, 15/20/30 s each) and presses Start. Everyone gets the same question at the same moment with a countdown bar. Correct answers score 100 plus up to 50 speed points. After each question the correct answer and a live leaderboard are shown, then a podium at the end plus the class total score. Players earn XP (+10 for playing, +5 per correct, +30/20/10 podium). Questions come from the daily-quiz bank plus the CR's own questions.
