@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171a3d">
+<meta name="theme-color" content="#122c3e">
 <script>try{var p=localStorage.getItem("cp_theme");document.documentElement.setAttribute("data-theme",p==="dark"||(p!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")}catch(e){}</script>
 <title>BS IT 5M (2024-28) Portal</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -415,6 +415,7 @@ button.rslot{cursor:pointer}button.rslot:hover{border-color:var(--brand)}
 table.heat{min-width:0}.hc{display:inline-block;min-width:46px;text-align:center;padding:3px 8px;border-radius:8px;font-weight:800;font-size:12.5px}
 .hc.g{background:var(--present-soft);color:var(--present)}.hc.a{background:var(--late-soft);color:var(--late)}.hc.r{background:var(--absent-soft);color:var(--absent)}.hc.n{color:var(--muted)}
 </style>
+<link rel="stylesheet" href="/refresh.css">
 </head>
 <body>
 <div class="shell guest" id="shell">
@@ -428,6 +429,7 @@ table.heat{min-width:0}.hc{display:inline-block;min-width:46px;text-align:center
 <div class="sheet" id="sheet" data-act="closesheet"></div>
 <div id="toast" role="status"></div>
 <script src="/classroom.js"></script>
+<script src="/plus.js"></script>
 <script>
 var me=null,cfg={maint:false,message:"",min_pct:75,features:{}},tab="Home",adate=today(),mode="login",seq=0,asub=null,asearch="",
 rfrom=today().slice(0,8)+"01",rto=today(),rsub="",rview="summary",ronly=false,lastRep=null,lastAtt=null,lastSess=[],lastStu=null,ssearch="",ssort="roll",showAdd=false,
@@ -465,7 +467,7 @@ try{themePref=localStorage.getItem("cp_theme")||"auto"}catch(e){}
 function effTheme(){return themePref==="auto"?(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):themePref}
 function applyTheme(){
   var t=effTheme();document.documentElement.setAttribute("data-theme",t);
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#0d0f1f":"#171a3d";
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#102331":"#122c3e";
 }
 function setTheme(p){themePref=p;try{localStorage.setItem("cp_theme",p)}catch(e){}applyTheme()}
 if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(themePref==="auto")applyTheme()})}catch(e){}
@@ -544,8 +546,8 @@ function calcText(c){if(!c)return"";if(c.ok)return c.n>0?"You can miss "+c.n+" m
 
 /* ---------- letterhead, brand, copy ---------- */
 var UNI="The Islamia University of Bahawalpur",DEPT="Department of Information Technology",PORTAL="BS IT 5M (2024-28)";
-function lhead(title,sub){return `<div class="lhead"><div class="crest">${ic("cap",26)}</div><h1>${UNI}</h1><h2>${DEPT}</h2><h3>${PORTAL}</h3>${title?`<div class="rt">${esc(title)}</div>`:""}${sub?`<div class="rs">${esc(sub)}</div>`:""}</div>`}
-function brandHtml(sz){return `<span class="logo">${ic("cap",sz||22)}</span><span class="bn">BS IT 5M<small>(2024-28)</small></span>`}
+function lhead(title,sub){return `<div class="lhead"><div class="crest">${portalLogo(26)}</div><h1>${UNI}</h1><h2>${DEPT}</h2><h3>${PORTAL}</h3>${title?`<div class="rt">${esc(title)}</div>`:""}${sub?`<div class="rs">${esc(sub)}</div>`:""}</div>`}
+function brandHtml(sz){return `<span class="logo">${portalLogo(sz||22)}</span><span class="bn">BS IT 5M<small>(2024-28)</small></span>`}
 function hhmm(ms){return new Date(ms).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
 function copyText(t){
   var done=function(){toast("Copied. Paste it in WhatsApp")};
@@ -586,7 +588,7 @@ function authView(){
   var su=mode==="signup";
   return `<div class="auth"><div class="auth-art"><div class="brand">${brandHtml()}</div>
   <div><div class="uni">${UNI}</div><h2>${DEPT}</h2><p>${PORTAL} class portal: attendance, lists, assignments, timetable and marks in one place.</p></div>
-  <div class="pts"><div>${ic("check",18)}Mark your own attendance with the class code</div><div>${ic("list",18)}Submission lists made by your CR</div><div>${ic("chart",18)}Clear reports you can download or print</div></div></div>
+  <div class="pts"><div>${ic("check",18)}Mark attendance with the class code and classroom GPS</div><div>${ic("list",18)}Submission lists made by your CR</div><div>${ic("chart",18)}Clear reports you can download or print</div></div></div>
   <div class="auth-form"><div class="auth-box fade"><div class="brand mini-brand" style="color:var(--ink)">${brandHtml()}</div>
   <h1>${su?"Create your account":"Welcome back"}</h1><p class="meta">${su?"Use the class code from your CR.":"Log in as a student or as the CR."}</p>
   <div class="sw"><button class="${su?"":"on"}" data-act="mode" data-m="login">Log in</button><button class="${su?"on":""}" data-act="mode" data-m="signup">Sign up</button></div>
@@ -602,8 +604,8 @@ function selfCards(items){
   if(!items||!items.length)return"";
   return items.map(function(x){
     if(x.mine==="P"||x.mine==="L"||x.mine==="E")return `<div class="card self ok fade"><div class="row nw"><div class="selfic">${ic("check",22)}</div><div class="grow"><h3>${esc(x.subject)}</h3><span class="meta">${x.mine==="E"?"You are on approved leave":"Your attendance is marked"}</span></div>${sTag(x.mine)}</div></div>`;
-    var md=x.mode||"code",hint=md==="code"?"Enter the code shown in class.":md==="geo"?"Be inside the classroom"+(x.geo_label?" ("+esc(x.geo_label)+")":"")+" and tap the button. Allow location when your phone asks.":"Be inside the classroom and enter the code shown in class. Allow location when your phone asks.";
-    return `<div class="card self fade"><div class="live"><i></i>Attendance is open${md!=="code"?` · location check`:""}</div><h3 style="margin-top:6px">${esc(x.subject)}</h3><span class="meta">Open until ${hhmm(x.closes_at)}. ${hint}</span>
+    var md="both",hint=md==="code"?"Enter the code shown in class.":md==="geo"?"Be inside the classroom"+(x.geo_label?" ("+esc(x.geo_label)+")":"")+" and tap the button. Allow location when your phone asks.":"Be inside the classroom and enter the code shown in class. Allow location when your phone asks.";
+    return `<div class="card self fade"><div class="live"><i></i>Attendance is open${md!=="code"?` · location check`:""}</div><h3 style="margin-top:6px">${esc(x.subject)}</h3><span class="meta">Open until ${hhmm(x.closes_at)} · <b data-att-end="${x.closes_at}">--:--</b> left. ${hint} <br>Location: ${esc(x.geo_label||"Classroom")} · ${x.geo_radius} m radius.</span>
     <div class="codein">${md==="geo"?"":`<input class="field code" id="sc${x.id}" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="0000" autocomplete="off" aria-label="Class code">`}<button class="btn" data-act="selfmark" data-id="${x.id}" data-mode="${md}">${ic(md==="code"?"check":"pin",18)}Mark me present</button></div></div>`;
   }).join("");
 }
@@ -637,6 +639,7 @@ async function home(){
   var h=`<div class="hero"><div><h2>${hi}, ${first}</h2><p>${dt}</p><span class="gchip" style="--h:250">${PORTAL}</span></div>`+
     (cr?`<div class="fl" style="margin:0"><button class="btn" data-act="tab" data-t="Attendance">${ic("check",18)}Take attendance</button>${pend?`<button class="btn" data-act="tab" data-t="Leave">${pend} leave request${pend>1?"s":""}</button>`:""}</div>`
        :`<div style="display:flex;align-items:center;gap:14px"><div style="text-align:right"><b style="font-size:13px;opacity:.85;font-weight:600">My attendance</b></div>${ring(s.pct,92)}</div>`)+`</div>`;
+  h+=`<div class="card row"><div><h3>Portal Plus</h3><p class="meta">Attendance receipts, correction requests, polls and the private planner</p></div><button class="btn ghost sm" data-act="tab" data-t="Plus">Open workspace ${ic("chevr",16)}</button></div>`;
   if(cr){
     var risk=x?x.items.filter(function(z){return z.pct!==null&&z.pct<MIN()}).sort(function(a,b){return a.pct-b.pct}):[];
     var openL=ls?ls.filter(function(z){return z.members&&z.done<z.members}).length:0;
@@ -723,13 +726,17 @@ function markBtns(s,cur){
   return `<div class="seg">${["P","L","A","E"].map(function(v){return `<button data-act="mark" data-sid="${s.id}" data-v="${v}" class="${cur===v?"on-"+v:""}" aria-pressed="${cur===v}" title="${L[v][0]}"><span class="l">${L[v][0]}</span><span class="s">${L[v][1]}</span></button>`}).join("")}<button class="x" data-act="clr" data-sid="${s.id}" title="Clear this mark" aria-label="Clear mark">${ic("x",14)}</button></div>`;
 }
 function liveCard(){
-  var o=(openS||[]).filter(function(x){return x.subject_id===asub&&x.state==="open"})[0];
-  if(o)return `<div class="card live-card fade"><div class="row"><div><div class="live"><i></i>Self-marking is open</div><div class="meta" style="margin-top:4px">${o.mode==="geo"?"Students tap the button inside the classroom. No code needed.":o.mode==="both"?"Show this code on the board. Students enter it and must also be inside the classroom.":"Show this code on the board. Students enter it on their phones."}</div></div><div class="codebig">${esc(o.code)}</div></div>
-    <div class="row" style="margin-top:12px"><span class="meta" style="font-weight:700">${o.marked} of ${o.total} students marked · closes ${hhmm(o.closes_at)}${o.late_after?` · late after ${o.late_after} min`:""}</span><div class="seg"><button data-act="closeopen" data-id="${o.id}" data-abs="0">Close</button><button class="danger" data-act="closeopen" data-id="${o.id}" data-abs="1">Close and mark the rest absent</button></div></div>
-    <div class="bar" style="margin-top:12px"><i style="width:${o.total?Math.round(o.marked/o.total*100):0}%;background:var(--present)"></i></div></div>`;
+  var o=(openS||[]).find(function(x){return String(x.subject_id)===String(asub)&&x.state==="open"&&x.date===adate});
+  if(o)return `<div class="card geo-control fade"><div class="row"><div><span class="secure-badge">${ic("pin",16)} Code + location required</span><h3 style="margin-top:10px">Live attendance</h3><p class="meta">${esc(o.geo_label||"Classroom")} · locked radius ${o.geo_radius} m</p></div><div class="codebig">${esc(o.code)}</div></div>
+  <div class="session-status"><div class="session-stat"><span>Time remaining</span><b data-att-end="${o.closes_at}">${timeLeft(o.closes_at)}</b></div><div class="session-stat"><span>GPS verified</span><b>${o.verified}</b></div><div class="session-stat"><span>Marked P / L</span><b>${o.marked} / ${o.total}</b></div></div>
+  <div class="bar"><i style="width:${o.total?Math.round(o.marked/o.total*100):0}%;background:var(--present)"></i></div>
+  <div class="fl"><button class="btn ghost sm" data-act="plus-rotate" data-id="${o.id}">Rotate code</button><button class="btn ghost sm" data-act="plus-extend" data-id="${o.id}">+5 minutes</button><button class="btn ghost sm" data-act="plus-roster" data-id="${o.id}">Verified roster</button></div><div class="fl"><button class="btn ghost sm" data-act="closeopen" data-id="${o.id}" data-abs="0">Close session</button><button class="btn sm" data-act="closeopen" data-id="${o.id}" data-abs="1">Close & mark remaining absent</button></div></div>`;
   if(adate!==today())return "";
-  return `<div class="card"><div class="row"><div><h3>${ic("radio",18)} Let students mark themselves</h3><div class="meta">Start a session, show the code in class. Only students who enter it are marked.${cfg.geo&&cfg.geo.set?"":" Tip: set the class location in Account to also check that students are really in the room."}</div></div></div>
-    <div class="inl" style="margin-top:6px"><div><label class="lbl" for="om">Open for</label><select class="field" id="om"><option value="10">10 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></div><div><label class="lbl" for="ol">Mark late after</label><select class="field" id="ol"><option value="0">Never (all present)</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option></select></div>${cfg.geo&&cfg.geo.set?`<div><label class="lbl" for="omode">Check</label><select class="field" id="omode"><option value="code">Code only</option><option value="both">Code + location</option><option value="geo">Location only</option></select></div>`:""}<button class="btn" data-act="startopen">${ic("radio",18)}Open for students</button></div></div>`;
+  return `<div class="card geo-control"><div class="row"><div><h3>Open secure self-attendance</h3><p class="meta">Students must enter your four-digit code and be within the location you set. Both checks are required.</p></div><span class="secure-badge">${ic("pin",16)} GPS locked</span></div>
+  <div class="grid2"><div><label class="lbl" for="osource">Location source</label><select class="field" id="osource"><option value="live">Use my current GPS</option>${cfg.geo&&cfg.geo.set?'<option value="saved">Saved classroom ('+esc(cfg.geo.label||"Class location")+')</option>':""}</select></div><div><label class="lbl" for="oradius">Allowed radius</label><select class="field" id="oradius">${[30,50,75,100,150,200,300].map(n=>'<option value="'+n+'"'+(n===100?' selected':'')+'>'+n+' metres</option>').join("")}</select></div></div>
+  <label class="lbl" for="olabel">Classroom / location name (optional)</label><input class="field" id="olabel" maxlength="60" placeholder="e.g. IT Block · Room 12">
+  <div class="grid2"><div><label class="lbl" for="om">Session duration</label><select class="field" id="om"><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></div><div><label class="lbl" for="ol">Mark late after</label><select class="field" id="ol"><option value="0">Never</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option></select></div></div>
+  <button class="btn" data-act="startopen">${ic("pin",18)} Capture location & open</button><p class="meta" style="margin-top:10px">Stand inside the classroom. The location stays fixed until you close this session. Manual attendance remains available for GPS problems.</p></div>`;
 }
 function attView(){
   var d=lastAtt,onl=d.on_leave||{},q=asearch.toLowerCase(),h="";
@@ -969,6 +976,7 @@ async function report(){
   var T=all.reduce(function(a,s){a.p+=s.total.p;a.l+=s.total.l;a.a+=s.total.a;a.e+=s.total.e;return a},{p:0,l:0,a:0,e:0}),avg=(T.p+T.l+T.a)?Math.round((T.p+T.l)/(T.p+T.l+T.a)*100):null;
   var held=r.subjects.reduce(function(a,x){return a+x.classes},0);
   h+=`<div class="tiles">${tile("users","Students",all.length)}${tile("trend","Average attendance",avg===null?"–":avg+"%",avg===null?"":avg>=r.min_pct?"good":"bad")}${tile("alert","Below "+r.min_pct+"%",below,below?"bad":"good")}${tile("leaf","Leave marks",T.e,"leave")}${tile("cal","Classes held",held)}</div>`;
+  h+=`<div class="gg">${statusMix(T)}${trendChart(r.trend||[],r.min_pct)}</div>`;
   if(!all.length)return h+empty("users","No students yet");
   if(r.subjects.length){
     var dist=[["95-100%",95,101],["85-94%",85,95],["75-84%",75,85],["65-74%",65,75],["50-64%",50,65],["Below 50%",-1,50]].map(function(b){return{label:b[0],value:all.filter(function(s){return s.total.pct!==null&&s.total.pct>=b[1]&&s.total.pct<b[2]}).length}});
@@ -1020,6 +1028,7 @@ async function account(){
   h+=`<div class="card"><h3 style="margin-bottom:8px">My details</h3><label class="lbl" for="pn">Name</label><input class="field" id="pn" value="${esc(me.name)}">${cr?"":`<label class="lbl" for="pr">Roll number</label><input class="field" id="pr" value="${esc(me.roll)}">`}<button class="btn" data-act="saveprof">Save details</button></div>`;
   if(cr){
     cfg=s;
+    h+=logoCard();
     h+=CLASSROOM.geoCard(geo);
     h+=`<div class="card"><h3>${ic("whatsapp",18)} Class WhatsApp group</h3><div class="meta" style="margin:4px 0 10px">Paste your group’s invite link. Students get a “Join group” button, and you can share any alert or announcement to the group with one tap. (WhatsApp does not let websites post into a group automatically, so you press send in WhatsApp.)</div><div class="row nw"><input class="field" id="wal" value="${esc(s.wa_link||"")}" placeholder="https://chat.whatsapp.com/…" style="margin:0"><button class="btn ghost sm" data-act="savewa">Save</button></div></div><div class="card"><h3>Attendance rules</h3><div class="meta" style="margin-bottom:10px">Students below this percentage are flagged everywhere, and get “attend the next N classes” advice.</div><div class="row nw"><input class="field" id="minp" type="number" min="1" max="100" value="${s.min_pct}" style="margin:0;max-width:120px"><span class="meta">% minimum attendance</span><button class="btn ghost sm" data-act="savemin" style="margin-left:auto">Save</button></div></div>`;
     h+=`<div class="card"><div class="row"><div><h3>Maintenance mode</h3><div class="meta">${s.maint?"On: students see a maintenance screen":"Off: portal is live"}</div></div><button class="tog${s.maint?" on":""}" data-act="maint" role="switch" aria-checked="${s.maint}" aria-label="Maintenance mode"></button></div><label class="lbl" style="margin-top:14px" for="mm">Message shown to students</label><textarea class="field" id="mm" rows="3">${esc(s.message)}</textarea><button class="btn ghost" data-act="savemsg">Save message</button></div>`;
@@ -1407,7 +1416,7 @@ function exportCard(ctx){
   if(t==="exams")f+=sel("xe","Exam",ctx.exams.map(function(e){return[e.id,e.title+" ("+e.date+")"]}),xexam,"All exams");
   if(t==="list")f+=sel("xl","List",ctx.lists.map(function(l){return[l.id,l.title]}),xlist||(ctx.lists[0]&&ctx.lists[0].id));
   if(t==="attendance"||t==="subject"||t==="student"||t==="performance")f+=`<div><label class="lbl" for="xf">From</label><input class="field" type="date" id="xf" value="${xfrom||(t==="student"||t==="performance"?"":rfrom)}" max="${today()}"></div><div><label class="lbl" for="xto">To</label><input class="field" type="date" id="xto" value="${xto||rto}" max="${today()}"></div>`;
-  return `<div class="card" id="xcard"><h3 style="margin-bottom:4px">${ic("down",18)} Download centre</h3><div class="meta" style="margin-bottom:10px">University-branded reports, ready to print or share. PDF for printing, Excel for editing.</div>
+  return `<div class="card report-studio" id="xcard"><h3 style="margin-bottom:4px">${ic("down",18)} Download centre</h3><div class="meta" style="margin-bottom:10px">University-branded reports, ready to print or share. PDF for printing, Excel for editing.</div>
   <div class="inl">${sel("xt","Report",XT,t)}${f}</div>
   <div class="fl" style="margin:12px 0 0"><button class="btn" data-act="xdl" data-f="pdf">${ic("print",18)}Download PDF</button><button class="btn ghost" data-act="xdl" data-f="xlsx">${ic("down",18)}Download Excel</button></div></div>`;
 }
@@ -1463,10 +1472,10 @@ function exportChange(id,v){
 }
 
 /* ---------- shell ---------- */
-var VIEWS={Classroom:function(){return CLASSROOM.view()},Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
-var META={Classroom:["Classroom","Live status, syllabus, duties, booking and feedback",'cap'],Alerts:["Notifications","Alerts, deadlines and class updates",'bell'],Battle:["Class Battle","Everyone answers together, live",'zap'],Quiz:["Daily Quiz","One question a day. Rankings for everyone",'help'],Countdown:["Countdown","Exams, presentations and holidays",'clock'],Community:["Community","Confessions, lost & found and marketplace",'chat'],ID:["ID Card","Your student card, XP and badges",'idcard'],Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
+var VIEWS={Plus:plusView,Classroom:function(){return CLASSROOM.view()},Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
+var META={Plus:["Portal Plus","Attendance insights, corrections, planner and polls",'sparkle'],Classroom:["Classroom","Live status, syllabus, duties, booking and feedback",'cap'],Alerts:["Notifications","Alerts, deadlines and class updates",'bell'],Battle:["Class Battle","Everyone answers together, live",'zap'],Quiz:["Daily Quiz","One question a day. Rankings for everyone",'help'],Countdown:["Countdown","Exams, presentations and holidays",'clock'],Community:["Community","Confessions, lost & found and marketplace",'chat'],ID:["ID Card","Your student card, XP and badges",'idcard'],Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
 function tabsFor(){
-  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves",Quiz:"quiz",Countdown:"countdown",Community:"community",Battle:"battle",Classroom:"classroom"},t=["Home","Alerts","Attendance","Lists"];
+  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves",Quiz:"quiz",Countdown:"countdown",Community:"community",Battle:"battle",Classroom:"classroom"},t=["Home","Alerts","Attendance","Lists","Plus"];
   if(cr)t.push("Report");
   t.push("Assignments");
   ["Classroom","Timetable","Resources","Exams","Leave","Quiz","Battle","Countdown","Community"].forEach(function(x){if(F[FT[x]]!==false||cr)t.push(x)});
@@ -1476,7 +1485,7 @@ function tabsFor(){
   return {list:t,FT:FT,F:F};
 }
 function drawShell(){
-  var T=tabsFor(),isCR=me.role==="cr",key=[tab,me.name,me.pv,nUnread,JSON.stringify(cfg.features),pend,effTheme()].join("|");
+  var T=tabsFor(),isCR=me.role==="cr",key=[tab,me.name,me.pv,cfg.logo_version,nUnread,JSON.stringify(cfg.features),pend,effTheme()].join("|");
   if(key===shellKey)return;shellKey=key;
   var label=function(t){return META[t][0]+(isCR&&T.FT[t]&&T.F[T.FT[t]]===false?" (off)":"")};
   var tbtn=`<button class="themebtn" data-act="theme" title="Switch light / dark" aria-label="Switch light or dark theme">${ic(effTheme()==="dark"?"sun":"moon",18)}</button>`;
@@ -1532,6 +1541,7 @@ document.addEventListener("click",function(e){
   if(e.target.closest("a")&&b.dataset.act==="openlist")return;
   var a=b.dataset.act,id=b.dataset.id;
   act(async function(){
+    var px=plusAct(a,b,id);if(px!==undefined)return px;
     var ex=extraAct(a,b,id);if(ex!==undefined)return ex;
     var cx=CLASSROOM.act(a,b,id);if(cx!==undefined)return cx;
     if(a==="tab"){tab=b.dataset.t;mexam=null;curList=null;lshowNew=false;pshow=false;sheetOpen=false;window.scrollTo(0,0);return render(true)}
@@ -1551,7 +1561,7 @@ document.addEventListener("click",function(e){
         $("aerr").textContent=er.status===503?"The portal is under maintenance. "+(cfg.message||""):er.message;return;
       }
     }
-    if(a==="logout"){await pushOff().catch(function(){});await api("POST","/logout",{});nUnread=0;pushInfo=null;me=null;mode="login";sheetOpen=false;curList=null;lastAtt=lastRep=lastStu=lastMe=lastList=null;return render(true)}
+    if(a==="logout"){await pushOff().catch(function(){});await api("POST","/logout",{});nUnread=0;pushInfo=null;focusRunning=false;focusRemaining=25*60;plusTab="overview";plusSession=null;me=null;mode="login";sheetOpen=false;curList=null;lastAtt=lastRep=lastStu=lastMe=lastList=null;return render(true)}
     /* home / announcements / assignments */
     if(a==="tick"){await api("POST","/assignments/"+id+"/done",{done:b.checked});return render()}
     if(a==="postann"){if(!val("at"))return toast("Add a title");await api("POST","/announcements",{title:val("at"),body:val("ab"),pinned:$("apin").checked});toast("Posted");return render()}
@@ -1560,7 +1570,7 @@ document.addEventListener("click",function(e){
     if(a==="postasg"){if(!val("gt"))return toast("Add a title");await api("POST","/assignments",{title:val("gt"),subject:val("gs"),due:val("gd")});return render()}
     if(a==="delasg"){if(!await confirmD("Delete assignment?","This removes it for everyone."))return;await api("DELETE","/assignments/"+id);return render()}
     /* student self-marking */
-    if(a==="selfmark"){var md=b.dataset.mode||"code",cd=md==="geo"?"":val("sc"+id);if(md!=="geo"&&!/^\d{4}$/.test(cd))return toast("Enter the 4-digit code");var sbody={id:id,code:cd};if(md!=="code"){toast("Checking your location…");var pos=await getPos();sbody.lat=pos.latitude;sbody.lng=pos.longitude;sbody.acc=pos.accuracy}var sr=await api("POST","/attendance/self",sbody);toast(sr.already?"Already marked":sr.status==="L"?"Marked as late":"Marked present");return render()}
+    if(a==="selfmark"){var md=b.dataset.mode||"code",cd=md==="geo"?"":val("sc"+id);if(md!=="geo"&&!/^\d{4}$/.test(cd))return toast("Enter the 4-digit code");var sbody={id:id,code:cd};if(md!=="code"){toast("Checking your location…");var pos=await getPos();sbody.lat=pos.latitude;sbody.lng=pos.longitude;sbody.acc=pos.accuracy;sbody.fix_at=pos.timestamp}var sr=await api("POST","/attendance/self",sbody);toast(sr.already?"Already marked":sr.status==="L"?"Marked as late":"Marked present");return render()}
     /* attendance (CR) */
     if(a==="pick"){asub=id;return render()}
     if(a==="manage"){manage=!manage;return repaintAtt()}
@@ -1584,7 +1594,7 @@ document.addEventListener("click",function(e){
       toast("Session moved");asub=f[0];adate=f[1]||adate;return render();
     }
     if(a==="delsess"){if(!await confirmD("Delete this session?","All "+b.dataset.n+" attendance for "+b.dataset.d+" will be removed."))return;await api("DELETE","/attendance?date="+b.dataset.d+"&subject_id="+b.dataset.s);return render()}
-    if(a==="startopen"){var so=await api("POST","/attendance/open",{subject_id:asub,date:adate,minutes:val("om"),late_after:val("ol"),mode:$("omode")?val("omode"):"code"});toast("Open. Code: "+so.code);return render()}
+    if(a==="startopen"){var body={subject_id:asub,date:adate,minutes:val("om"),late_after:val("ol"),radius:+val("oradius"),label:val("olabel"),location_source:val("osource")};if(body.location_source!=="saved"){toast("Capturing classroom GPS…");var g=await getPos();Object.assign(body,{lat:g.latitude,lng:g.longitude,acc:g.accuracy,fix_at:g.timestamp})}var so=await api("POST","/attendance/open",body);toast("Secure session opened. Code: "+so.code);return render()}
     if(a==="closeopen"){var ab=b.dataset.abs==="1";if(ab&&!await dialog({title:"Close and mark the rest absent?",text:"Everyone who has not marked themselves becomes Absent (or On leave if their leave is approved).",ok:"Close and mark",danger:true}))return;var cr2=await api("POST","/attendance/open/"+id+"/close",{mark_absent:ab});toast(ab?cr2.absent+" marked absent":"Session closed");return render()}
     /* student calendar */
     if(a==="calnav"){var y=+cmonth.slice(0,4),m=+cmonth.slice(5,7)+(+b.dataset.d);var dd=new Date(y,m-1,1);cmonth=dd.getFullYear()+"-"+pad(dd.getMonth()+1);cday="";$("calcard").innerHTML=calHtml();return}

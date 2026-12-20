@@ -154,3 +154,37 @@ Upgrading: nothing to run. New tables are created on first request; existing att
 - **Leave requests:** students request leave; CR approves or rejects with a note; students see the status.
 - **On/off switches:** Account tab (CR) -> "Student portal sections". Turned-off sections disappear for students.
 - New tables are created automatically on the first request after deploy; existing data is kept.
+
+## Version 9 – GPS-locked attendance and Portal Plus
+
+This update retains the current Vercel/Neon setup and automatically adds the new database columns and tables when the application starts. It does not delete old attendance, accounts, subjects, lists or other existing records. Older, unfinished attendance sessions without a locked location are closed on startup; open a new session instead.
+
+### Secure attendance: CR
+1. Log in as CR → Attendance → choose today's subject.
+2. Under **Open secure self-attendance**, select **Use my current GPS** and stand in the classroom, or choose a classroom location previously saved under Account.
+3. Set the radius (30–300 metres; defaults to 100 m), classroom label, duration and late-after setting. Allow the browser to read your position.
+4. The server locks that session's location and generates the 4-digit code. Show the code only to students attending in person.
+5. View the live countdown, verified count and roster. Rotate the code to invalidate the old code immediately or extend an active session by five minutes (maximum three hours from opening). Close normally or mark the remaining unmarked students absent / on approved leave.
+6. Students must allow location access and submit the current code. The server checks code, expiry, reported location accuracy, reading freshness and distance against the locked session radius. It never expands the radius to compensate for poor accuracy.
+
+**Important:** browser geolocation is an estimate and is not cryptographic proof of presence. Spoofed device/API GPS data cannot be ruled out on a normal website. Wi-Fi/indoor conditions can produce inaccurate readings; very small classroom radii may be impractical. Use HTTPS (Vercel provides this), location permissions, and the manual CR register for exceptions. The system stores the CR session's center and radius, plus the student's check-in distance, reported accuracy and timestamp, not the student's raw coordinates. The CR can review student-level receipts; each student sees only their own. No continuous background tracking is performed.
+
+### New features
+- Live attendance countdown and GPS verification progress.
+- Rotate the session code and extend the attendance deadline.
+- CR verification roster and recent session history.
+- Personal attendance receipts showing verification time/distance and current register mark.
+- Attendance correction request and approval/rejection inbox (including decisions and CR notes).
+- Private, server-synced study planner with deadlines, priority and completion.
+- Class polls with vote-once enforcement and live aggregate results.
+- Focus timer with 15/25/45-minute intervals (runs in the open portal tab).
+- Attendance trend graphics, threshold markers and status mix (class or personal).
+- Redesigned report exports: institution-first heading, branded PDF KPI cards and charts, styled tables, Excel data bars and filters.
+- Custom portal branding: Account → Portal branding → upload logo. It appears in navigation, sign-in and PDF/Excel exports. Transparent PNG recommended.
+
+No new production environment variables or external services are required. The design uses a navy/teal palette and responsive layouts.
+
+### Local integration test
+Run `npm ci` then `npm test`. The test uses a temporary in-memory PGlite database, fake classroom coordinates and test accounts only. It checks auth/roles, GPS rejection for missing/stale/inaccurate/distant fixes, frozen session location, rotating/closing sessions, receipts, corrections, tasks, votes, branding and exports.
+
+For optional browser smoke testing, install Playwright separately (`npm install --no-save playwright`, then `npx playwright install chromium`) and run `node tests/ui-smoke.js`. Set `CHROMIUM_PATH` if using a system Chromium binary. It uses a temporary database and browser-emulated classroom location.

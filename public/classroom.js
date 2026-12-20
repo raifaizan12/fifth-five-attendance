@@ -17,7 +17,7 @@
   window.getPos = function () {
     return new Promise(function (res, rej) {
       if (!navigator.geolocation) return rej(new Error("Your browser cannot share location. Use Chrome or Safari on your phone."));
-      navigator.geolocation.getCurrentPosition(function (p) { res({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy }); },
+      navigator.geolocation.getCurrentPosition(function (p) { res({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy, timestamp: p.timestamp }); },
         function (e) { rej(new Error(e.code === 1 ? "Location is blocked. Allow location for this site in your browser settings, then try again." : e.code === 3 ? "Could not get your location in time. Move near a window and try again." : "Could not get your location. Turn on GPS and try again.")); },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     });
@@ -227,10 +227,10 @@
   /* ---------- class location card (Account, CR) ---------- */
   function geoCard(g) {
     g = g || { set: false };
-    var h = '<div class="card"><h3>' + ic("pin", 18) + " Class location</h3><div class=\"meta\" style=\"margin:4px 0 10px\">Stand in the classroom and save its location. Then you can let students mark attendance <b>only when they are inside this area</b> (choose “Code + location” or “Location only” when you open attendance).</div>";
+    var h = '<div class="card"><h3>' + ic("pin", 18) + " Class location</h3><div class=\"meta\" style=\"margin:4px 0 10px\">Stand in the classroom and save its location. Then you can let students mark attendance <b>only when they are inside this area</b> (select the saved classroom when you open attendance). Every new session requires both code and GPS.</div>";
     if (g.set) h += '<div class="hint">' + ic("check", 20) + "<div><b>" + (g.label ? esc(g.label) : "Location saved") + "</b><br>Students must be within <b>" + g.radius + ' m</b>. <a href="https://www.google.com/maps?q=' + g.lat + "," + g.lng + '" target="_blank" rel="noopener noreferrer">View on map</a></div></div>';
     h += '<div class="grid2" style="margin-top:10px"><div><label class="lbl" for="geo_l">Place name</label><input class="field" id="geo_l" maxlength="60" placeholder="e.g. CS Block, Room 12" value="' + esc(g.label || "") + '"></div><div><label class="lbl" for="geo_r">Allowed distance</label><select class="field" id="geo_r">' +
-      [50, 100, 150, 200, 300, 500].map(function (n) { return '<option value="' + n + '"' + (n === (g.radius || 100) ? " selected" : "") + ">" + n + " m</option>"; }).join("") + '</select></div></div><div class="fl" style="margin:0"><button class="btn" data-act="geoset">' + ic("pin", 16) + (g.set ? "Update to my current location" : "Use my current location") + "</button>" + (g.set ? '<button class="btn ghost danger" data-act="geoclear">Remove</button>' : "") + '</div><div class="meta" style="margin-top:10px">Phone GPS can be off by 10–30 m indoors, so keep the distance at 100 m or more. Location is checked when a student taps the button and is never tracked afterwards.</div></div>';
+      [50, 75, 100, 150, 200, 300].map(function (n) { return '<option value="' + n + '"' + (n === (g.radius || 100) ? " selected" : "") + ">" + n + " m</option>"; }).join("") + '</select></div></div><div class="fl" style="margin:0"><button class="btn" data-act="geoset">' + ic("pin", 16) + (g.set ? "Update to my current location" : "Use my current location") + "</button>" + (g.set ? '<button class="btn ghost danger" data-act="geoclear">Remove</button>' : "") + '</div><div class="meta" style="margin-top:10px">Choose a practical radius for indoor GPS. Session verification allows no distance beyond the chosen radius. Location is checked when a student taps the button and is never tracked afterwards.</div></div>';
     return h;
   }
 
@@ -292,7 +292,7 @@
       })();
       case "geoset": return (async function () {
         var p = await getPos();
-        if (p.accuracy > 100 && !(await dialog({ title: "GPS is not accurate", text: "Your location is only accurate to about " + Math.round(p.accuracy) + " m. Go near a window or outside for a better reading, or save anyway.", ok: "Save anyway" }))) return;
+        if (p.accuracy > Math.min(50,Number(val("geo_r"))/2)) throw new Error("GPS is not accurate enough to save this classroom. Move near a window and try again.");
         await api("PUT", "/classroom/geo", { lat: p.latitude, lng: p.longitude, radius: val("geo_r"), label: val("geo_l") });
         cfg = await api("GET", "/settings"); toast("Class location saved (GPS ±" + Math.round(p.accuracy) + " m)"); return render();
       })();

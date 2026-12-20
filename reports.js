@@ -5,13 +5,13 @@ const lazy = (name) => { let m; return () => (m = m || require(name)); };
 const getPdfkit = lazy("pdfkit"), getExcel = lazy("exceljs");
 
 const UNI = "The Islamia University of Bahawalpur", DEPT = "Department of Information Technology", PORTAL = "BS IT 5M (2024-28)";
-const BRAND = "#4a3fd8", INK = "#171a3d", RED = "#c0392b";
+const BRAND = "#087f87", INK = "#18394c", RED = "#b93851";
 
 module.exports = function (d) {
   const { q, one, today, intId, validDate, byRoll, settings, A, need } = d;
   const pct = (a, b) => (b ? Math.round(a / b * 100) : null);
   const lastDay = (m) => { const [y, mo] = m.split("-").map(Number); return m + "-" + String(new Date(Date.UTC(y, mo, 0)).getUTCDate()).padStart(2, "0"); };
-  const needMore = (att, total, min) => { const n = Math.ceil((min * total / 100 - att) / (1 - min / 100)); return n > 0 ? n : 0; };
+  const needMore = (att, total, min) => { if(min===100)return att===total?0:"Not attainable"; const n = Math.ceil((min * total / 100 - att) / (1 - min / 100)); return n > 0 ? n : 0; };
   const studentsList = async () => (await q("SELECT id,name,roll FROM users WHERE role='student'")).sort(byRoll);
   const stamp = () => `generated ${today()}`;
 
@@ -46,7 +46,12 @@ module.exports = function (d) {
       sections.push({ heading: sid ? "Attendance by student" : "Attendance by student (percentage per subject)", table: { head, rows, pct: pc, min } });
       const low = per.filter((r) => r.t.pct !== null && r.t.pct < min).sort((a, b) => a.t.pct - b.t.pct);
       sections.push({ heading: `Students below ${min}%`, note: low.length ? "" : "Nobody is below the minimum. Well done!", table: low.length ? { head: ["Roll", "Name", "Overall %", "Absences", "Classes to attend to reach " + min + "%"], rows: low.map((r) => [r.s.roll || "", r.s.name, r.t.pct, r.t.a, needMore(r.t.p + r.t.l, r.t.p + r.t.l + r.t.a, min)]), pct: [2], min } : null });
-      const all = per.reduce((a, r) => ({ p: a.p + r.t.p, l: a.l + r.t.l, a: a.a + r.t.a }), { p: 0, l: 0, a: 0 });
+      const all = per.reduce((a, r) => ({ p: a.p + r.t.p, l: a.l + r.t.l, a: a.a + r.t.a, e:a.e+r.t.e }), { p: 0, l: 0, a: 0,e:0 });
+      const daily=await q(`SELECT date,COUNT(*) FILTER (WHERE status IN ('P','L'))::int AS attended,COUNT(*) FILTER (WHERE status<>'E')::int AS eligible FROM attendance WHERE date BETWEEN $1 AND $2 ${sid?"AND subject_id=$3":""} GROUP BY date ORDER BY date`,sid?[from,to,sid]:[from,to]);
+      const chunk=Math.max(1,Math.ceil(daily.length/14)),trend=[];
+      for(let i=0;i<daily.length;i+=chunk){const xs=daily.slice(i,i+chunk),a=xs.reduce((z,r)=>z+r.attended,0),b=xs.reduce((z,r)=>z+r.eligible,0);if(b)trend.push({label:xs[0].date+(xs.length>1?" to "+xs.at(-1).date:""),value:pct(a,b)});}
+      sections.unshift({heading:"Attendance at a glance",metrics:[{label:"Present",value:all.p,color:"#168b65"},{label:"Late",value:all.l,color:"#ad760b"},{label:"Absent",value:all.a,color:RED},{label:"On leave",value:all.e,color:"#3679b4"}],note:"Present and late count toward attendance. Approved leave is excluded from the percentage."});
+      if(trend.length)sections.splice(1,0,{chart:{title:"Attendance over time (recorded dates)",items:trend,unit:"%",min}});
       return { title: sid ? `Subject-wise Attendance Report: ${sub ? sub.name : ""}` : "Attendance Report", subtitle: `${from} to ${to} · minimum ${min}% · class average ${pct(all.p + all.l, all.p + all.l + all.a) ?? "–"}% · ${stamp()}`, file: "attendance", sections };
     },
 
@@ -188,15 +193,22 @@ module.exports = function (d) {
     const W = pd.page.width - 72, X = 36, bottom = () => pd.page.height - 52;
     const ensure = (h) => { if (pd.y + h > bottom()) { pd.addPage(); pd.y = 36; return true; } return false; };
 
-    // letterhead
-    pd.font("Helvetica-Bold").fontSize(17).fillColor(INK).text(S(UNI), X, 34, { width: W, align: "center" });
-    pd.font("Helvetica").fontSize(11.5).fillColor("#444").text(S(DEPT), X, pd.y + 1, { width: W, align: "center" });
-    pd.font("Helvetica-Bold").fontSize(11).fillColor(BRAND).text(S(PORTAL), X, pd.y + 1, { width: W, align: "center" });
-    pd.moveTo(X, pd.y + 8).lineTo(X + W, pd.y + 8).lineWidth(1.6).strokeColor(BRAND).stroke();
-    pd.font("Helvetica-Bold").fontSize(14).fillColor("#000").text(S(doc.title), X, pd.y + 18, { width: W, align: "center" });
-    pd.font("Helvetica").fontSize(9).fillColor("#666").text(S(doc.subtitle), X, pd.y + 3, { width: W, align: "center" });
-    pd.y += 14;
-
+    // Institution-first letterhead, logo slot, and a distinct report title.
+    pd.roundedRect(X,32,W,88,9).fill("#eef5f7");
+    pd.rect(X,32,5,88).fill(BRAND);
+    if(doc.logo)try{pd.image(doc.logo,X+12,46,{fit:[59,59],align:"center",valign:"center"});}catch(e){}
+    const hx=doc.logo?X+82:X+14,hw=doc.logo?W-96:W-28;
+    pd.font("Helvetica-Bold").fontSize(15).fillColor(INK).text(S(UNI),hx,43,{width:hw,align:"center"});
+    pd.font("Helvetica").fontSize(10.5).fillColor("#405765").text(S(DEPT),hx,pd.y+4,{width:hw,align:"center"});
+    pd.font("Helvetica-Bold").fontSize(10.5).fillColor(BRAND).text(S(PORTAL),hx,pd.y+4,{width:hw,align:"center"});
+    pd.font("Helvetica-Bold").fontSize(17).fillColor(INK).text(S(doc.title),X,135,{width:W});
+    pd.font("Helvetica").fontSize(9).fillColor("#536b7a").text(S(doc.subtitle),X,pd.y+4,{width:W});
+    pd.y+=14;
+    const drawMetrics = ms => {
+      ensure(72);const y=pd.y,gap=8,w=(W-(ms.length-1)*gap)/ms.length;
+      ms.forEach((m,i)=>{const x=X+i*(w+gap);pd.roundedRect(x,y,w,58,7).fill("#f0f5f7");pd.rect(x,y,4,58).fill(m.color||BRAND);pd.font("Helvetica").fontSize(9).fillColor("#405765").text(S(m.label),x+11,y+9,{width:w-18});pd.font("Helvetica-Bold").fontSize(23).fillColor(m.color||INK).text(S(m.value),x+11,y+24,{width:w-18});});
+      pd.y=y+66;
+    };
     const drawTable = (t, section) => {
       const nc = t.head.length;
       const w = t.head.map((h, ci) => { const len = Math.max(String(h).length * 0.7, ...t.rows.slice(0, 60).map((r) => String(r[ci] == null ? "" : r[ci]).length)); return Math.min(Math.max(len, 4), 30); });
@@ -209,7 +221,7 @@ module.exports = function (d) {
         pd.font("Helvetica-Bold").fontSize(fs);
         const hh = Math.max(...t.head.map((h, ci) => pd.heightOfString(S(h), { width: cw[ci] - pad * 2 }))) + 8;
         if (pd.y + hh + 20 > bottom()) { pd.addPage(); pd.y = 36; }
-        const y = pd.y; pd.rect(X, y, W, hh).fill(BRAND);
+        const y = pd.y; pd.rect(X, y, W, hh).fill(INK);
         let x = X; t.head.forEach((h, ci) => { pd.fillColor("#fff").text(S(h), x + pad, y + 4, { width: cw[ci] - pad * 2, align: al[ci] }); x += cw[ci]; });
         pd.y = y + hh;
       };
@@ -219,7 +231,7 @@ module.exports = function (d) {
         const cells = r.map((v, ci) => S(fmtCell(t, ci, v)));
         const rh = Math.max(...cells.map((c, ci) => pd.heightOfString(c, { width: cw[ci] - pad * 2 }))) + 6;
         if (pd.y + rh > bottom()) { pd.addPage(); pd.y = 36; header(); pd.font("Helvetica").fontSize(fs); }
-        const y = pd.y; if (ri % 2) pd.rect(X, y, W, rh).fill("#f3f4fb");
+        const y = pd.y; if (ri % 2) pd.rect(X, y, W, rh).fill("#f2f7f8");
         let x = X;
         cells.forEach((c, ci) => {
           const raw = r[ci], isP = t.pct && t.pct.includes(ci) && typeof raw === "number", low = isP && t.min && raw < t.min;
@@ -229,7 +241,7 @@ module.exports = function (d) {
           pd.font(font).fillColor(col).text(c, x + pad, y + 3, { width: cw[ci] - pad * 2, align: al[ci] });
           x += cw[ci];
         });
-        pd.moveTo(X, y + rh).lineTo(X + W, y + rh).lineWidth(0.3).strokeColor("#d8dae8").stroke();
+        pd.moveTo(X, y + rh).lineTo(X + W, y + rh).lineWidth(0.3).strokeColor("#d5e2e7").stroke();
         pd.y = y + rh;
       });
     };
@@ -244,9 +256,10 @@ module.exports = function (d) {
         ensure(18);
         const y = pd.y;
         pd.font("Helvetica").fontSize(8.5).fillColor("#333").text(S(it.label), X, y + 2, { width: lw - 8, height: 12, ellipsis: true, lineBreak: false });
-        pd.rect(X + lw, y + 1, bw, 11).fill("#eceef8");
+        pd.roundedRect(X + lw, y + 1, bw, 11,4).fill("#e5eef1");
         const w = Math.max(0, it.value / max * bw);
-        pd.rect(X + lw, y + 1, w, 11).fill(c.min && it.value < c.min ? RED : BRAND);
+        if(w>0)pd.rect(X + lw, y + 1, w, 11).fill(c.min && it.value < c.min ? RED : BRAND);
+        if(c.min && c.unit==="%"){const tx=X+lw+bw*c.min/100;pd.moveTo(tx,y).lineTo(tx,y+13).lineWidth(.8).strokeColor(INK).stroke();}
         pd.font("Helvetica-Bold").fontSize(8.5).fillColor("#222").text(it.value + (c.unit || ""), X + lw + bw + 6, y + 2, { width: 50, lineBreak: false });
         pd.y = y + 17;
       });
@@ -255,6 +268,7 @@ module.exports = function (d) {
 
     for (const s of doc.sections) {
       if (s.heading) { ensure(46); pd.font("Helvetica-Bold").fontSize(11).fillColor(BRAND).text(S(s.heading), X, pd.y + 8, { width: W }); pd.y += 4; }
+      if(s.metrics)drawMetrics(s.metrics);
       if (s.note) { pd.font("Helvetica").fontSize(9).fillColor("#666").text(S(s.note), X, pd.y + 2, { width: W }); }
       if (s.table) { pd.y += 3; drawTable(s.table, s); }
       if (s.chart) drawChart(s.chart);
@@ -276,30 +290,33 @@ module.exports = function (d) {
     const wb = new (getExcel().Workbook)();
     wb.creator = PORTAL; wb.created = new Date();
     const used = new Set(), sheets = [];
+    const logoId=doc.logo?wb.addImage({buffer:doc.logo,extension:"png"}):null;
     let n = 0;
     doc.sections.forEach((s) => {
-      const t = s.table || (s.chart ? { head: [s.chart.title, "Value"], rows: s.chart.items.map((i) => [i.label, i.value]), pct: s.chart.unit === "%" ? [1] : [], min: s.chart.min } : null);
+      const t = s.table || (s.metrics ? {head:["Metric","Count"],rows:s.metrics.map(x=>[x.label,x.value])} : null) || (s.chart ? { head: [s.chart.title, "Value"], rows: s.chart.items.map((i) => [i.label, i.value]), pct: s.chart.unit === "%" ? [1] : [], min: s.chart.min } : null);
       if (!t) return;
       let name = String(s.heading || (s.chart && s.chart.title) || "Sheet" + (++n)).replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 28).trim() || "Sheet";
       let k = 2, base = name; while (used.has(name.toLowerCase())) name = base.slice(0, 25) + " " + k++;
       used.add(name.toLowerCase());
-      sheets.push({ name, t, heading: s.heading || (s.chart && s.chart.title) });
+      sheets.push({ name, t, chart:s.chart, heading: s.heading || (s.chart && s.chart.title) });
     });
     if (!sheets.length) sheets.push({ name: "Report", t: { head: ["Note"], rows: [["No data"]] }, heading: "" });
-    sheets.forEach(({ name, t, heading }) => {
+    sheets.forEach(({ name, t, heading, chart }) => {
       const ws = wb.addWorksheet(name, { views: [{ state: "frozen", ySplit: 7 }], pageSetup: { orientation: t.head.length > 7 ? "landscape" : "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
       const nc = Math.max(t.head.length, 4);
-      const band = (r, text, size, bold, color) => { ws.mergeCells(r, 1, r, nc); const c = ws.getCell(r, 1); c.value = text; c.font = { size, bold, color: { argb: color } }; c.alignment = { horizontal: "center", vertical: "middle" }; ws.getRow(r).height = size + 8; };
-      band(1, UNI, 16, true, "FF171A3D"); band(2, DEPT, 12, false, "FF444444"); band(3, PORTAL, 12, true, "FF4A3FD8"); band(4, doc.title, 14, true, "FF000000"); band(5, doc.subtitle, 9, false, "FF666666");
-      if (heading) { ws.mergeCells(6, 1, 6, nc); const c = ws.getCell(6, 1); c.value = heading; c.font = { bold: true, size: 11, color: { argb: "FF4A3FD8" } }; }
+      const band = (r, text, size, bold, color) => { const start=logoId!==null&&r<=3?2:1;ws.mergeCells(r,start,r,nc); const c = ws.getCell(r,start); c.value=text;c.font={size,bold,color:{argb:color}};c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEAF3F5"}};ws.getRow(r).height=r===4||r===5?32:size+10; };
+      band(1, UNI, 16, true, "FF18394C"); band(2, DEPT, 12, false, "FF405765"); band(3, PORTAL, 12, true, "FF087F87");
+      if(logoId!==null)ws.addImage(logoId,{tl:{col:0.12,row:0.25},ext:{width:48,height:48}}); band(4, doc.title, 14, true, "FF000000"); band(5, doc.subtitle, 9, false, "FF666666");
+      if (heading) { ws.mergeCells(6, 1, 6, nc); const c = ws.getCell(6, 1); c.value = heading; c.font = { bold: true, size: 11, color: { argb: "FF087F87" } }; }
       const hr = ws.getRow(7);
-      t.head.forEach((h, i) => { const c = hr.getCell(i + 1); c.value = String(h); c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF4A3FD8" } }; c.alignment = { horizontal: "center", vertical: "middle", wrapText: true }; c.border = { bottom: { style: "thin" } }; });
+      t.head.forEach((h, i) => { const c = hr.getCell(i + 1); c.value = String(h); c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF087F87" } }; c.alignment = { horizontal: "center", vertical: "middle", wrapText: true }; c.border = { bottom: { style: "thin" } }; });
       hr.height = 30;
       t.rows.forEach((r, ri) => {
         const row = ws.getRow(8 + ri);
         r.forEach((v, ci) => {
           const c = row.getCell(ci + 1), isP = t.pct && t.pct.includes(ci) && typeof v === "number";
           c.value = v === null || v === undefined ? "" : v;
+          if(ri%2)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFF1F7F7"}};
           if (isP) { c.numFmt = '0"%"'; c.alignment = { horizontal: "center" }; if (t.min && v < t.min) { c.font = { bold: true, color: { argb: "FFC0392B" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDECEA" } }; } }
           else if (typeof v === "number") c.alignment = { horizontal: "center" };
           else if (v === "A") { c.font = { bold: true, color: { argb: "FFC0392B" } }; c.alignment = { horizontal: "center" }; }
@@ -307,6 +324,10 @@ module.exports = function (d) {
         });
       });
       t.head.forEach((h, i) => { const len = Math.max(String(h).length * 0.9, ...t.rows.slice(0, 200).map((r) => String(r[i] == null ? "" : r[i]).length)); ws.getColumn(i + 1).width = Math.min(Math.max(len + 2, 8), 42); });
+      if(t.rows.length){
+        ws.autoFilter={from:{row:7,column:1},to:{row:7,column:t.head.length}};
+        if(chart&&chart.items.length)ws.addConditionalFormatting({ref:"B8:B"+(7+t.rows.length),rules:[{type:"dataBar",cfvo:[{type:"num",value:0},{type:"num",value:chart.unit==="%"?100:Math.max(1,...chart.items.map(i=>i.value))}],color:"FF087F87",gradient:false}]});
+      }
       ws.getCell(`A${8 + t.rows.length + 1}`).value = `${UNI} · ${PORTAL}`;
       ws.getCell(`A${8 + t.rows.length + 1}`).font = { italic: true, size: 8, color: { argb: "FF888888" } };
     });
@@ -329,6 +350,8 @@ module.exports = function (d) {
       let doc;
       try { doc = await builders[type === "subject" ? "attendance" : type](p); }
       catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); throw e; }
+      const logo=await one("SELECT value FROM settings WHERE key='portal_logo'");
+      if(logo)doc.logo=Buffer.from(logo.value,"base64");
       const buf = fmt === "pdf" ? await renderPdf(doc) : await renderXlsx(doc);
       const name = `BSIT5M-${doc.file}-${today()}.${fmt}`.replace(/[^\w.\-]+/g, "_");
       res.set({ "Content-Type": fmt === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store" });
