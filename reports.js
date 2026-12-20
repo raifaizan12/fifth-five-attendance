@@ -273,6 +273,11 @@ module.exports = function (d) {
       if (s.table) { pd.y += 3; drawTable(s.table, s); }
       if (s.chart) drawChart(s.chart);
     }
+    if(doc.signature){
+      ensure(80);const y=pd.y+8;
+      pd.image(doc.signature,X+W-145,y,{fit:[140,42],align:"center",valign:"center"});
+      pd.font("Helvetica").fontSize(9).fillColor(INK).text("Class Representative",X+W-145,y+46,{width:140,align:"center"});
+    }
     const range = pd.bufferedPageRange();
     for (let i = 0; i < range.count; i++) {
       pd.switchToPage(range.start + i);
@@ -352,6 +357,11 @@ module.exports = function (d) {
       catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); throw e; }
       const logo=await one("SELECT value FROM settings WHERE key='portal_logo'");
       if(logo)doc.logo=Buffer.from(logo.value,"base64");
+      if(cr&&fmt==="pdf"&&req.query.signed==="1"){
+       const sign=await one("SELECT asset FROM campus WHERE kind='signature' AND removed IS NULL AND owner=$1 ORDER BY id DESC LIMIT 1",[req.user.id]);
+       if(!sign)return res.status(400).json({error:"Save your signature in Campus first."});
+       doc.signature=Buffer.from(sign.asset.split(",")[1],"base64");
+      }
       const buf = fmt === "pdf" ? await renderPdf(doc) : await renderXlsx(doc);
       const name = `BSIT5M-${doc.file}-${today()}.${fmt}`.replace(/[^\w.\-]+/g, "_");
       res.set({ "Content-Type": fmt === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store" });

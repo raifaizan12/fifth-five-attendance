@@ -1,10 +1,6 @@
 "use strict";
 const SCHEMA = `
-ALTER TABLE open_sessions ADD COLUMN IF NOT EXISTS geo_lat DOUBLE PRECISION;
-ALTER TABLE open_sessions ADD COLUMN IF NOT EXISTS geo_lng DOUBLE PRECISION;
-ALTER TABLE open_sessions ADD COLUMN IF NOT EXISTS geo_radius INT;
-ALTER TABLE open_sessions ADD COLUMN IF NOT EXISTS geo_label TEXT NOT NULL DEFAULT '';
-UPDATE open_sessions SET closed=true WHERE NOT closed AND (geo_lat IS NULL OR geo_lng IS NULL OR geo_radius IS NULL OR mode <> 'both');
+UPDATE open_sessions SET closed=true WHERE NOT closed AND mode <> 'code';
 CREATE TABLE IF NOT EXISTS attendance_reviews (
  id SERIAL PRIMARY KEY,user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,subject_id INT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
  date TEXT NOT NULL,reason TEXT NOT NULL,requested TEXT NOT NULL CHECK(requested IN ('P','L','A','E')),
@@ -42,15 +38,15 @@ module.exports = function(d) {
    res.json(await settings());
  }));
  app.get("/api/plus/sessions",needCR,A(async(req,res)=>{
-   res.json(await q(`SELECT o.id,o.date,s.name AS subject,o.geo_label,o.geo_radius,o.opened_at,o.closes_at,o.closed,
+   res.json(await q(`SELECT o.id,o.date,s.name AS subject,o.opened_at,o.closes_at,o.closed,
      (SELECT COUNT(*)::int FROM self_marks m WHERE m.session_id=o.id) AS verified
-     FROM open_sessions o JOIN subjects s ON s.id=o.subject_id WHERE o.geo_radius IS NOT NULL ORDER BY o.opened_at DESC LIMIT 60`));
+     FROM open_sessions o JOIN subjects s ON s.id=o.subject_id ORDER BY o.opened_at DESC LIMIT 60`));
  }));
  app.get("/api/plus/receipts",need,A(async(req,res)=>{
    const cr=req.user.role==="cr",sid=intId(req.query.session_id);
    if(cr&&!sid) return fail(res,"Choose an attendance session.");
-   const rows=await q(`SELECT m.session_id,m.at,ROUND(m.distance::numeric)::int AS distance,ROUND(m.accuracy::numeric)::int AS accuracy,
-     o.date,s.name AS subject,o.geo_label,o.geo_radius,u.name,u.roll,a.status
+   const rows=await q(`SELECT m.session_id,m.at,
+     o.date,s.name AS subject,u.name,u.roll,a.status
      FROM self_marks m JOIN open_sessions o ON o.id=m.session_id JOIN subjects s ON s.id=o.subject_id JOIN users u ON u.id=m.user_id
      LEFT JOIN attendance a ON a.user_id=m.user_id AND a.date=o.date AND a.subject_id=o.subject_id
      WHERE ${cr?"m.session_id=$1":"m.user_id=$1"} ORDER BY m.at DESC LIMIT 300`,[cr?sid:req.user.id]);

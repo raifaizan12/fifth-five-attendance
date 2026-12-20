@@ -1,11 +1,11 @@
 "use strict";
 // Advanced classroom management: live class status, syllabus coverage, teacher / substitute log, lecture notes tracker,
-// duty roster (auto-rotating), resource booking, anonymous lecture feedback, subject comparison, class location (geofence).
+// duty roster (auto-rotating), resource booking, anonymous lecture feedback, subject comparison.
 const crypto = require("crypto");
 
 const SCHEMA = `
 ALTER TABLE open_sessions ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'code';
-CREATE TABLE IF NOT EXISTS self_marks(session_id INT NOT NULL REFERENCES open_sessions(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, distance DOUBLE PRECISION, accuracy DOUBLE PRECISION, at DOUBLE PRECISION NOT NULL, PRIMARY KEY(session_id,user_id));
+CREATE TABLE IF NOT EXISTS self_marks(session_id INT NOT NULL REFERENCES open_sessions(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, at DOUBLE PRECISION NOT NULL, PRIMARY KEY(session_id,user_id));
 CREATE TABLE IF NOT EXISTS class_status(id SERIAL PRIMARY KEY, tt_id INT NOT NULL REFERENCES timetable(id) ON DELETE CASCADE, date TEXT NOT NULL, status TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', new_date TEXT NOT NULL DEFAULT '', new_start TEXT NOT NULL DEFAULT '', new_end TEXT NOT NULL DEFAULT '', new_room TEXT NOT NULL DEFAULT '', updated_at DOUBLE PRECISION NOT NULL, UNIQUE(tt_id,date));
 CREATE TABLE IF NOT EXISTS topics(id SERIAL PRIMARY KEY, subject_id INT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE, title TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', done_date TEXT NOT NULL DEFAULT '', created_at DOUBLE PRECISION NOT NULL);
 CREATE TABLE IF NOT EXISTS lectures(id SERIAL PRIMARY KEY, date TEXT NOT NULL, subject_id INT REFERENCES subjects(id) ON DELETE SET NULL, teacher TEXT NOT NULL, t_start TEXT NOT NULL DEFAULT '', t_end TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL DEFAULT 'regular', substitute_for TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'held', note TEXT NOT NULL DEFAULT '', created_at DOUBLE PRECISION NOT NULL);
@@ -32,14 +32,6 @@ module.exports = function (d) {
   const crIds = async () => (await q("SELECT id FROM users WHERE role='cr'")).map((r) => r.id);
   const optSubject = async (v) => { const id = intId(v); return id && (await one("SELECT 1 AS x FROM subjects WHERE id=$1", [id])) ? id : null; };
   const stamp = () => Math.floor(Date.now() / 60000);
-
-  // =====================  class location (geofence)  =====================
-  const geoGet = async () => {
-    const rows = await q("SELECT key,value FROM settings WHERE key IN ('geo_lat','geo_lng','geo_radius','geo_label')");
-    const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-    if (!m.geo_lat) return { set: false };
-    return { set: true, lat: +m.geo_lat, lng: +m.geo_lng, radius: +m.geo_radius || 100, label: m.geo_label || "" };
-  };
 
   // =====================  live status  =====================
   async function todayClasses(date) {
@@ -73,18 +65,6 @@ module.exports = function (d) {
   const STATUS_KINDS = { start: "ongoing", end: "completed", cancel: "cancelled", reschedule: "rescheduled" };
 
   function register(app) {
-    // ----- class location -----
-    app.get("/api/classroom/geo", needCR, A(async (req, res) => res.json(await geoGet())));
-    app.put("/api/classroom/geo", needCR, A(async (req, res) => {
-      const put = (k, v) => q("INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [k, String(v)]);
-      if (req.body.clear) { await q("DELETE FROM settings WHERE key IN ('geo_lat','geo_lng','geo_radius','geo_label')"); return res.json({ set: false }); }
-      const lat = Number(req.body.lat), lng = Number(req.body.lng), radius = Math.round(Number(req.body.radius) || 100);
-      if (!(lat >= -90 && lat <= 90) || !(lng >= -180 && lng <= 180) || (lat === 0 && lng === 0)) return res.status(400).json({ error: "Could not read your location. Allow location access and try again." });
-      if (!(radius >= 30 && radius <= 1000)) return res.status(400).json({ error: "Radius must be between 30 and 1000 metres" });
-      await put("geo_lat", lat); await put("geo_lng", lng); await put("geo_radius", radius); await put("geo_label", clean(req.body.label, 60));
-      res.json(await geoGet());
-    }));
-
     // ----- live status board -----
     app.get("/api/classroom/today", need, A(async (req, res) => {
       const date = validDate(req.query.date) ? req.query.date : today();
@@ -416,6 +396,6 @@ module.exports = function (d) {
       res.json(out);
     }));
   }
-  return { register, geoGet };
+  return { register };
 };
 module.exports.SCHEMA = SCHEMA;

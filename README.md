@@ -1,3 +1,26 @@
+# BS IT 5M | Campus v11
+
+Home → What’s new opens the in-app release notes for all 40 tools. On phones use More → Campus. Attendance stays code-only. Legacy location data is not deleted. Existing users retain their roles.
+
+## Update your existing installation
+
+Extract the ZIP. In the folder containing package.json, use Windows PowerShell to run .\Update-Portal.ps1 with Git and Node.js 22 installed. The optional updater clones raifaizan12/fifth-five-attendance, stages the release files and removes the obsolete geofence.js module if tracked. It runs npm ci and npm test before asking you to type PUSH. It can overwrite newer remote edits to files included in this release. Review the diff before confirming. It never force-pushes. The script is for Windows and was not run against your repository. Alternatively upload the project root to your existing Vercel setup. Keep your current environment variables and take a database backup before upgrading. New tables are created at first API startup. Check /api/health after deployment.
+
+## Configuration and limits
+
+- The eight study tools use a server-side, Chat Completions-compatible provider. Configure STUDY_AI_URL with its full HTTPS chat completions endpoint, STUDY_AI_MODEL with the provider's model ID, and STUDY_AI_KEY with its secret. Redeploy. Never publish the key. Provider usage may cost money. The tools send submitted text to that provider. Review the provider's data practices before submitting class material. The integration tests use a simulated provider. Browser PDF extraction reads selectable text only, up to 24,000 characters.
+- Class management → Urgent alerts shows a full-screen notice on page load and at 30-second checks while the portal is visible. Acknowledgements are explicit confirmations. Delegation grants only Campus event and notice publishing, up to seven days. Scheduled locks cover selected student routes, not downloaded content.
+- Archives save attendance snapshots. Recycle Bin restores announcements and resource links. Undo also reverses pin changes. Other deletions are permanent. Report signatures are images attached only when the CR checks the box in Reports. They are not cryptographic signatures.
+- Private locker PDFs up to 200 KB and resized photos use the database. These are access controlled, not end-to-end encrypted. Anonymous posts hide author names from readers but keep account IDs in the database. Birthdays are opt-in. Use only authorized images. The shared whiteboard polls every four seconds and displays the latest 250 strokes. Class collections display up to 250 current entries per type. Matching uses an exact subject name, ignoring case. The playground runs ES5 JavaScript in a time-limited interpreted worker. Use print(value).
+- Graduation date is CR-set. Yearbook uses browser Print → Save as PDF. Class pet growth uses assignments, quizzes and challenge points. Time capsules hide content until their date through portal access rules.
+- Browser dependencies bundled with licenses in public/vendor include pdfjs-dist 4.10.38 and js-interpreter 6.0.1. Run npm test before the optional browser test to produce its PDF fixture. No live account credentials are needed for these tests.
+
+## Version 10 · Code-only attendance
+
+In Attendance, select today’s subject, set the duration and late threshold, and generate the four-digit code. Signed-in students enter it on Home or Attendance. Rotate it manually or close the session after check-in. A shared code cannot establish physical presence.
+
+Deploy the project root with the existing database and environment settings. On first startup, any active legacy location-based sessions close. Previous marks and historical database fields remain intact. No location data is collected for new check-ins. Run npm ci and npm test for local integration checks.
+
 # BS IT 5M (2024-28) Portal
 The Islamia University of Bahawalpur · Department of Information Technology
 
@@ -31,7 +54,7 @@ node server.js
 - The CR can add more CR accounts in the Students tab.
 - Database data lives in Neon, so redeploys never erase it.
 
-## Version 8: advanced classroom management + location attendance
+## Version 8: advanced classroom management
 New **Classroom** tab (CR manages, students view; the CR can switch it off for students in Account).
 
 1. **Live Classroom Status** - every timetable class shows Upcoming / Live now / Completed (automatically by the clock) and the CR can mark it Cancelled, Rescheduled (new date, time, room) or start/end it. Students see it on Home and in the Classroom tab; cancel / reschedule alerts are sent as important push notifications.
@@ -44,12 +67,6 @@ New **Classroom** tab (CR manages, students view; the CR can switch it off for s
 8. **Duty Roster** - duties (board cleaning, projector...) rotate automatically through the class by roll number, skip students on approved leave and Sundays; the person on duty gets a morning reminder. The CR can swap any slot.
 9. **Resource Booking** - labs, projectors, rooms. Students request a slot, the CR approves or rejects (clashes are blocked). Everyone sees availability per day.
 10. **Lecture Feedback** - the CR asks for feedback on a lecture; students rate clarity, pace, engagement, materials and overall (1-5) plus a comment. Answers are anonymous: the CR sees only averages and comments.
-
-**Attendance at a specific location (geofence)**
-- CR: Account -> Class location -> stand in the classroom -> "Use my current location". Choose the allowed distance (50-500 m).
-- When opening attendance choose **Code only**, **Code + location** or **Location only**.
-- The student's phone sends its position only when they tap "Mark me present". The server checks the distance and rejects poor GPS (worse than 150 m), wrong places and wrong codes. Only the distance is stored.
-- Limits to know: indoor GPS can be off by 10-30 m (keep 100 m or more), the browser must be allowed to use location, and someone with a fake-GPS app can still cheat, so use "Code + location" for important classes.
 
 ## Troubleshooting (server error / 500)
 Open `https://YOUR-SITE/api/health` in the browser. It shows the Node version, whether `DATABASE_URL` and `ADMIN_PASSWORD` are set, whether the database connects, and whether the PDF / Excel / push libraries load. Send that text to whoever is helping you.
@@ -155,36 +172,5 @@ Upgrading: nothing to run. New tables are created on first request; existing att
 - **On/off switches:** Account tab (CR) -> "Student portal sections". Turned-off sections disappear for students.
 - New tables are created automatically on the first request after deploy; existing data is kept.
 
-## Version 9 – GPS-locked attendance and Portal Plus
 
-This update retains the current Vercel/Neon setup and automatically adds the new database columns and tables when the application starts. It does not delete old attendance, accounts, subjects, lists or other existing records. Older, unfinished attendance sessions without a locked location are closed on startup; open a new session instead.
-
-### Secure attendance: CR
-1. Log in as CR → Attendance → choose today's subject.
-2. Under **Open secure self-attendance**, select **Use my current GPS** and stand in the classroom, or choose a classroom location previously saved under Account.
-3. Set the radius (30–300 metres; defaults to 100 m), classroom label, duration and late-after setting. Allow the browser to read your position.
-4. The server locks that session's location and generates the 4-digit code. Show the code only to students attending in person.
-5. View the live countdown, verified count and roster. Rotate the code to invalidate the old code immediately or extend an active session by five minutes (maximum three hours from opening). Close normally or mark the remaining unmarked students absent / on approved leave.
-6. Students must allow location access and submit the current code. The server checks code, expiry, reported location accuracy, reading freshness and distance against the locked session radius. It never expands the radius to compensate for poor accuracy.
-
-**Important:** browser geolocation is an estimate and is not cryptographic proof of presence. Spoofed device/API GPS data cannot be ruled out on a normal website. Wi-Fi/indoor conditions can produce inaccurate readings; very small classroom radii may be impractical. Use HTTPS (Vercel provides this), location permissions, and the manual CR register for exceptions. The system stores the CR session's center and radius, plus the student's check-in distance, reported accuracy and timestamp, not the student's raw coordinates. The CR can review student-level receipts; each student sees only their own. No continuous background tracking is performed.
-
-### New features
-- Live attendance countdown and GPS verification progress.
-- Rotate the session code and extend the attendance deadline.
-- CR verification roster and recent session history.
-- Personal attendance receipts showing verification time/distance and current register mark.
-- Attendance correction request and approval/rejection inbox (including decisions and CR notes).
-- Private, server-synced study planner with deadlines, priority and completion.
-- Class polls with vote-once enforcement and live aggregate results.
-- Focus timer with 15/25/45-minute intervals (runs in the open portal tab).
-- Attendance trend graphics, threshold markers and status mix (class or personal).
-- Redesigned report exports: institution-first heading, branded PDF KPI cards and charts, styled tables, Excel data bars and filters.
-- Custom portal branding: Account → Portal branding → upload logo. It appears in navigation, sign-in and PDF/Excel exports. Transparent PNG recommended.
-
-No new production environment variables or external services are required. The design uses a navy/teal palette and responsive layouts.
-
-### Local integration test
-Run `npm ci` then `npm test`. The test uses a temporary in-memory PGlite database, fake classroom coordinates and test accounts only. It checks auth/roles, GPS rejection for missing/stale/inaccurate/distant fixes, frozen session location, rotating/closing sessions, receipts, corrections, tasks, votes, branding and exports.
-
-For optional browser smoke testing, install Playwright separately (`npm install --no-save playwright`, then `npx playwright install chromium`) and run `node tests/ui-smoke.js`. Set `CHROMIUM_PATH` if using a system Chromium binary. It uses a temporary database and browser-emulated classroom location.
+For optional browser smoke testing, install Playwright separately (`npm install --no-save playwright`, then `npx playwright install chromium`) and run `node tests/ui-smoke.js`. Set `CHROMIUM_PATH` if using a system Chromium binary. It uses a temporary database and browser contexts without location access.

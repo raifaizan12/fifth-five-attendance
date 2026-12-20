@@ -1,0 +1,39 @@
+# Run from the extracted v11 project folder. Requires Git, Node.js 22 and npm.
+$ErrorActionPreference = 'Stop'
+$Repository = 'https://github.com/raifaizan12/fifth-five-attendance.git'
+$Destination = Join-Path $env:TEMP ("BSIT11-" + [guid]::NewGuid())
+foreach ($Name in 'git','node','npm.cmd') { Get-Command $Name -ErrorAction Stop | Out-Null }
+git clone $Repository $Destination
+if ($LASTEXITCODE -ne 0) { throw 'Clone failed.' }
+Push-Location $Destination
+try {
+    $Branch = git branch --show-current
+    if ($LASTEXITCODE -ne 0 -or !$Branch) { throw 'Default branch not found.' }
+    foreach ($Path in (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'release-files.txt'))) {
+        if ($Path -notmatch '^[a-zA-Z0-9_./-]+$' -or $Path.Contains('..') -or $Path.StartsWith('/') -or $Path -match '(^|/)\.git(/|$)' -or ($Path -match '(^|/)\.env' -and $Path -ne '.env.example')) { throw 'Invalid release file.' }
+        $Target = Join-Path $Destination $Path
+        New-Item -ItemType Directory -Path (Split-Path -Parent $Target) -Force | Out-Null
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $Path) -Destination $Target -Force
+        git add -- $Path
+        if ($LASTEXITCODE -ne 0) { throw "Cannot stage $Path" }
+    }
+    if (Test-Path -LiteralPath 'geofence.js') {
+        git rm --ignore-unmatch -- geofence.js
+        if ($LASTEXITCODE -ne 0) { throw 'Could not remove legacy geofence module.' }
+    }
+    git diff --cached --quiet
+    if ($LASTEXITCODE -eq 0) { Write-Host 'No changes to push.'; return }
+    if ($LASTEXITCODE -ne 1) { throw 'Diff failed.' }
+    npm.cmd ci --include=dev --no-audit --no-fund
+    if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
+    npm.cmd test
+    if ($LASTEXITCODE -ne 0) { throw 'Tests failed. Nothing pushed.' }
+    git diff --cached --stat
+    if ((Read-Host "Type PUSH to update $Repository on branch $Branch") -cne 'PUSH') { Write-Host "Stopped before commit. Review $Destination"; return }
+    git commit -m "Portal v11: Campus tools and in-app release notes"
+    if ($LASTEXITCODE -ne 0) { throw 'Commit failed.' }
+    git push origin $Branch
+    if ($LASTEXITCODE -ne 0) { throw "Push failed. Check the clone at $Destination" }
+    Write-Host "Updated $Branch successfully." -ForegroundColor Green
+} finally { Pop-Location }
+

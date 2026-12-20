@@ -31,7 +31,7 @@ html[data-theme=dark]{--bg:#102331;--surface:#152f40;--surface2:#19394b;--ink:#e
 .auth-art .uni{color:#c8f1ea;letter-spacing:.04em}.auth-art h2{font-size:40px;max-width:500px;line-height:1.15}
 .auth-box{max-width:440px}.auth-form{background:var(--surface)}
 .codebig{background:var(--brand-soft);color:var(--brand);border:1px solid var(--line);font-size:42px;border-radius:12px}
-.geo-control{border-left:4px solid var(--brand);background:var(--surface)}
+.session-control{border-left:4px solid var(--brand);background:var(--surface)}
 .secure-badge{display:inline-flex;align-items:center;gap:7px;background:var(--present-soft);color:var(--present);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700}
 .session-status{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .session-stat{padding:11px 13px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;flex:1;min-width:120px}

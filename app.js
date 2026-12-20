@@ -5,7 +5,6 @@ const jwt = require("jsonwebtoken");
 const path = require("path");
 const crypto = require("crypto");
 const { q, one, exec } = require("./db");
-const GEO = require("./geofence");
 const PLUS = require("./enhancements");
 
 const CLASS_CODE = (process.env.CLASS_CODE || "").trim();
@@ -116,6 +115,7 @@ function init() {
     await exec(SCHEMA);
     await exec(CLS.SCHEMA);
     await exec(PLUS.SCHEMA);
+    await exec(require("./campus").SCHEMA);
     // migrate older single-subject attendance into a "General" subject
     if (await one("SELECT 1 AS x FROM attendance WHERE subject_id IS NULL LIMIT 1")) {
       await q("INSERT INTO subjects(name,created_at) VALUES('General',$1) ON CONFLICT DO NOTHING", [Date.now()]);
@@ -138,10 +138,10 @@ function init() {
   return ready;
 }
 async function settings() {
-  const rows = await q("SELECT key,value FROM settings");
+  const rows = await q("SELECT key,value FROM settings WHERE key NOT LIKE 'geo%'");
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   const mp = parseInt(m.min_pct, 10);
-  return { logo: !!m.portal_logo, logo_version: m.portal_logo ? crypto.createHash("sha256").update(m.portal_logo).digest("hex").slice(0,12) : "", wa_link: m.wa_link || "", maint: m.maint === "1", message: m.message || DEFAULT_MSG, min_pct: mp >= 1 && mp <= 100 ? mp : 75, features: Object.fromEntries(FEATURES.map((f) => [f, m["feat_" + f] !== "0"])), geo: m.geo_lat ? { set: true, label: m.geo_label || "", radius: parseInt(m.geo_radius, 10) || 100 } : { set: false } };
+  return { logo: !!m.portal_logo, logo_version: m.portal_logo ? crypto.createHash("sha256").update(m.portal_logo).digest("hex").slice(0,12) : "", wa_link: m.wa_link || "", maint: m.maint === "1", message: m.message || DEFAULT_MSG, min_pct: mp >= 1 && mp <= 100 ? mp : 75, features: Object.fromEntries(FEATURES.map((f) => [f, m["feat_" + f] !== "0"])) };
 }
 const putSet = (k, v) => q("INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [k, String(v)]);
 
@@ -151,7 +151,7 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "320kb" }));
 app.use((req, res, next) => {
   res.set({
-    "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin", "Permissions-Policy": "geolocation=(self)",
+    "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin", "Permissions-Policy": "geolocation=()",
     "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data:"
   });
   next();
@@ -219,6 +219,7 @@ async function throttled(key) {
   return r.n > 10;
 }
 
+require("./campus").register({app,q,one,A,need,needCR,today,clean,intId,validDate,notify:(o)=>notify(o),throttled});
 // ---------- auth ----------
 app.post("/api/login", A(async (req, res) => {
   if (configError) return res.status(500).json({ error: configError });
@@ -287,7 +288,8 @@ app.get("/api/summary", need, A(async (req, res) => {
 
 // ---------- announcements ----------
 app.get("/api/announcements", need, A(async (req, res) => res.json(await q("SELECT id,title,body,pinned,created_at FROM announcements ORDER BY pinned DESC, created_at DESC LIMIT 100"))));
-app.put("/api/announcements/:id/pin", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("UPDATE announcements SET pinned=$1 WHERE id=$2", [!!req.body.pinned, id]); res.json({ ok: true }); }));
+app.put("/api/announcements/:id/pin", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q(`WITH changed AS (UPDATE announcements SET pinned=$1 WHERE id=$2 AND pinned<>$1 RETURNING id,title,pinned)
+ INSERT INTO campus_trash(kind,payload,created) SELECT 'pin',to_jsonb(changed),$3 FROM changed`,[!!req.body.pinned,id,Date.now()]); res.json({ ok: true }); }));
 app.post("/api/announcements", needCR, A(async (req, res) => {
   const title = clean(req.body.title, 120);
   if (!title) return res.status(400).json({ error: "Add a title" });
@@ -295,7 +297,7 @@ app.post("/api/announcements", needCR, A(async (req, res) => {
   await notify({ kind: "announcement", title: "Announcement: " + title, body: clean(req.body.body, 200), tab: "Home", important: true, by: req.user.id });
   res.json({ id: r.id });
 }));
-app.delete("/api/announcements/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM announcements WHERE id=$1", [id]); res.json({ ok: true }); }));
+app.delete("/api/announcements/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q(`WITH gone AS (DELETE FROM announcements WHERE id=$1 RETURNING *) INSERT INTO campus_trash(kind,payload,created) SELECT 'announcements',to_jsonb(gone),$2 FROM gone`, [id,Date.now()]); res.json({ ok: true }); }));
 
 // ---------- assignments ----------
 app.get("/api/assignments", need, A(async (req, res) => {
@@ -512,7 +514,7 @@ app.post("/api/resources", needCR, A(async (req, res) => {
   const r = await one("INSERT INTO resources(title,url,subject_id,created_at) VALUES($1,$2,$3,$4) RETURNING id", [title, url, await optSubject(req.body.subject_id), Date.now()]);
   res.json({ id: r.id });
 }));
-app.delete("/api/resources/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q("DELETE FROM resources WHERE id=$1", [id]); res.json({ ok: true }); }));
+app.delete("/api/resources/:id", needCR, A(async (req, res) => { const id = intId(req.params.id); if (id) await q(`WITH gone AS (DELETE FROM resources WHERE id=$1 RETURNING *) INSERT INTO campus_trash(kind,payload,created) SELECT 'resources',to_jsonb(gone),$2 FROM gone`, [id,Date.now()]); res.json({ ok: true }); }));
 
 // ---------- exams and marks ----------
 app.get("/api/exams", need, A(async (req, res) => {
@@ -625,41 +627,28 @@ app.post("/api/attendance/open", needCR, A(async (req, res) => {
   const late = Math.min(Math.max(parseInt(req.body.late_after, 10) || 0, 0), mins);
   if (date !== today()) return res.status(400).json({ error: "Self-marking can only be opened for today" });
   if (!sid || !(await one("SELECT 1 AS x FROM subjects WHERE id=$1", [sid]))) return res.status(400).json({ error: "Choose a subject first" });
-  const mode = "both";
-  const radius = GEO.radiusOf(req.body.radius);
-  if (!radius) return res.status(400).json({error:"Select an allowed radius between 30 and 300 metres."});
-  let g;
-  if(req.body.location_source === "saved"){
-    const saved = await CLSX.geoGet();
-    if(!saved.set) return res.status(400).json({error:"Save a class location in Account first, or use your current GPS."});
-    g={lat:saved.lat,lng:saved.lng,label:saved.label||"Saved classroom"};
-  }else{
-    const f=GEO.fix(req.body,radius);
-    if(f.error) return res.status(400).json({error:f.error});
-    g={...f,label:clean(req.body.label,60)||"CR's classroom location"};
-  }
+  const mode = "code";
   const now = Date.now();
-  // The location is immutable once the session is opened.
   await q("UPDATE open_sessions SET closed=true WHERE subject_id=$1 AND date=$2 AND NOT closed", [sid, date]);
-  const r = await one("INSERT INTO open_sessions(subject_id,date,code,opened_at,closes_at,late_after,mode,geo_lat,geo_lng,geo_radius,geo_label) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id,code", [sid,date,newCode(),now,now+mins*60000,late,mode,g.lat,g.lng,radius,g.label]);
+  const r = await one("INSERT INTO open_sessions(subject_id,date,code,opened_at,closes_at,late_after,mode) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,code",[sid,date,newCode(),now,now+mins*60000,late,mode]);
   const sbn = await one("SELECT name FROM subjects WHERE id=$1", [sid]);
-  await notify({ kind: "attendance_open", title: "Attendance is open: " + sbn.name, body: (mode === "code" ? "Enter the class code" : mode === "geo" ? "Be in the classroom and tap the button" : "Be in the classroom and enter the class code") + " in the portal now to mark yourself present (open for " + mins + " min).", tab: "Attendance", important: true, key: "open|" + r.id, by: req.user.id });
+  await notify({ kind: "attendance_open", title: "Attendance is open: " + sbn.name, body: "Enter the class code in the portal now to mark yourself present (open for " + mins + " min).", tab: "Attendance", important: true, key: "open|" + r.id, by: req.user.id });
   res.json({ id: r.id, code: r.code });
 }));
 app.get("/api/attendance/open", need, A(async (req, res) => {
   const now = Date.now(), cr = req.user.role === "cr";
-  const rows = await q(`SELECT o.id,o.subject_id,s.name AS subject,o.date,o.code,o.opened_at,o.closes_at,o.late_after,o.closed,o.mode,o.geo_label,o.geo_radius,
+  const rows = await q(`SELECT o.id,o.subject_id,s.name AS subject,o.date,o.code,o.opened_at,o.closes_at,o.late_after,o.closed,o.mode,
     (SELECT COUNT(*)::int FROM self_marks m WHERE m.session_id=o.id) AS verified,
     (SELECT COUNT(*)::int FROM attendance a WHERE a.date=o.date AND a.subject_id=o.subject_id AND a.status IN ('P','L')) AS marked,
     (SELECT status FROM attendance a WHERE a.date=o.date AND a.subject_id=o.subject_id AND a.user_id=$1) AS mine
     FROM open_sessions o JOIN subjects s ON s.id=o.subject_id WHERE o.date=$2 ORDER BY o.opened_at DESC LIMIT 20`, [req.user.id, today()]);
   const total = (await one("SELECT COUNT(*)::int AS n FROM users WHERE role='student'")).n;
   const list = rows.map((x) => ({ id: x.id, subject_id: x.subject_id, subject: x.subject, date: x.date, opened_at: x.opened_at, closes_at: x.closes_at, late_after: x.late_after,
-    state: sessState(x, now), marked: x.marked, total, mine: x.mine || "", mode: "both", geo_label:x.geo_label,geo_radius:x.geo_radius,verified:x.verified, ...(cr ? { code: x.code } : {}) }));
-  res.json({ now, items: cr ? list : list.filter((x) => x.state === "open" && x.geo_radius) });
+    state: sessState(x, now), marked: x.marked, total, mine: x.mine || "", mode: x.mode,verified:x.verified, ...(cr ? { code: x.code } : {}) }));
+  res.json({ now, items: cr ? list : list.filter((x) => x.state === "open") });
 }));
 app.post("/api/attendance/open/:id/close", needCR, A(async (req, res) => {
-  const id = intId(req.params.id), o = id && await one("UPDATE open_sessions SET closed=true WHERE id=$1 RETURNING *", [id]);
+  const id = intId(req.params.id), o = id && await one("UPDATE open_sessions SET closed=true WHERE id=$1 RETURNING date,subject_id", [id]);
   if (!o) return res.status(404).json({ error: "Session not found" });
   let absent = 0;
   if (req.body.mark_absent) {
@@ -670,12 +659,12 @@ app.post("/api/attendance/open/:id/close", needCR, A(async (req, res) => {
   }
   res.json({ ok: true, absent });
 }));
-// CR session controls: rotating a code does not change the location or accepted marks.
+// CR session controls: rotating a code does not change accepted marks.
 app.post("/api/attendance/open/:id/control",needCR,A(async(req,res)=>{
   const id=intId(req.params.id),now=Date.now(),action=req.body.action;
   if(!id||!["rotate","extend"].includes(action)) return res.status(400).json({error:"Invalid action"});
-  const o=await one("SELECT * FROM open_sessions WHERE id=$1",[id]);
-  if(!o||o.closed||o.closes_at<=now||!o.geo_radius) return res.status(409).json({error:"Session is no longer active"});
+  const o=await one("SELECT id,closed,code,closes_at FROM open_sessions WHERE id=$1",[id]);
+  if(!o||o.closed||o.closes_at<=now) return res.status(409).json({error:"Session is no longer active"});
   let fresh=newCode();while(fresh===o.code) fresh=newCode();
   const r=action==="rotate"
     ?await one("UPDATE open_sessions SET code=$2 WHERE id=$1 AND NOT closed AND closes_at>$3 RETURNING code,closes_at",[id,fresh,now])
@@ -687,26 +676,24 @@ app.post("/api/attendance/self", need, A(async (req, res) => {
   if (req.user.role !== "student") return res.status(403).json({ error: "Only students mark themselves" });
   const id = intId(req.body.id), code = clean(req.body.code, 8);
   if (await throttled("self|" + req.user.id+"|"+id)) return res.status(429).json({ error: "Too many tries. Wait 15 minutes." });
-  const o = id && await one("SELECT o.*,s.name AS subject FROM open_sessions o JOIN subjects s ON s.id=o.subject_id WHERE o.id=$1", [id]);
+  const o = id && await one("SELECT o.id,o.code,o.subject_id,o.date,o.closed,o.closes_at,o.opened_at,o.late_after,s.name AS subject FROM open_sessions o JOIN subjects s ON s.id=o.subject_id WHERE o.id=$1", [id]);
   if (!o || o.closed || Date.now() >= o.closes_at || o.date !== today()) return res.status(400).json({ error: "This attendance session is closed" });
   if (!/^\d{4}$/.test(code)||code !== o.code) return res.status(400).json({ error: "Wrong code. Ask your CR for the current code." });
-  const v=GEO.verify(req.body,o);
-  if(v.error)return res.status(v.far?403:400).json({error:v.error,need:"location"});
   const now=Date.now();
   const st=o.late_after>0&&now>o.opened_at+o.late_after*60000?"L":"P";
   // Recheck the active session and code at write time, lock it against close/rotate.
   // Preserve a CR's existing present, late or approved leave marks.
   const marked=await one(`WITH live AS (
-    SELECT id,date,subject_id FROM open_sessions WHERE id=$1 AND code=$2 AND NOT closed AND closes_at>$3 AND geo_lat IS NOT NULL FOR UPDATE
+    SELECT id,date,subject_id FROM open_sessions WHERE id=$1 AND code=$2 AND NOT closed AND closes_at>$3 FOR UPDATE
   ), mark AS (
     INSERT INTO attendance(date,subject_id,user_id,status) SELECT date,subject_id,$4,$5 FROM live
     ON CONFLICT(date,subject_id,user_id) DO UPDATE SET status=excluded.status WHERE attendance.status='A'
     RETURNING status
   ), receipt AS (
-    INSERT INTO self_marks(session_id,user_id,distance,accuracy,at)
-    SELECT id,$4,$6,$7,$3 FROM live WHERE EXISTS(SELECT 1 FROM mark)
-    ON CONFLICT(session_id,user_id) DO UPDATE SET distance=excluded.distance,accuracy=excluded.accuracy,at=excluded.at RETURNING session_id
-  ) SELECT status FROM mark`,[id,code,now,req.user.id,st,v.distance,v.accuracy]);
+    INSERT INTO self_marks(session_id,user_id,at)
+    SELECT id,$4,$3 FROM live WHERE EXISTS(SELECT 1 FROM mark)
+    ON CONFLICT(session_id,user_id) DO UPDATE SET at=excluded.at RETURNING session_id
+  ) SELECT status FROM mark`,[id,code,now,req.user.id,st]);
   if(!marked){
     const active=await one("SELECT id FROM open_sessions WHERE id=$1 AND code=$2 AND NOT closed AND closes_at>$3",[id,code,Date.now()]);
     if(!active)return res.status(409).json({error:"Session closed or code changed. Ask your CR."});
@@ -715,7 +702,7 @@ app.post("/api/attendance/self", need, A(async (req, res) => {
     return res.json({ok:true,status:cur.status,already:true,subject:o.subject});
   }
   await q("DELETE FROM throttle WHERE key=$1",["self|"+req.user.id+"|"+id]);
-  res.json({ok:true,status:marked.status,subject:o.subject,distance:Math.round(v.distance)});
+  res.json({ok:true,status:marked.status,subject:o.subject});
 }));
 
 // ---------- bulk add students (paste a list) ----------
