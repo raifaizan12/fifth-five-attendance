@@ -6,6 +6,7 @@ const wp = () => (_wp = _wp || require("web-push")); // lazy: never blocks start
 module.exports = function (d) {
   const { q, one, today, clean, intId, A, need, needCR, settings, byRoll } = d;
   let vap = null, sender = null, lastRun = 0;
+  const hooks = [];
 
   const addDays = (s, n) => new Date(Date.parse(s + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   const diffDays = (a, b) => Math.round((Date.parse(a + "T12:00:00Z") - Date.parse(b + "T12:00:00Z")) / 864e5);
@@ -99,6 +100,7 @@ module.exports = function (d) {
     const sh = await q(`SELECT a.user_id,s.id AS sid,s.name,COUNT(*) FILTER (WHERE a.status IN ('P','L'))::int AS att,COUNT(*) FILTER (WHERE a.status='A')::int AS ab
       FROM attendance a JOIN subjects s ON s.id=a.subject_id JOIN users u ON u.id=a.user_id AND u.role='student' GROUP BY a.user_id,s.id,s.name`);
     jobs.push(...await shortageJobs(sh, min, t));
+    for (const h of hooks) { try { jobs.push(...(await h(t))); } catch (e) { console.error("daily hook failed:", e.message); } }
     await pool(jobs, 8);
     return jobs.length;
   }
@@ -187,5 +189,5 @@ module.exports = function (d) {
       res.json({ ok: true, checked: n });
     }));
   }
-  return { notify, ensureAlerts, register, setSender: (f) => { sender = f; }, pool };
+  return { notify, ensureAlerts, register, onDaily: (f) => hooks.push(f), setSender: (f) => { sender = f; }, pool };
 };

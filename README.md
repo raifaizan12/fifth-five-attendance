@@ -31,6 +31,26 @@ node server.js
 - The CR can add more CR accounts in the Students tab.
 - Database data lives in Neon, so redeploys never erase it.
 
+## Version 8: advanced classroom management + location attendance
+New **Classroom** tab (CR manages, students view; the CR can switch it off for students in Account).
+
+1. **Live Classroom Status** - every timetable class shows Upcoming / Live now / Completed (automatically by the clock) and the CR can mark it Cancelled, Rescheduled (new date, time, room) or start/end it. Students see it on Home and in the Classroom tab; cancel / reschedule alerts are sent as important push notifications.
+2. **Lecture Coverage Tracker** - paste the syllabus per subject (one topic per line), tick topics as they are taught. Progress bar, "up next" and remaining topics for everyone.
+3. **Teacher Visit Log** - date, subject, teacher, time in/out, topic, held / teacher absent. Per-teacher summary (lectures, hours, last visit).
+4. **Classroom Change Alerts** - "Change room" (this day only or from now on, which also updates the timetable) sends an important alert to everyone.
+5. **Substitute Lecture Management** - log a replacement lecture (who, instead of whom, why). Students are notified; filter the log to substitutes only. Logging a lecture can tick the syllabus topic automatically.
+6. **Lecture Notes Tracker** - every finished class / logged lecture gets a row; the CR adds the notes link (also saved to Resources and announced). Students see what is missing and can ask for notes.
+7. **Subject-wise Attendance Comparison** - best / weakest subject, class average per subject, and for the CR a student x subject heatmap; students see "you vs the class" with their rank.
+8. **Duty Roster** - duties (board cleaning, projector...) rotate automatically through the class by roll number, skip students on approved leave and Sundays; the person on duty gets a morning reminder. The CR can swap any slot.
+9. **Resource Booking** - labs, projectors, rooms. Students request a slot, the CR approves or rejects (clashes are blocked). Everyone sees availability per day.
+10. **Lecture Feedback** - the CR asks for feedback on a lecture; students rate clarity, pace, engagement, materials and overall (1-5) plus a comment. Answers are anonymous: the CR sees only averages and comments.
+
+**Attendance at a specific location (geofence)**
+- CR: Account -> Class location -> stand in the classroom -> "Use my current location". Choose the allowed distance (50-500 m).
+- When opening attendance choose **Code only**, **Code + location** or **Location only**.
+- The student's phone sends its position only when they tap "Mark me present". The server checks the distance and rejects poor GPS (worse than 150 m), wrong places and wrong codes. Only the distance is stored.
+- Limits to know: indoor GPS can be off by 10-30 m (keep 100 m or more), the browser must be allowed to use location, and someone with a fake-GPS app can still cheat, so use "Code + location" for important classes.
+
 ## Troubleshooting (server error / 500)
 Open `https://YOUR-SITE/api/health` in the browser. It shows the Node version, whether `DATABASE_URL` and `ADMIN_PASSWORD` are set, whether the database connects, and whether the PDF / Excel / push libraries load. Send that text to whoever is helping you.
 - `has_database_url: false` -> add `DATABASE_URL` in Vercel -> Settings -> Environment Variables, then Redeploy.

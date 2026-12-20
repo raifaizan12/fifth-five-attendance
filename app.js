@@ -105,13 +105,14 @@ ALTER TABLE attendance ALTER COLUMN subject_id SET NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS attendance_uniq ON attendance(date, subject_id, user_id);
 CREATE INDEX IF NOT EXISTS attendance_subject ON attendance(subject_id, date);
 `;
-const FEATURES = ["timetable", "resources", "exams", "leaves", "quiz", "countdown", "community", "battle"];
+const FEATURES = ["timetable", "resources", "exams", "leaves", "quiz", "countdown", "community", "battle", "classroom"];
 const DEFAULT_MSG = "The portal is being updated. Please check back soon.";
 
 let ready = null, configError = "";
 function init() {
   if (!ready) ready = (async () => {
     await exec(SCHEMA);
+    await exec(CLS.SCHEMA);
     // migrate older single-subject attendance into a "General" subject
     if (await one("SELECT 1 AS x FROM attendance WHERE subject_id IS NULL LIMIT 1")) {
       await q("INSERT INTO subjects(name,created_at) VALUES('General',$1) ON CONFLICT DO NOTHING", [Date.now()]);
@@ -137,7 +138,7 @@ async function settings() {
   const rows = await q("SELECT key,value FROM settings");
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   const mp = parseInt(m.min_pct, 10);
-  return { wa_link: m.wa_link || "", maint: m.maint === "1", message: m.message || DEFAULT_MSG, min_pct: mp >= 1 && mp <= 100 ? mp : 75, features: Object.fromEntries(FEATURES.map((f) => [f, m["feat_" + f] !== "0"])) };
+  return { wa_link: m.wa_link || "", maint: m.maint === "1", message: m.message || DEFAULT_MSG, min_pct: mp >= 1 && mp <= 100 ? mp : 75, features: Object.fromEntries(FEATURES.map((f) => [f, m["feat_" + f] !== "0"])), geo: m.geo_lat ? { set: true, label: m.geo_label || "", radius: parseInt(m.geo_radius, 10) || 100 } : { set: false } };
 }
 const putSet = (k, v) => q("INSERT INTO settings(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [k, String(v)]);
 
@@ -198,7 +199,7 @@ app.use("/api", A(async (req, res, next) => {
   next();
 }));
 
-const FEATURE_PATHS = { timetable: "timetable", resources: "resources", exams: "exams", leaves: "leaves", qotd: "quiz", events: "countdown", confessions: "community", lostfound: "community", market: "community", battles: "battle" };
+const FEATURE_PATHS = { timetable: "timetable", resources: "resources", exams: "exams", leaves: "leaves", qotd: "quiz", events: "countdown", confessions: "community", lostfound: "community", market: "community", battles: "battle", classroom: "classroom" };
 app.use("/api", A(async (req, res, next) => {
   if (req.user && req.user.role !== "cr") {
     const f = FEATURE_PATHS[req.path.split("/")[1]];
@@ -614,28 +615,37 @@ app.put("/api/attendance/session", needCR, A(async (req, res) => {
 // ---------- self-marking: the CR opens a session with a code, students in class enter it ----------
 const newCode = () => String(crypto.randomInt(0, 10000)).padStart(4, "0");
 const sessState = (x, now) => (x.closed ? "closed" : now > x.closes_at ? "expired" : "open");
+const haversine = (la1, lo1, la2, lo2) => {
+  const R = 6371000, r = (x) => x * Math.PI / 180, dLa = r(la2 - la1), dLo = r(lo2 - lo1);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(la1)) * Math.cos(r(la2)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+const MODES = ["code", "geo", "both"];
 app.post("/api/attendance/open", needCR, A(async (req, res) => {
   const sid = intId(req.body.subject_id), date = validDate(req.body.date) ? req.body.date : today();
   const mins = Math.min(Math.max(parseInt(req.body.minutes, 10) || 15, 2), 180);
   const late = Math.min(Math.max(parseInt(req.body.late_after, 10) || 0, 0), mins);
   if (date !== today()) return res.status(400).json({ error: "Self-marking can only be opened for today" });
   if (!sid || !(await one("SELECT 1 AS x FROM subjects WHERE id=$1", [sid]))) return res.status(400).json({ error: "Choose a subject first" });
+  const mode = MODES.includes(req.body.mode) ? req.body.mode : "code";
+  if (mode !== "code" && !(await CLSX.geoGet()).set) return res.status(400).json({ error: "Set the class location first (Account, then Class location)." });
   await q("UPDATE open_sessions SET closed=true WHERE subject_id=$1 AND date=$2 AND NOT closed", [sid, date]);
   const now = Date.now();
-  const r = await one("INSERT INTO open_sessions(subject_id,date,code,opened_at,closes_at,late_after) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,code", [sid, date, newCode(), now, now + mins * 60000, late]);
+  const r = await one("INSERT INTO open_sessions(subject_id,date,code,opened_at,closes_at,late_after,mode) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id,code", [sid, date, newCode(), now, now + mins * 60000, late, mode]);
   const sbn = await one("SELECT name FROM subjects WHERE id=$1", [sid]);
-  await notify({ kind: "attendance_open", title: "Attendance is open: " + sbn.name, body: "Enter the class code in the portal now to mark yourself present (open for " + mins + " min).", tab: "Attendance", important: true, key: "open|" + r.id, by: req.user.id });
+  await notify({ kind: "attendance_open", title: "Attendance is open: " + sbn.name, body: (mode === "code" ? "Enter the class code" : mode === "geo" ? "Be in the classroom and tap the button" : "Be in the classroom and enter the class code") + " in the portal now to mark yourself present (open for " + mins + " min).", tab: "Attendance", important: true, key: "open|" + r.id, by: req.user.id });
   res.json({ id: r.id, code: r.code });
 }));
 app.get("/api/attendance/open", need, A(async (req, res) => {
   const now = Date.now(), cr = req.user.role === "cr";
-  const rows = await q(`SELECT o.id,o.subject_id,s.name AS subject,o.date,o.code,o.opened_at,o.closes_at,o.late_after,o.closed,
+  const rows = await q(`SELECT o.id,o.subject_id,s.name AS subject,o.date,o.code,o.opened_at,o.closes_at,o.late_after,o.closed,o.mode,
     (SELECT COUNT(*)::int FROM attendance a WHERE a.date=o.date AND a.subject_id=o.subject_id AND a.status IN ('P','L')) AS marked,
     (SELECT status FROM attendance a WHERE a.date=o.date AND a.subject_id=o.subject_id AND a.user_id=$1) AS mine
     FROM open_sessions o JOIN subjects s ON s.id=o.subject_id WHERE o.date=$2 ORDER BY o.opened_at DESC LIMIT 20`, [req.user.id, today()]);
   const total = (await one("SELECT COUNT(*)::int AS n FROM users WHERE role='student'")).n;
   const list = rows.map((x) => ({ id: x.id, subject_id: x.subject_id, subject: x.subject, date: x.date, opened_at: x.opened_at, closes_at: x.closes_at, late_after: x.late_after,
-    state: sessState(x, now), marked: x.marked, total, mine: x.mine || "", ...(cr ? { code: x.code } : {}) }));
+    state: sessState(x, now), marked: x.marked, total, mine: x.mine || "", mode: x.mode || "code", ...(cr ? { code: x.code } : {}) }));
+  if (list.some((x) => x.mode !== "code")) { const g = await CLSX.geoGet(); list.forEach((x) => { if (x.mode !== "code") { x.geo_label = g.label || ""; x.geo_radius = g.radius || 100; } }); }
   res.json({ now, items: cr ? list : list.filter((x) => x.state === "open") });
 }));
 app.post("/api/attendance/open/:id/close", needCR, A(async (req, res) => {
@@ -652,17 +662,29 @@ app.post("/api/attendance/open/:id/close", needCR, A(async (req, res) => {
 }));
 app.post("/api/attendance/self", need, A(async (req, res) => {
   if (req.user.role === "cr") return res.status(403).json({ error: "Only students mark themselves" });
-  const id = intId(req.body.id), code = clean(req.body.code, 8);
+  const id = intId(req.body.id), code = clean(req.body.code, 8), lat = Number(req.body.lat), lng = Number(req.body.lng), acc = Number(req.body.acc);
   if (await throttled("self|" + req.user.id)) return res.status(429).json({ error: "Too many tries. Wait a few minutes." });
   const o = id && await one("SELECT o.*,s.name AS subject FROM open_sessions o JOIN subjects s ON s.id=o.subject_id WHERE o.id=$1", [id]);
   if (!o || o.closed || Date.now() > o.closes_at || o.date !== today()) return res.status(400).json({ error: "This attendance session is closed" });
-  if (code !== o.code) return res.status(400).json({ error: "Wrong code. Check the screen in class." });
+  const mode = o.mode || "code";
+  if (mode !== "geo" && code !== o.code) return res.status(400).json({ error: "Wrong code. Check the screen in class." });
+  let dist = null;
+  if (mode !== "code") {
+    const g = await CLSX.geoGet();
+    if (!g.set) return res.status(400).json({ error: "The CR has not set the class location yet." });
+    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180) || (lat === 0 && lng === 0)) return res.status(400).json({ error: "We could not read your location. Allow location access and try again.", need: "location" });
+    const accuracy = Number.isFinite(acc) && acc >= 0 ? acc : 9999;
+    if (accuracy > 150) return res.status(400).json({ error: `Your GPS is not accurate enough (about ${Math.round(accuracy)} m). Go near a window or outside and try again.`, need: "location" });
+    dist = haversine(lat, lng, g.lat, g.lng);
+    if (dist > g.radius + Math.min(accuracy, 50)) return res.status(403).json({ error: `You are about ${Math.round(dist)} m from ${g.label || "the classroom"}. Come within ${g.radius} m to mark your attendance.`, far: true });
+  }
   await q("DELETE FROM throttle WHERE key=$1", ["self|" + req.user.id]);
   const cur = await one("SELECT status FROM attendance WHERE date=$1 AND subject_id=$2 AND user_id=$3", [o.date, o.subject_id, req.user.id]);
   if (cur && (cur.status === "P" || cur.status === "L" || cur.status === "E")) return res.json({ ok: true, status: cur.status, already: true, subject: o.subject });
   const st = o.late_after > 0 && Date.now() > o.opened_at + o.late_after * 60000 ? "L" : "P";
   await q(`INSERT INTO attendance(date,subject_id,user_id,status) VALUES($1,$2,$3,$4) ON CONFLICT(date,subject_id,user_id) DO UPDATE SET status=excluded.status`, [o.date, o.subject_id, req.user.id, st]);
-  res.json({ ok: true, status: st, subject: o.subject });
+  if (dist !== null) await q("INSERT INTO self_marks(session_id,user_id,distance,accuracy,at) VALUES($1,$2,$3,$4,$5) ON CONFLICT(session_id,user_id) DO UPDATE SET distance=excluded.distance,accuracy=excluded.accuracy,at=excluded.at", [o.id, req.user.id, dist, Number.isFinite(acc) ? acc : null, Date.now()]);
+  res.json({ ok: true, status: st, subject: o.subject, distance: dist === null ? undefined : Math.round(dist) });
 }));
 
 // ---------- bulk add students (paste a list) ----------
@@ -1190,11 +1212,14 @@ app.post("/api/battles/:id/answer", need, A(async (req, res) => {
 }));
 
 // ---------- v7: notification centre + report downloads ----------
+const CLS = require("./classroom");
 const NT = require("./notify")({ q, one, today, clean, intId, A, need, needCR, settings, byRoll });
 const notify = NT.notify;
 NT.register(app);
 require("./reports")({ q, one, today, intId, validDate, byRoll, settings, A, need }).register(app);
 app.NT = NT;
+const CLSX = CLS({ q, one, today, clean, intId, validDate, validTime, A, need, needCR, settings, byRoll, notify, TZ, secret: JWT_SECRET, NT });
+CLSX.register(app);
 
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
 app.use(express.static(path.join(__dirname, "public"), { maxAge: "5m" }));
