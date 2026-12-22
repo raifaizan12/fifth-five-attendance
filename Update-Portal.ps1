@@ -1,7 +1,7 @@
-# Run from the extracted v11 project folder. Requires Git, Node.js 22 and npm.
+# Run from the extracted v12 project folder. Requires Git, Node.js 22 and npm.
 $ErrorActionPreference = 'Stop'
 $Repository = 'https://github.com/raifaizan12/fifth-five-attendance.git'
-$Destination = Join-Path $env:TEMP ("BSIT11-" + [guid]::NewGuid())
+$Destination = Join-Path $env:TEMP ("BSIT12-" + [guid]::NewGuid())
 foreach ($Name in 'git','node','npm.cmd') { Get-Command $Name -ErrorAction Stop | Out-Null }
 git clone $Repository $Destination
 if ($LASTEXITCODE -ne 0) { throw 'Clone failed.' }
@@ -21,6 +21,8 @@ try {
         git rm --ignore-unmatch -- geofence.js
         if ($LASTEXITCODE -ne 0) { throw 'Could not remove legacy geofence module.' }
     }
+    git rm --ignore-unmatch -- campus.js public/campus.css public/campus.js public/practice-worker.js public/vendor/pdf.min.mjs public/vendor/pdf.worker.min.mjs public/vendor/js-interpreter.min.js public/vendor/js-interpreter.min.js.LICENSE.txt public/vendor/LICENSE-interpreter public/vendor/LICENSE-pdfjs
+    if ($LASTEXITCODE -ne 0) { throw "Legacy file cleanup failed." }
     git diff --cached --quiet
     if ($LASTEXITCODE -eq 0) { Write-Host 'No changes to push.'; return }
     if ($LASTEXITCODE -ne 1) { throw 'Diff failed.' }
@@ -30,7 +32,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed. Nothing pushed.' }
     git diff --cached --stat
     if ((Read-Host "Type PUSH to update $Repository on branch $Branch") -cne 'PUSH') { Write-Host "Stopped before commit. Review $Destination"; return }
-    git commit -m "Portal v11: Campus tools and in-app release notes"
+    git commit -m "Portal v12: live attendance, header gallery and feedback"
     if ($LASTEXITCODE -ne 0) { throw 'Commit failed.' }
     git push origin $Branch
     if ($LASTEXITCODE -ne 0) { throw "Push failed. Check the clone at $Destination" }

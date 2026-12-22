@@ -416,7 +416,7 @@ table.heat{min-width:0}.hc{display:inline-block;min-width:46px;text-align:center
 .hc.g{background:var(--present-soft);color:var(--present)}.hc.a{background:var(--late-soft);color:var(--late)}.hc.r{background:var(--absent-soft);color:var(--absent)}.hc.n{color:var(--muted)}
 </style>
 <link rel="stylesheet" href="/refresh.css">
-<link rel="stylesheet" href="/campus.css"></head>
+<link rel="stylesheet" href="/live.css"></head>
 <body>
 <div class="shell guest" id="shell">
   <aside class="side" id="side"></aside>
@@ -429,7 +429,7 @@ table.heat{min-width:0}.hc{display:inline-block;min-width:46px;text-align:center
 <div class="sheet" id="sheet" data-act="closesheet"></div>
 <div id="toast" role="status"></div>
 <script src="/classroom.js"></script>
-<script src="/campus.js"></script>
+<script src="/live.js"></script>
 <script src="/plus.js"></script>
 <script>
 var me=null,cfg={maint:false,message:"",min_pct:75,features:{}},tab="Home",adate=today(),mode="login",seq=0,asub=null,asearch="",
@@ -450,6 +450,7 @@ async function api(m,p,b){
   var r=await fetch("/api"+p,{method:m,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Requested-With":"portal"},body:b?JSON.stringify(b):undefined});
   var j={};try{j=await r.json()}catch(e){}
   if(!r.ok){var e=new Error(j.error||("Error "+r.status));e.status=r.status;e.data=j;throw e}
+  if(p==="/attendance/open"&&j.now)serverClockOffset=j.now-Date.now();
   return j;
 }
 function fail(e){
@@ -605,8 +606,8 @@ function selfCards(items){
   if(!items||!items.length)return"";
   return items.map(function(x){
     if(x.mine==="P"||x.mine==="L"||x.mine==="E")return `<div class="card self ok fade"><div class="row nw"><div class="selfic">${ic("check",22)}</div><div class="grow"><h3>${esc(x.subject)}</h3><span class="meta">${x.mine==="E"?"You are on approved leave":"Your attendance is marked"}</span></div>${sTag(x.mine)}</div></div>`;
-    return `<div class="card self fade"><div class="live"><i></i>Attendance is open</div><h3>${esc(x.subject)}</h3><span class="meta">Enter the four-digit code from your CR. <b data-att-end="${x.closes_at}">--:--</b> remaining.</span>
-    <div class="codein"><input class="field code" id="sc${x.id}" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="0000" autocomplete="off" aria-label="Class code"><button class="btn" data-act="selfmark" data-id="${x.id}">${ic("check",18)}Mark me present</button></div></div>`;
+    return `<div class="card self fade"><div class="live"><i></i>${x.venue} attendance</div><h3>${esc(x.subject)}</h3><span class="meta">Enter the current code from your teacher or CR. ${x.rotating?"It changes every minute.":""} <b data-att-end="${x.closes_at}">--:--</b> remaining.</span>
+    ${checkFields(x)}<div class="codein"><input class="field code" id="sc${x.id}" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="0000" autocomplete="off" aria-label="Class code"><button class="btn" data-act="selfmark" data-id="${x.id}">${ic("check",18)}Check in</button></div></div>`;
   }).join("");
 }
 var selfHtml="",openS=[],busyMarks=0;
@@ -626,21 +627,21 @@ function coach(by){
 }
 function liveSummary(items){
   var o=items.filter(function(x){return x.state==="open"});
-  return o.map(function(x){return `<div class="card live-card"><div class="row"><div><div class="live"><i></i>Self-marking is open</div><h3 style="margin-top:4px">${esc(x.subject)} · code <span class="codebig sm">${esc(x.code)}</span></h3><span class="meta">${x.marked} of ${x.total} marked · closes ${hhmm(x.closes_at)}</span></div><button class="btn ghost sm" data-act="gotoatt" data-s="${x.subject_id}">Open</button></div></div>`}).join("");
+  return o.map(function(x){return `<div class="card live-card"><div class="row"><div><div class="live"><i></i>Self-marking is open</div><h3 style="margin-top:4px">${esc(x.subject)} · ${x.venue}</h3><span class="meta">${x.marked} of ${x.total} marked · closes ${hhmm(x.closes_at)}</span></div><button class="btn ghost sm" data-act="gotoatt" data-s="${x.subject_id}">Open</button></div></div>`}).join("");
 }
 async function home(){
   var cr=me.role==="cr",F=cfg.features||{},safe=function(p){return p.catch(function(){return null})};
   var R=await Promise.all([api("GET","/summary"),api("GET","/announcements"),safe(cr?api("GET","/students"):api("GET","/attendance/me")),
-    F.timetable!==false?safe(api("GET","/timetable")):null,F.exams!==false?safe(api("GET","/exams")):null,safe(api("GET","/attendance/open")),cr?safe(api("GET","/lists")):null,F.countdown!==false?safe(api("GET","/events")):null,F.quiz!==false&&!cr?safe(api("GET","/qotd")):null,cr?null:safe(api("GET","/game")),F.classroom!==false?safe(api("GET","/classroom/today")):null]);
+    F.timetable!==false?safe(api("GET","/timetable")):null,F.exams!==false?safe(api("GET","/exams")):null,safe(api("GET","/attendance/open")),cr?safe(api("GET","/lists")):null,F.countdown!==false?safe(api("GET","/events")):null,F.quiz!==false&&!cr?safe(api("GET","/qotd")):null,cr?null:safe(api("GET","/game")),F.classroom!==false?safe(api("GET","/classroom/today")):null,safe(api("GET","/covers"))]);
   var s=R[0],l=R[1],x=R[2],tt=R[3],ex=R[4],op=R[5],ls=R[6],evs=R[7],qd=R[8],gm=R[9]&&R[9].game,cls=R[10];
   pend=s.pending_leaves||0;
   var hr=new Date().getHours(),hi=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",first=esc(me.name.split(" ")[0]);
   var dt=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
-  var h=`<div class="hero"><div><h2>${hi}, ${first}</h2><p>${dt}</p><span class="gchip" style="--h:250">${PORTAL}</span></div>`+
+  var h=`<div class="hero welcome">${coverSlides(R[11]||[])}<div><span class="eyebrow">INFORMATION TECHNOLOGY</span><h2>${hi}, ${first}</h2><p>${dt}</p><span class="gchip" style="--h:250">${PORTAL}</span></div>`+
     (cr?`<div class="fl" style="margin:0"><button class="btn" data-act="tab" data-t="Attendance">${ic("check",18)}Take attendance</button>${pend?`<button class="btn" data-act="tab" data-t="Leave">${pend} leave request${pend>1?"s":""}</button>`:""}</div>`
        :`<div style="display:flex;align-items:center;gap:14px"><div style="text-align:right"><b style="font-size:13px;opacity:.85;font-weight:600">My attendance</b></div>${ring(s.pct,92)}</div>`)+`</div>`;
-  h+=campusBanner();
-  h+=`<div class="card row"><div><h3>Portal Plus</h3><p class="meta">Attendance receipts, correction requests, polls and the private planner</p></div><button class="btn ghost sm" data-act="tab" data-t="Plus">Open workspace ${ic("chevr",16)}</button></div>`;
+  
+  h+=`<div class="shortcut">${[["Plus","Receipts & corrections","check"],["Lessons","Lesson feedback","cap"],["Assignments","Assignments","list"]].map(([key,label,icon])=>`<button data-act="tab" data-t="${key}">${ic(icon,19)}${label}</button>`).join("")}</div>`;
   if(cr){
     var risk=x?x.items.filter(function(z){return z.pct!==null&&z.pct<MIN()}).sort(function(a,b){return a.pct-b.pct}):[];
     var openL=ls?ls.filter(function(z){return z.members&&z.done<z.members}).length:0;
@@ -728,12 +729,12 @@ function markBtns(s,cur){
 }
 function liveCard(){
   var o=(openS||[]).find(function(x){return String(x.subject_id)===String(asub)&&x.state==="open"&&x.date===adate});
-  if(o)return `<div class="card session-control"><div class="row"><div><span class="secure-badge">Live attendance</span><h3 style="margin-top:10px">${esc(o.subject)}</h3><p class="meta">Share this code in class. Rotate it to invalidate the previous code.</p></div><div class="codebig">${esc(o.code)}</div></div>
+  if(o)return `<div class="card session-control"><div class="row"><div><span class="secure-badge">Live attendance</span><h3 style="margin-top:10px">${esc(o.subject)}</h3><p class="meta">${o.venue} · ${o.rotating?"Code changes every minute.":"Share this code with attendees."} ${esc(o.prompt)}</p></div><div class="codebig" data-current-until="${o.code_until}">${esc(o.code)}</div></div>
   <div class="session-status"><div class="session-stat"><span>Time remaining</span><b data-att-end="${o.closes_at}">${timeLeft(o.closes_at)}</b></div><div class="session-stat"><span>Code check-ins</span><b>${o.verified}</b></div><div class="session-stat"><span>Marked P / L</span><b>${o.marked} / ${o.total}</b></div></div>
   <div class="bar"><i style="width:${o.total?Math.round(o.marked/o.total*100):0}%;background:var(--present)"></i></div>
   <div class="fl"><button class="btn ghost sm" data-act="plus-rotate" data-id="${o.id}">Rotate code</button><button class="btn ghost sm" data-act="plus-extend" data-id="${o.id}">+5 minutes</button><button class="btn ghost sm" data-act="plus-roster" data-id="${o.id}">Check-in roster</button></div><div class="fl"><button class="btn ghost sm" data-act="closeopen" data-id="${o.id}" data-abs="0">Close session</button><button class="btn sm" data-act="closeopen" data-id="${o.id}" data-abs="1">Close & mark remaining absent</button></div></div>`;
   if(adate!==today())return "";
-  return `<div class="card session-control"><h3>Open attendance by code</h3><p class="meta">Choose how long students can check in. Share the four-digit code in class.</p>
+  return `<div class="card session-control"><h3>Live attendance</h3><p class="meta">Share the code in the room or on your video call. Hybrid students choose where they joined.</p>${sessionOptions()}
   <div class="grid2"><div><label class="lbl" for="om">Session duration</label><select class="field" id="om"><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></div><div><label class="lbl" for="ol">Mark late after</label><select class="field" id="ol"><option value="0">Never</option><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option></select></div></div>
   <button class="btn" data-act="startopen">${ic("radio",18)}Generate attendance code</button></div>`;
 }
@@ -1027,7 +1028,7 @@ async function account(){
   h+=`<div class="card"><h3 style="margin-bottom:8px">My details</h3><label class="lbl" for="pn">Name</label><input class="field" id="pn" value="${esc(me.name)}">${cr?"":`<label class="lbl" for="pr">Roll number</label><input class="field" id="pr" value="${esc(me.roll)}">`}<button class="btn" data-act="saveprof">Save details</button></div>`;
   if(cr){
     cfg=s;
-    h+=logoCard();
+    h+=await coverSettings();h+=logoCard();
     h+=`<div class="card"><h3>${ic("whatsapp",18)} Class WhatsApp group</h3><div class="meta" style="margin:4px 0 10px">Paste your group’s invite link. Students get a “Join group” button, and you can share any alert or announcement to the group with one tap. (WhatsApp does not let websites post into a group automatically, so you press send in WhatsApp.)</div><div class="row nw"><input class="field" id="wal" value="${esc(s.wa_link||"")}" placeholder="https://chat.whatsapp.com/…" style="margin:0"><button class="btn ghost sm" data-act="savewa">Save</button></div></div><div class="card"><h3>Attendance rules</h3><div class="meta" style="margin-bottom:10px">Students below this percentage are flagged everywhere, and get “attend the next N classes” advice.</div><div class="row nw"><input class="field" id="minp" type="number" min="1" max="100" value="${s.min_pct}" style="margin:0;max-width:120px"><span class="meta">% minimum attendance</span><button class="btn ghost sm" data-act="savemin" style="margin-left:auto">Save</button></div></div>`;
     h+=`<div class="card"><div class="row"><div><h3>Maintenance mode</h3><div class="meta">${s.maint?"On: students see a maintenance screen":"Off: portal is live"}</div></div><button class="tog${s.maint?" on":""}" data-act="maint" role="switch" aria-checked="${s.maint}" aria-label="Maintenance mode"></button></div><label class="lbl" style="margin-top:14px" for="mm">Message shown to students</label><textarea class="field" id="mm" rows="3">${esc(s.message)}</textarea><button class="btn ghost" data-act="savemsg">Save message</button></div>`;
     h+=`<div class="card"><h3>Student portal sections</h3><div class="meta" style="margin-bottom:6px">Turn sections on or off for students. CRs always see everything.</div>${[["timetable","Timetable"],["resources","Resources"],["exams","Exams and marks"],["leaves","Leave requests"],["quiz","Question of the day"],["countdown","Class countdown"],["community","Community (confessions, lost & found, market)"],["battle","Live class battles"]].map(function(x){var on=(s.features||{})[x[0]]!==false;return `<div class="row" style="padding:9px 0;border-top:1px solid var(--line)"><span style="font-weight:600">${x[1]}</span><button class="tog${on?" on":""}" data-act="feat" data-f="${x[0]}" data-on="${on?1:0}" role="switch" aria-checked="${on}" aria-label="${x[1]}"></button></div>`}).join("")}</div>`;
@@ -1416,10 +1417,10 @@ function exportCard(ctx){
   if(t==="attendance"||t==="subject"||t==="student"||t==="performance")f+=`<div><label class="lbl" for="xf">From</label><input class="field" type="date" id="xf" value="${xfrom||(t==="student"||t==="performance"?"":rfrom)}" max="${today()}"></div><div><label class="lbl" for="xto">To</label><input class="field" type="date" id="xto" value="${xto||rto}" max="${today()}"></div>`;
   return `<div class="card report-studio" id="xcard"><h3 style="margin-bottom:4px">${ic("down",18)} Download centre</h3><div class="meta" style="margin-bottom:10px">University-branded reports, ready to print or share. PDF for printing, Excel for editing.</div>
   <div class="inl">${sel("xt","Report",XT,t)}${f}</div>
-  <div class="fl" style="margin:12px 0 0"><label class="chk"><input type="checkbox" id="signpdf"> Include saved CR signature on PDF</label><button class="btn" data-act="xdl" data-f="pdf">${ic("print",18)}Download PDF</button><button class="btn ghost" data-act="xdl" data-f="xlsx">${ic("down",18)}Download Excel</button></div></div>`;
+  <div class="fl" style="margin:12px 0 0"><button class="btn" data-act="xdl" data-f="pdf">${ic("print",18)}Download PDF</button><button class="btn ghost" data-act="xdl" data-f="xlsx">${ic("down",18)}Download Excel</button></div></div>`;
 }
 function exportQuery(fmt){
-  var q="type="+xtype+"&format="+fmt+(fmt==="pdf"&&$("signpdf")?.checked?"&signed=1":"");
+  var q="type="+xtype+"&format="+fmt;
   if(xtype==="subject"||xtype==="monthly"){if(xsub)q+="&subject_id="+xsub}
   if(xtype==="monthly")q+="&month="+xmonth;
   if(xtype==="student")q+="&student_id="+(xstu||(lastExp.stu[0]&&lastExp.stu[0].id)||"");
@@ -1470,10 +1471,10 @@ function exportChange(id,v){
 }
 
 /* ---------- shell ---------- */
-var VIEWS={Campus:campusView,Plus:plusView,Classroom:function(){return CLASSROOM.view()},Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
-var META={Campus:["Campus","Study tools, class activities and updates","cap"],Plus:["Portal Plus","Attendance insights, corrections, planner and polls",'sparkle'],Classroom:["Classroom","Live status, syllabus, duties, booking and feedback",'cap'],Alerts:["Notifications","Alerts, deadlines and class updates",'bell'],Battle:["Class Battle","Everyone answers together, live",'zap'],Quiz:["Daily Quiz","One question a day. Rankings for everyone",'help'],Countdown:["Countdown","Exams, presentations and holidays",'clock'],Community:["Community","Confessions, lost & found and marketplace",'chat'],ID:["ID Card","Your student card, XP and badges",'idcard'],Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
+var VIEWS={Lessons:lessonView,Plus:plusView,Classroom:function(){return CLASSROOM.view()},Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
+var META={Lessons:["Lesson feedback","Questions and understanding after check-in","cap"],Plus:["Portal Plus","Attendance insights, corrections, planner and polls",'sparkle'],Classroom:["Classroom","Live status, syllabus, duties, booking and feedback",'cap'],Alerts:["Notifications","Alerts, deadlines and class updates",'bell'],Battle:["Class Battle","Everyone answers together, live",'zap'],Quiz:["Daily Quiz","One question a day. Rankings for everyone",'help'],Countdown:["Countdown","Exams, presentations and holidays",'clock'],Community:["Community","Confessions, lost & found and marketplace",'chat'],ID:["ID Card","Your student card, XP and badges",'idcard'],Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
 function tabsFor(){
-  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves",Quiz:"quiz",Countdown:"countdown",Community:"community",Battle:"battle",Classroom:"classroom"},t=["Home","Alerts","Attendance","Lists","Campus","Plus"];
+  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves",Quiz:"quiz",Countdown:"countdown",Community:"community",Battle:"battle",Classroom:"classroom"},t=["Home","Alerts","Attendance","Lists","Lessons","Plus"];
   if(cr)t.push("Report");
   t.push("Assignments");
   ["Classroom","Timetable","Resources","Exams","Leave","Quiz","Battle","Countdown","Community"].forEach(function(x){if(F[FT[x]]!==false||cr)t.push(x)});
@@ -1512,7 +1513,7 @@ async function render(skel){
   try{
     var h=await VIEWS[tab]();if(my!==seq)return;
     drawShell();
-    campusCheck();
+    
     v.innerHTML=banner+head+`<div id="vb"${skel?' class="fade"':""}>${h}</div>`;
   }catch(e){if(my===seq)fail(e)}
 }
@@ -1527,7 +1528,7 @@ setInterval(async function(){
       if(tab==="Attendance"&&!busyMarks&&R[1].subject_id===asub&&adate===R[1].date){openS=R[0].items;lastAtt.marks=R[1].marks;repaintAtt()}
     }else if(me.role!=="cr"&&(tab==="Home"||tab==="Attendance")){
       var r=await api("GET","/attendance/open"),h=selfCards(r.items),b=$("selfbox"),ae=document.activeElement;
-      if(b&&h!==selfHtml&&!(ae&&ae.tagName==="INPUT"&&b.contains(ae)&&ae.value)){selfHtml=h;b.innerHTML=h}
+      if(b&&h!==selfHtml&&!b.querySelector("input:focus,select:focus")&&!Array.from(b.querySelectorAll("input,select")).some(el=>el.value)){selfHtml=h;b.innerHTML=h}
     }
   }catch(e){}
   polling=false;
@@ -1540,7 +1541,10 @@ document.addEventListener("click",function(e){
   if(e.target.closest("a")&&b.dataset.act==="openlist")return;
   var a=b.dataset.act,id=b.dataset.id;
   act(async function(){
-    if(a==="logout")campusReset();
+    if(a==="photo")return $("pic"+id).click();
+    if(a==="delphoto"){if(await confirmD("Remove this photo?","It will disappear from the class header.")){await api("PUT","/covers/"+id,{photo:null});return render()}return}
+    if(a==="slide"){document.querySelectorAll(".cover").forEach((el,i)=>el.hidden=i!==Number(id));document.querySelectorAll(".slidebar button").forEach(el=>el.setAttribute("aria-pressed",String(el===b)));return}
+    if(a==="sendlesson"){await api("PUT","/lesson-feedback/"+id,{feedback:val("level"+id),question:val("ask"+id)});toast("Feedback saved");return render()}
     var px=plusAct(a,b,id);if(px!==undefined)return px;
     var ex=extraAct(a,b,id);if(ex!==undefined)return ex;
     var cx=CLASSROOM.act(a,b,id);if(cx!==undefined)return cx;
@@ -1570,7 +1574,7 @@ document.addEventListener("click",function(e){
     if(a==="postasg"){if(!val("gt"))return toast("Add a title");await api("POST","/assignments",{title:val("gt"),subject:val("gs"),due:val("gd")});return render()}
     if(a==="delasg"){if(!await confirmD("Delete assignment?","This removes it for everyone."))return;await api("DELETE","/assignments/"+id);return render()}
     /* student self-marking */
-    if(a==="selfmark"){const code=val("sc"+id);if(!/^\d{4}$/.test(code))return toast("Enter the four-digit code");const result=await api("POST","/attendance/self",{id,code});toast(result.already?"Already recorded":result.status==="L"?"Marked late":"Marked present");return render()}
+    if(a==="selfmark"){const code=val("sc"+id);if(!/^\d{4}$/.test(code))return toast("Enter the four-digit code");const result=await api("POST","/attendance/self",{id,code,channel:val("channel"+id),answer:val("answer"+id)});toast(result.already?"Already recorded":result.status==="L"?"Marked late":"Marked present");return render()}
     /* attendance (CR) */
     if(a==="pick"){asub=id;return render()}
     if(a==="manage"){manage=!manage;return repaintAtt()}
@@ -1594,7 +1598,7 @@ document.addEventListener("click",function(e){
       toast("Session moved");asub=f[0];adate=f[1]||adate;return render();
     }
     if(a==="delsess"){if(!await confirmD("Delete this session?","All "+b.dataset.n+" attendance for "+b.dataset.d+" will be removed."))return;await api("DELETE","/attendance?date="+b.dataset.d+"&subject_id="+b.dataset.s);return render()}
-    if(a==="startopen"){await api("POST","/attendance/open",{subject_id:asub,date:adate,minutes:val("om"),late_after:val("ol")});toast("Attendance is open");return render()}
+    if(a==="startopen"){await api("POST","/attendance/open",{subject_id:asub,date:adate,minutes:val("om"),late_after:val("ol"),venue:val("venue"),rotating:$("rolling").checked,prompt:val("promptLive"),solution:val("answerLive")});toast("Attendance is open");return render()}
     if(a==="closeopen"){var ab=b.dataset.abs==="1";if(ab&&!await dialog({title:"Close and mark the rest absent?",text:"Everyone who has not marked themselves becomes Absent (or On leave if their leave is approved).",ok:"Close and mark",danger:true}))return;var cr2=await api("POST","/attendance/open/"+id+"/close",{mark_absent:ab});toast(ab?cr2.absent+" marked absent":"Session closed");return render()}
     /* student calendar */
     if(a==="calnav"){var y=+cmonth.slice(0,4),m=+cmonth.slice(5,7)+(+b.dataset.d);var dd=new Date(y,m-1,1);cmonth=dd.getFullYear()+"-"+pad(dd.getMonth()+1);cday="";$("calcard").innerHTML=calHtml();return}

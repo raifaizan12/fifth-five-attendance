@@ -357,11 +357,6 @@ module.exports = function (d) {
       catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); throw e; }
       const logo=await one("SELECT value FROM settings WHERE key='portal_logo'");
       if(logo)doc.logo=Buffer.from(logo.value,"base64");
-      if(cr&&fmt==="pdf"&&req.query.signed==="1"){
-       const sign=await one("SELECT asset FROM campus WHERE kind='signature' AND removed IS NULL AND owner=$1 ORDER BY id DESC LIMIT 1",[req.user.id]);
-       if(!sign)return res.status(400).json({error:"Save your signature in Campus first."});
-       doc.signature=Buffer.from(sign.asset.split(",")[1],"base64");
-      }
       const buf = fmt === "pdf" ? await renderPdf(doc) : await renderXlsx(doc);
       const name = `BSIT5M-${doc.file}-${today()}.${fmt}`.replace(/[^\w.\-]+/g, "_");
       res.set({ "Content-Type": fmt === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store" });

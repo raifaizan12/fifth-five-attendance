@@ -1,28 +1,19 @@
-# BS IT 5M | Campus v11
-
-Home → What’s new opens the in-app release notes for all 40 tools. On phones use More → Campus. Attendance stays code-only. Legacy location data is not deleted. Existing users retain their roles.
-
-## Update your existing installation
-
-Extract the ZIP. In the folder containing package.json, use Windows PowerShell to run .\Update-Portal.ps1 with Git and Node.js 22 installed. The optional updater clones raifaizan12/fifth-five-attendance, stages the release files and removes the obsolete geofence.js module if tracked. It runs npm ci and npm test before asking you to type PUSH. It can overwrite newer remote edits to files included in this release. Review the diff before confirming. It never force-pushes. The script is for Windows and was not run against your repository. Alternatively upload the project root to your existing Vercel setup. Keep your current environment variables and take a database backup before upgrading. New tables are created at first API startup. Check /api/health after deployment.
-
-## Configuration and limits
-
-- The eight study tools use a server-side, Chat Completions-compatible provider. Configure STUDY_AI_URL with its full HTTPS chat completions endpoint, STUDY_AI_MODEL with the provider's model ID, and STUDY_AI_KEY with its secret. Redeploy. Never publish the key. Provider usage may cost money. The tools send submitted text to that provider. Review the provider's data practices before submitting class material. The integration tests use a simulated provider. Browser PDF extraction reads selectable text only, up to 24,000 characters.
-- Class management → Urgent alerts shows a full-screen notice on page load and at 30-second checks while the portal is visible. Acknowledgements are explicit confirmations. Delegation grants only Campus event and notice publishing, up to seven days. Scheduled locks cover selected student routes, not downloaded content.
-- Archives save attendance snapshots. Recycle Bin restores announcements and resource links. Undo also reverses pin changes. Other deletions are permanent. Report signatures are images attached only when the CR checks the box in Reports. They are not cryptographic signatures.
-- Private locker PDFs up to 200 KB and resized photos use the database. These are access controlled, not end-to-end encrypted. Anonymous posts hide author names from readers but keep account IDs in the database. Birthdays are opt-in. Use only authorized images. The shared whiteboard polls every four seconds and displays the latest 250 strokes. Class collections display up to 250 current entries per type. Matching uses an exact subject name, ignoring case. The playground runs ES5 JavaScript in a time-limited interpreted worker. Use print(value).
-- Graduation date is CR-set. Yearbook uses browser Print → Save as PDF. Class pet growth uses assignments, quizzes and challenge points. Time capsules hide content until their date through portal access rules.
-- Browser dependencies bundled with licenses in public/vendor include pdfjs-dist 4.10.38 and js-interpreter 6.0.1. Run npm test before the optional browser test to produce its PDF fixture. No live account credentials are needed for these tests.
-
-## Version 10 · Code-only attendance
-
-In Attendance, select today’s subject, set the duration and late threshold, and generate the four-digit code. Signed-in students enter it on Home or Attendance. Rotate it manually or close the session after check-in. A shared code cannot establish physical presence.
-
-Deploy the project root with the existing database and environment settings. On first startup, any active legacy location-based sessions close. Previous marks and historical database fields remain intact. No location data is collected for new check-ins. Run npm ci and npm test for local integration checks.
-
 # BS IT 5M (2024-28) Portal
 The Islamia University of Bahawalpur · Department of Information Technology
+## Version 12
+
+Use Account → Home header photos to add, replace or remove up to three pictures. Everyone signed in can use the small buttons at the bottom of Home to switch pictures.
+
+In Attendance choose a subject and today's date. Choose Classroom, Online or Hybrid. Set a duration and a late threshold. Enable one-minute code changes for a projected screen or live video call. For a lesson check, add both a question and a short answer. Matching ignores case and surrounding spaces. Share only the code with the class.
+
+Students sign in and check in from Home or Attendance. Hybrid students select their location type. No GPS is collected. A code can be forwarded and cannot prove physical presence. Check the roster before marking remaining students absent. Each student has one official mark per subject per day. A second session does not overwrite present, late or leave marks.
+
+Lesson feedback shows students their 15 latest code check-ins. They can share a question and their confidence level with staff. The existing combined CR/teacher role can view up to 500 recent check-ins with names, questions and participation formats. Responses are identifiable.
+
+The Campus section and associated tools, including its recycle bin and PDF signatures, have been retired. Old database tables are left intact. New announcement and resource deletions are permanent. The app adds the new tables and columns at startup. Keep the existing Neon connection and environment variables when updating. Back up your database before deployment.
+
+To update the existing GitHub project from Windows, extract this ZIP, review Update-Portal.ps1 and run it in PowerShell. It clones the current branch, copies release files, removes obsolete module files, runs tests and asks for PUSH before publishing. Verify the diff first. If Vercel is connected to that branch, check the deployment after pushing.
+
 
 CR/teacher login, student login, **subject-wise attendance with reports (CSV / print to PDF)**, assignments,
 announcements and maintenance mode.
