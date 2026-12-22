@@ -1,5 +1,19 @@
 # BS IT 5M (2024-28) Portal
 The Islamia University of Bahawalpur · Department of Information Technology
+## Version 13.1
+
+Open Home → Class memories to share a class milestone. The CR or teacher can publish a message, photo or both. Set an optional Pakistan time for a surprise. The title and countdown are visible immediately. The server withholds the picture and message until the scheduled time. Students can view full photos and give one heart per post. The wall refreshes while open every ten seconds and checks for reveals when countdowns reach zero.
+
+Live Room and the older Classroom module have been removed. Attendance modes, timetable, header adjustments and faster photo loading remain. Old database tables are left intact. Version 13.1 can be installed directly over version 12.
+
+### Adjust a header photo
+
+Sign in as CR/teacher. Go to Account → Home header photos → Adjust. Select Desktop or Phone. Zoom in and drag the image, or use the position sliders. Save both layouts together. Reset crop affects the currently selected layout. The preview uses representative screen sizes. The precise crop depends on the available space. Replacing a photo resets both crops.
+
+## Version 12.1
+
+The first header image starts before dashboard requests finish. Other slides download on selection. Versioned covers and logos use the private browser cache. Existing photos work without re-uploading. New uploads use smaller JPEGs.
+
 ## Version 12
 
 Use Account → Home header photos to add, replace or remove up to three pictures. Everyone signed in can use the small buttons at the bottom of Home to switch pictures.
@@ -44,20 +58,6 @@ node server.js
   change an existing account; it is only used when no CR exists.
 - The CR can add more CR accounts in the Students tab.
 - Database data lives in Neon, so redeploys never erase it.
-
-## Version 8: advanced classroom management
-New **Classroom** tab (CR manages, students view; the CR can switch it off for students in Account).
-
-1. **Live Classroom Status** - every timetable class shows Upcoming / Live now / Completed (automatically by the clock) and the CR can mark it Cancelled, Rescheduled (new date, time, room) or start/end it. Students see it on Home and in the Classroom tab; cancel / reschedule alerts are sent as important push notifications.
-2. **Lecture Coverage Tracker** - paste the syllabus per subject (one topic per line), tick topics as they are taught. Progress bar, "up next" and remaining topics for everyone.
-3. **Teacher Visit Log** - date, subject, teacher, time in/out, topic, held / teacher absent. Per-teacher summary (lectures, hours, last visit).
-4. **Classroom Change Alerts** - "Change room" (this day only or from now on, which also updates the timetable) sends an important alert to everyone.
-5. **Substitute Lecture Management** - log a replacement lecture (who, instead of whom, why). Students are notified; filter the log to substitutes only. Logging a lecture can tick the syllabus topic automatically.
-6. **Lecture Notes Tracker** - every finished class / logged lecture gets a row; the CR adds the notes link (also saved to Resources and announced). Students see what is missing and can ask for notes.
-7. **Subject-wise Attendance Comparison** - best / weakest subject, class average per subject, and for the CR a student x subject heatmap; students see "you vs the class" with their rank.
-8. **Duty Roster** - duties (board cleaning, projector...) rotate automatically through the class by roll number, skip students on approved leave and Sundays; the person on duty gets a morning reminder. The CR can swap any slot.
-9. **Resource Booking** - labs, projectors, rooms. Students request a slot, the CR approves or rejects (clashes are blocked). Everyone sees availability per day.
-10. **Lecture Feedback** - the CR asks for feedback on a lecture; students rate clarity, pace, engagement, materials and overall (1-5) plus a comment. Answers are anonymous: the CR sees only averages and comments.
 
 ## Troubleshooting (server error / 500)
 Open `https://YOUR-SITE/api/health` in the browser. It shows the Node version, whether `DATABASE_URL` and `ADMIN_PASSWORD` are set, whether the database connects, and whether the PDF / Excel / push libraries load. Send that text to whoever is helping you.

@@ -106,16 +106,18 @@ ALTER TABLE attendance ALTER COLUMN subject_id SET NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS attendance_uniq ON attendance(date, subject_id, user_id);
 CREATE INDEX IF NOT EXISTS attendance_subject ON attendance(subject_id, date);
 `;
-const FEATURES = ["timetable", "resources", "exams", "leaves", "quiz", "countdown", "community", "battle", "classroom"];
+const FEATURES = ["timetable", "resources", "exams", "leaves", "quiz", "countdown", "community", "battle"];
 const DEFAULT_MSG = "The portal is being updated. Please check back soon.";
 
 let ready = null, configError = "";
 function init() {
   if (!ready) ready = (async () => {
     await exec(SCHEMA);
-    await exec(CLS.SCHEMA);
+    await exec(`ALTER TABLE open_sessions ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'code';
+CREATE TABLE IF NOT EXISTS self_marks(session_id INT NOT NULL REFERENCES open_sessions(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, at DOUBLE PRECISION NOT NULL, PRIMARY KEY(session_id,user_id));`);
     await exec(PLUS.SCHEMA);
     await exec(require("./live").SCHEMA);
+    await exec(require("./memories").schema);
     // migrate older single-subject attendance into a "General" subject
     if (await one("SELECT 1 AS x FROM attendance WHERE subject_id IS NULL LIMIT 1")) {
       await q("INSERT INTO subjects(name,created_at) VALUES('General',$1) ON CONFLICT DO NOTHING", [Date.now()]);
@@ -160,6 +162,7 @@ const A = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(
 const parseCookies = (h) => Object.fromEntries((h || "").split(";").map((s) => s.trim().split("=")).filter((a) => a[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join("="))]));
 const clean = (s, max) => String(s == null ? "" : s).trim().slice(0, max);
 const tidy = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+const coverList = () => q("SELECT slot,version,framing FROM covers ORDER BY slot");
 const userOut = (u) => ({ id: u.id, username: u.username, name: u.name, roll: u.roll, role: u.role, has_photo: !!u.photo, pv: (u.photo || "").length });
 const TZ = process.env.PORTAL_TZ || "Asia/Karachi";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -186,7 +189,7 @@ app.use("/api", (req, res, next) => {
 app.use("/api", A(async (req, res, next) => {
   const t = parseCookies(req.headers.cookie).token;
   if (t) {
-    try { const { id } = jwt.verify(t, JWT_SECRET); const u = await one("SELECT * FROM users WHERE id=$1", [id]); if (u) req.user = u; } catch (e) { /* bad token */ }
+    try { const { id } = jwt.verify(t, JWT_SECRET); const u = await one("SELECT id,name,username,roll,created_at,role,pass_hash"+(req.path==="/me"?",photo":"")+" FROM users WHERE id=$1", [id]); if (u) req.user = u; } catch (e) { /* bad token */ }
   }
   next();
 }));
@@ -196,13 +199,13 @@ const needCR = (req, res, next) => !req.user ? res.status(401).json({ error: "Pl
 const OPEN = new Set(["/portal-logo","/me", "/logout", "/settings", "/login", "/register"]);
 app.use("/api", A(async (req, res, next) => {
   if (req.user && req.user.role !== "cr" && !OPEN.has(req.path)) {
-    const s = await settings();
-    if (s.maint) return res.status(503).json({ error: "maintenance", message: s.message });
+    const s = await one("SELECT value AS maint FROM settings WHERE key='maint'");
+    if (s && s.maint==="1") return res.status(503).json({ error: "maintenance", message: s.message });
   }
   next();
 }));
 
-const FEATURE_PATHS = { timetable: "timetable", resources: "resources", exams: "exams", leaves: "leaves", qotd: "quiz", events: "countdown", confessions: "community", lostfound: "community", market: "community", battles: "battle", classroom: "classroom" };
+const FEATURE_PATHS = { timetable: "timetable", resources: "resources", exams: "exams", leaves: "leaves", qotd: "quiz", events: "countdown", confessions: "community", lostfound: "community", market: "community", battles: "battle" };
 app.use("/api", A(async (req, res, next) => {
   if (req.user && req.user.role !== "cr") {
     const f = FEATURE_PATHS[req.path.split("/")[1]];
@@ -220,6 +223,7 @@ async function throttled(key) {
 }
 
 require("./live").register({app,q,one,A,need,needCR,today,clean,intId,validDate,notify:(o)=>notify(o),throttled});
+require("./memories").register({app,q,one,A,need,needCR,clean,intId});
 // ---------- auth ----------
 app.post("/api/login", A(async (req, res) => {
   if (configError) return res.status(500).json({ error: configError });
@@ -232,7 +236,7 @@ app.post("/api/login", A(async (req, res) => {
   if (s.maint && u.role !== "cr") return res.status(503).json({ error: "maintenance", message: s.message });
   await q("DELETE FROM throttle WHERE key=$1", [key]);
   setCookie(req, res, u.id);
-  res.json({ user: userOut(u), settings: s });
+  res.json({ user: userOut(u), settings: s, covers:await coverList() });
 }));
 app.post("/api/register", A(async (req, res) => {
   if (CLASS_CODE && clean(req.body.code, 80) !== CLASS_CODE) return res.status(403).json({ error: "Wrong class code" });
@@ -245,10 +249,13 @@ app.post("/api/register", A(async (req, res) => {
     [username, name, roll, bcrypt.hashSync(password, 10), Date.now()]);
   if (!u) return res.status(409).json({ error: "That username is taken" });
   setCookie(req, res, u.id);
-  res.json({ user: userOut(u), settings: await settings() });
+  res.json({ user: userOut(u), settings: await settings(), covers:await coverList() });
 }));
 app.post("/api/logout", (req, res) => { res.clearCookie("token", { path: "/" }); res.json({ ok: true }); });
-app.get("/api/me", A(async (req, res) => res.json({ user: req.user ? userOut(req.user) : null, settings: await settings() })));
+app.get("/api/me", A(async (req, res) => {
+  const [config,covers]=await Promise.all([settings(),req.user?coverList():[]]);
+  res.set("Cache-Control","no-store").json({user:req.user?userOut(req.user):null,settings:config,covers});
+}));
 app.get("/api/settings", A(async (req, res) => res.json(await settings())));
 app.put("/api/settings", needCR, A(async (req, res) => {
   if (req.body.maint !== undefined) await putSet("maint", req.body.maint ? "1" : "0");
@@ -1236,14 +1243,11 @@ app.post("/api/battles/:id/answer", need, A(async (req, res) => {
 }));
 
 // ---------- v7: notification centre + report downloads ----------
-const CLS = require("./classroom");
 const NT = require("./notify")({ q, one, today, clean, intId, A, need, needCR, settings, byRoll });
 const notify = NT.notify;
 NT.register(app);
 require("./reports")({ q, one, today, intId, validDate, byRoll, settings, A, need }).register(app);
 app.NT = NT;
-const CLSX = CLS({ q, one, today, clean, intId, validDate, validTime, A, need, needCR, settings, byRoll, notify, TZ, secret: JWT_SECRET, NT });
-CLSX.register(app);
 PLUS({app,q,one,need,needCR,A,intId,today,validDate,clean,settings,notify});
 
 app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));

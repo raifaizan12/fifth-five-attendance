@@ -17,10 +17,11 @@ exports.code=(o,now,secret)=>{
  return String(value%10000).padStart(4,'0');
 };
 exports.register=({app,q,one,A,need,needCR,clean,intId})=>{
- app.get('/api/covers',need,A(async(req,res)=>res.json(await q('SELECT slot,version FROM covers ORDER BY slot'))));
+ app.get('/api/covers',need,A(async(req,res)=>res.json(await q('SELECT slot,version,framing FROM covers ORDER BY slot'))));
  app.get('/api/covers/:slot',need,A(async(req,res)=>{
-  const img=await one('SELECT photo FROM covers WHERE slot=$1',[intId(req.params.slot)||0]);
+  const img=await one('SELECT photo,version FROM covers WHERE slot=$1',[intId(req.params.slot)||0]);
   if(!img)return res.sendStatus(404);
+  res.vary('Cookie').set('Cache-Control',req.query.v===img.version?'private, max-age=86400, immutable':'no-store');
   res.type('jpeg').send(Buffer.from(img.photo,'base64'));
  }));
  app.put('/api/covers/:slot',needCR,A(async(req,res)=>{
@@ -29,7 +30,7 @@ exports.register=({app,q,one,A,need,needCR,clean,intId})=>{
   if(photo===null)await q('DELETE FROM covers WHERE slot=$1',[slot]);
   else{
    if(typeof photo!=='string'||photo.length>290000||!/^\/9j\/[A-Za-z0-9+/]+=*$/.test(photo))return res.status(400).json({error:'Select a smaller JPEG image.'});
-   await q('INSERT INTO covers VALUES($1,$2,$3) ON CONFLICT(slot) DO UPDATE SET photo=excluded.photo,version=excluded.version',[slot,photo,crypto.randomUUID()]);
+   await q('INSERT INTO covers(slot,photo,version) VALUES($1,$2,$3) ON CONFLICT(slot) DO UPDATE SET photo=excluded.photo,version=excluded.version,framing=DEFAULT',[slot,photo,crypto.randomUUID()]);
   }
   res.json({ok:true});
  }));

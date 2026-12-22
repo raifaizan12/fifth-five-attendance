@@ -26,7 +26,7 @@ module.exports = function(d) {
  app.get("/api/portal-logo", A(async(req,res)=>{
    const r=await one("SELECT value FROM settings WHERE key='portal_logo'");
    if(!r) return res.status(404).end();
-   res.set({"Content-Type":"image/png","Cache-Control":"no-store"});res.send(Buffer.from(r.value,"base64"));
+   res.set({"Content-Type":"image/png","Cache-Control":req.query.v?"private, max-age=86400":"no-store"});res.send(Buffer.from(r.value,"base64"));
  }));
  app.put("/api/portal-logo", needCR, A(async(req,res)=>{
    if(req.body.clear===true) { await q("DELETE FROM settings WHERE key='portal_logo'");return res.json(await settings()); }

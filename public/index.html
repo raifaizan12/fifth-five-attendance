@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="BS IT 5M">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
 --bg:#f2f3fa;--surface:#fff;--surface2:#f6f7fd;--ink:#151832;--muted:#686d8a;--line:#e5e7f2;
@@ -416,7 +416,7 @@ table.heat{min-width:0}.hc{display:inline-block;min-width:46px;text-align:center
 .hc.g{background:var(--present-soft);color:var(--present)}.hc.a{background:var(--late-soft);color:var(--late)}.hc.r{background:var(--absent-soft);color:var(--absent)}.hc.n{color:var(--muted)}
 </style>
 <link rel="stylesheet" href="/refresh.css">
-<link rel="stylesheet" href="/live.css"></head>
+<link rel="stylesheet" href="/live.css"><link rel="stylesheet" href="/memories.css"></head>
 <body>
 <div class="shell guest" id="shell">
   <aside class="side" id="side"></aside>
@@ -428,7 +428,7 @@ table.heat{min-width:0}.hc{display:inline-block;min-width:46px;text-align:center
 </div>
 <div class="sheet" id="sheet" data-act="closesheet"></div>
 <div id="toast" role="status"></div>
-<script src="/classroom.js"></script>
+<script src="/memories.js"></script>
 <script src="/live.js"></script>
 <script src="/plus.js"></script>
 <script>
@@ -629,19 +629,30 @@ function liveSummary(items){
   var o=items.filter(function(x){return x.state==="open"});
   return o.map(function(x){return `<div class="card live-card"><div class="row"><div><div class="live"><i></i>Self-marking is open</div><h3 style="margin-top:4px">${esc(x.subject)} · ${x.venue}</h3><span class="meta">${x.marked} of ${x.total} marked · closes ${hhmm(x.closes_at)}</span></div><button class="btn ghost sm" data-act="gotoatt" data-s="${x.subject_id}">Open</button></div></div>`}).join("");
 }
-async function home(){
-  var cr=me.role==="cr",F=cfg.features||{},safe=function(p){return p.catch(function(){return null})};
-  var R=await Promise.all([api("GET","/summary"),api("GET","/announcements"),safe(cr?api("GET","/students"):api("GET","/attendance/me")),
-    F.timetable!==false?safe(api("GET","/timetable")):null,F.exams!==false?safe(api("GET","/exams")):null,safe(api("GET","/attendance/open")),cr?safe(api("GET","/lists")):null,F.countdown!==false?safe(api("GET","/events")):null,F.quiz!==false&&!cr?safe(api("GET","/qotd")):null,cr?null:safe(api("GET","/game")),F.classroom!==false?safe(api("GET","/classroom/today")):null,safe(api("GET","/covers"))]);
-  var s=R[0],l=R[1],x=R[2],tt=R[3],ex=R[4],op=R[5],ls=R[6],evs=R[7],qd=R[8],gm=R[9]&&R[9].game,cls=R[10];
-  pend=s.pending_leaves||0;
+function welcomeHeader(photos,s,cr){
   var hr=new Date().getHours(),hi=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",first=esc(me.name.split(" ")[0]);
   var dt=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
-  var h=`<div class="hero welcome">${coverSlides(R[11]||[])}<div><span class="eyebrow">INFORMATION TECHNOLOGY</span><h2>${hi}, ${first}</h2><p>${dt}</p><span class="gchip" style="--h:250">${PORTAL}</span></div>`+
+  var h=`<div class="hero welcome">${coverSlides(photos)}<div><span class="eyebrow">INFORMATION TECHNOLOGY</span><h2>${hi}, ${first}</h2><p>${dt}</p><span class="gchip" style="--h:250">${PORTAL}</span></div>`+
     (cr?`<div class="fl" style="margin:0"><button class="btn" data-act="tab" data-t="Attendance">${ic("check",18)}Take attendance</button>${pend?`<button class="btn" data-act="tab" data-t="Leave">${pend} leave request${pend>1?"s":""}</button>`:""}</div>`
        :`<div style="display:flex;align-items:center;gap:14px"><div style="text-align:right"><b style="font-size:13px;opacity:.85;font-weight:600">My attendance</b></div>${ring(s.pct,92)}</div>`)+`</div>`;
   
-  h+=`<div class="shortcut">${[["Plus","Receipts & corrections","check"],["Lessons","Lesson feedback","cap"],["Assignments","Assignments","list"]].map(([key,label,icon])=>`<button data-act="tab" data-t="${key}">${ic(icon,19)}${label}</button>`).join("")}</div>`;
+  return h;
+}
+async function home(){
+  const homeSeq=seq, first=initialCovers;
+  initialCovers=null;
+  const pictures=first||api("GET","/covers").catch(()=>[]);
+  Promise.resolve(pictures).then(photos=>{
+    const slot=$("quickHeader");
+    if(seq===homeSeq&&slot&&me&&tab==="Home")slot.outerHTML=welcomeHeader(photos,{pct:null},me.role==="cr");
+  });
+  var cr=me.role==="cr",F=cfg.features||{},safe=function(p){return p.catch(function(){return null})};
+  var R=await Promise.all([api("GET","/summary"),api("GET","/announcements"),safe(cr?api("GET","/students"):api("GET","/attendance/me")),
+    F.timetable!==false?safe(api("GET","/timetable")):null,F.exams!==false?safe(api("GET","/exams")):null,safe(api("GET","/attendance/open")),cr?safe(api("GET","/lists")):null,F.countdown!==false?safe(api("GET","/events")):null,F.quiz!==false&&!cr?safe(api("GET","/qotd")):null,cr?null:safe(api("GET","/game")),pictures]);
+  var s=R[0],l=R[1],x=R[2],tt=R[3],ex=R[4],op=R[5],ls=R[6],evs=R[7],qd=R[8],gm=R[9]&&R[9].game;
+  pend=s.pending_leaves||0;
+  var h=welcomeHeader(R[10]||[],s,cr);
+  h+=`<div class="shortcut">${[["Memories","Class memories","camera"],["Plus","Receipts & corrections","check"],["Lessons","Lesson feedback","cap"],["Assignments","Assignments","list"]].map(([key,label,icon])=>`<button data-act="tab" data-t="${key}">${ic(icon,19)}${label}</button>`).join("")}</div>`;
   if(cr){
     var risk=x?x.items.filter(function(z){return z.pct!==null&&z.pct<MIN()}).sort(function(a,b){return a.pct-b.pct}):[];
     var openL=ls?ls.filter(function(z){return z.members&&z.done<z.members}).length:0;
@@ -660,8 +671,7 @@ async function home(){
     if(x)h+=coach(x.by_subject);
   }
   if(evs&&evs.length)h+=nextEventCard(evs);
-  if(cls&&cls.classes)h+=`<h2 class="h2">Today&rsquo;s classes</h2>`+(cls.classes.length?CLASSROOM.todayCards(cls.classes):empty("cal","No classes today","Enjoy the free time."));
-  else if(F.timetable!==false&&tt){var dn=new Date().getDay()||7,td=tt.filter(function(z){return z.day===dn});h+=`<h2 class="h2">Today’s classes</h2>`+(td.length?td.map(ttRow).join(""):empty("cal","No classes today","Enjoy the free time."))}
+  if(F.timetable!==false&&tt){var dn=new Date().getDay()||7,td=tt.filter(function(z){return z.day===dn});h+=`<h2 class="h2">Today’s classes</h2>`+(td.length?td.map(ttRow).join(""):empty("cal","No classes today","Enjoy the free time."))}
   if(F.exams!==false&&ex){var t0=today(),up=ex.filter(function(z){return z.date>=t0}).reverse().slice(0,3);if(up.length)h+=`<h2 class="h2">Upcoming exams</h2>`+up.map(function(z){return `<div class="card row"><div><h3>${esc(z.title)}</h3><span class="meta">${esc(z.subject||"General")}</span></div><span class="tag brand">${z.date}</span></div>`}).join("")}
   h+=`<h2 class="h2">Announcements</h2>`;
   if(!l.length)h+=empty("mega","No announcements yet","Updates from your CR will show up here.");
@@ -1051,7 +1061,7 @@ camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 
 });
 var cview="confess",cstat="pending",pshow=false,pfil="all",pendingPhoto="",wIdx=0,wData=null;
 function photoUrl(t,id,v){return "/api/img/"+t+"/"+id+"?v="+(v||0)}
-function avatarP(u,sz){return u&&u.has_photo?`<img class="av ph" style="--s:${sz||40}px" src="${photoUrl("user",u.id,u.pv)}" alt="" loading="lazy">`:avatar(u?u.name:"?","",sz)}
+function avatarP(u,sz){return u&&u.has_photo?`<img class="av ph" style="--s:${sz||40}px" src="${photoUrl("user",u.id,u.pv)}" alt="" decoding="async" loading="${me&&me.id===u.id?"eager":"lazy"}">`:avatar(u?u.name:"?","",sz)}
 function readPhoto(file,max,square){
   return new Promise(function(res,rej){
     if(!file||!/^image\//.test(file.type))return rej(new Error("Choose an image file"));
@@ -1126,7 +1136,7 @@ function postForm(type){
 }
 var PTAG={lost:["Lost","warn"],found:["Found",""],sell:["For sale","brand"],exchange:["Exchange","late"],free:["Free",""]};
 function postCard(x,type){
-  var t=PTAG[x.kind]||[x.kind,""],closed=x.status!=="open",lf=type==="lostfound",img=x.has_photo?`<img class="pimg" src="${photoUrl(lf?"lost":"market",x.id,x.created_at)}" alt="" loading="lazy">`:"";
+  var t=PTAG[x.kind]||[x.kind,""],closed=x.status!=="open",lf=type==="lostfound",img=x.has_photo?`<img decoding="async" class="pimg" src="${photoUrl(lf?"lost":"market",x.id,x.created_at)}" alt="" loading="lazy">`:"";
   var phone=(x.contact||"").replace(/[^\d+]/g,""),wa=phone.length>=10?`<a class="btn ghost sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/${phone.replace(/^\+/,"").replace(/^0/,"92")}">WhatsApp</a>`:"";
   return `<div class="card fade pcard${closed?" closed":""}">${img}<div class="pbody"><div class="row nw"><div class="grow"><h3>${esc(x.title)}</h3><div class="fl"><span class="tag ${t[1]}">${t[0]}</span>${x.price?`<span class="tag brand">${esc(x.price)}</span>`:""}${closed?`<span class="tag">${lf?"Resolved":"Sold / closed"}</span>`:""}<span class="meta">${esc(x.poster)} · ${ago(x.created_at)}</span></div></div></div>${x.description?`<div class="meta" style="margin-top:8px;font-size:14px;white-space:pre-wrap">${esc(x.description)}</div>`:""}<div class="meta" style="margin-top:8px"><b>Contact:</b> ${esc(x.contact)}</div>
   <div class="fl" style="margin-top:10px">${!closed?wa:""}${x.mine||me.role==="cr"?`<button class="btn ghost sm" data-act="poststatus" data-t="${type}" data-id="${x.id}">${closed?"Reopen":lf?"Mark resolved":"Mark sold"}</button><button class="btn ghost sm danger" data-act="postdel" data-t="${type}" data-id="${x.id}" aria-label="Delete post">${ic("trash",15)}</button>`:""}</div></div></div>`;
@@ -1471,13 +1481,13 @@ function exportChange(id,v){
 }
 
 /* ---------- shell ---------- */
-var VIEWS={Lessons:lessonView,Plus:plusView,Classroom:function(){return CLASSROOM.view()},Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
-var META={Lessons:["Lesson feedback","Questions and understanding after check-in","cap"],Plus:["Portal Plus","Attendance insights, corrections, planner and polls",'sparkle'],Classroom:["Classroom","Live status, syllabus, duties, booking and feedback",'cap'],Alerts:["Notifications","Alerts, deadlines and class updates",'bell'],Battle:["Class Battle","Everyone answers together, live",'zap'],Quiz:["Daily Quiz","One question a day. Rankings for everyone",'help'],Countdown:["Countdown","Exams, presentations and holidays",'clock'],Community:["Community","Confessions, lost & found and marketplace",'chat'],ID:["ID Card","Your student card, XP and badges",'idcard'],Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
+var VIEWS={Memories:Memories.view,Lessons:lessonView,Plus:plusView,Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
+var META={Memories:["Class memories","Photos, milestones and scheduled surprises","camera"],Lessons:["Lesson feedback","Questions and understanding after check-in","cap"],Plus:["Portal Plus","Attendance insights, corrections, planner and polls",'sparkle'],Alerts:["Notifications","Alerts, deadlines and class updates",'bell'],Battle:["Class Battle","Everyone answers together, live",'zap'],Quiz:["Daily Quiz","One question a day. Rankings for everyone",'help'],Countdown:["Countdown","Exams, presentations and holidays",'clock'],Community:["Community","Confessions, lost & found and marketplace",'chat'],ID:["ID Card","Your student card, XP and badges",'idcard'],Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
 function tabsFor(){
-  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves",Quiz:"quiz",Countdown:"countdown",Community:"community",Battle:"battle",Classroom:"classroom"},t=["Home","Alerts","Attendance","Lists","Lessons","Plus"];
+  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves",Quiz:"quiz",Countdown:"countdown",Community:"community",Battle:"battle"},t=["Home","Alerts","Attendance","Lists","Memories","Lessons","Plus"];
   if(cr)t.push("Report");
   t.push("Assignments");
-  ["Classroom","Timetable","Resources","Exams","Leave","Quiz","Battle","Countdown","Community"].forEach(function(x){if(F[FT[x]]!==false||cr)t.push(x)});
+  ["Timetable","Resources","Exams","Leave","Quiz","Battle","Countdown","Community"].forEach(function(x){if(F[FT[x]]!==false||cr)t.push(x)});
   t.push("ID");
   if(cr)t.push("Students");
   t.push("Account");
@@ -1499,7 +1509,7 @@ function drawShell(){
 async function render(skel){
   var my=++seq,v=$("view"),sh=$("shell");
   if(!me){sh.className="shell guest";$("side").innerHTML=$("top").innerHTML=$("dock").innerHTML=$("sheet").innerHTML="";shellKey="";v.innerHTML=authView();return}
-  if(me.role!=="cr"&&skel){try{cfg=await api("GET","/settings")}catch(e){}if(my!==seq)return}
+  if(me.role!=="cr"&&skel&&!(tab==="Home"&&initialCovers)){try{cfg=await api("GET","/settings")}catch(e){}if(my!==seq)return}
   if(me.role!=="cr"&&cfg.maint){sh.className="shell guest";$("side").innerHTML=$("top").innerHTML=$("dock").innerHTML="";shellKey="";v.innerHTML=maintView();return}
   sh.className="shell";
   var T=tabsFor(),isCR=me.role==="cr";
@@ -1508,13 +1518,16 @@ async function render(skel){
   var hideHead=tab==="Home"||tab==="Battle"&&false||tab==="ID"||(tab==="Exams"&&mexam)||(tab==="Lists"&&curList);
   var head=hideHead?"":`<div class="ph"><h1>${META[tab][0]}</h1><p>${tab==="Attendance"&&!isCR?"Your attendance in every subject":META[tab][1]}</p></div>`;
   var banner=(!isCR&&tab!=="Alerts"?pushBannerHtml():"")+(cfg.maint&&isCR?`<div class="banner">${ic("tool",20)}Maintenance mode is on. Students currently see the maintenance screen.</div>`:"");
-  if(skel)v.innerHTML=banner+head+`<div id="vb">${skeleton()}</div>`;
+  if(skel)v.innerHTML=banner+head+`<div id="vb">${tab==="Home"?'<div id="quickHeader"></div>':""}${skeleton()}</div>`;
   if(isCR&&skel&&tab!=="Home"&&tab!=="Leave")api("GET","/summary").then(function(s){if(s.pending_leaves!==pend){pend=s.pending_leaves;drawShell()}}).catch(function(){});
   try{
     var h=await VIEWS[tab]();if(my!==seq)return;
     drawShell();
     
+    const selected=tab==="Home"&&v.querySelector(".welcome")?.dataset.selection;
     v.innerHTML=banner+head+`<div id="vb"${skel?' class="fade"':""}>${h}</div>`;
+    if(tab==="Memories")Memories.tick();
+    if(selected){const btn=v.querySelector('.slidebar button[data-id="'+selected+'"]');if(btn)selectCover(btn)}
   }catch(e){if(my===seq)fail(e)}
 }
 
@@ -1542,12 +1555,14 @@ document.addEventListener("click",function(e){
   var a=b.dataset.act,id=b.dataset.id;
   act(async function(){
     if(a==="photo")return $("pic"+id).click();
-    if(a==="delphoto"){if(await confirmD("Remove this photo?","It will disappear from the class header.")){await api("PUT","/covers/"+id,{photo:null});return render()}return}
-    if(a==="slide"){document.querySelectorAll(".cover").forEach((el,i)=>el.hidden=i!==Number(id));document.querySelectorAll(".slidebar button").forEach(el=>el.setAttribute("aria-pressed",String(el===b)));return}
+    if(a==="delphoto"){initialCovers=null;if(await confirmD("Remove this photo?","It will disappear from the class header.")){await api("PUT","/covers/"+id,{photo:null});return render()}return}
+    if(a==="memory")return Memories.action(b);
+    if(a==="frame")return frameEditor(id);
+    if(a==="slide")return selectCover(b);
+
     if(a==="sendlesson"){await api("PUT","/lesson-feedback/"+id,{feedback:val("level"+id),question:val("ask"+id)});toast("Feedback saved");return render()}
     var px=plusAct(a,b,id);if(px!==undefined)return px;
     var ex=extraAct(a,b,id);if(ex!==undefined)return ex;
-    var cx=CLASSROOM.act(a,b,id);if(cx!==undefined)return cx;
     if(a==="tab"){tab=b.dataset.t;mexam=null;curList=null;lshowNew=false;pshow=false;sheetOpen=false;window.scrollTo(0,0);return render(true)}
     if(a==="gotoatt"){tab="Attendance";asub=b.dataset.s;adate=today();window.scrollTo(0,0);return render(true)}
     if(a==="opensheet"){sheetOpen=true;$("sheet").className="sheet open";return}
@@ -1559,7 +1574,7 @@ document.addEventListener("click",function(e){
       $("aerr").textContent="";
       try{
         var r=a==="login"?await api("POST","/login",{username:val("un"),password:$("pw").value}):await api("POST","/register",{name:val("rn"),roll:val("rr"),code:val("rc"),username:val("un"),password:$("pw").value});
-        me=r.user;cfg=r.settings;tab="Home";shellKey="";await pushSync();pollUnread();setTimeout(askPush,900);return render(true);
+        me=r.user;initialCovers=r.covers||null;cfg=r.settings;tab="Home";shellKey="";pushSync();pollUnread();setTimeout(askPush,900);return render(true);
       }catch(er){
         if(er.status===503&&er.data&&er.data.error==="maintenance"){cfg.maint=true;cfg.message=er.data.message}
         $("aerr").textContent=er.status===503?"The portal is under maintenance. "+(cfg.message||""):er.message;return;
@@ -1672,7 +1687,6 @@ document.addEventListener("input",function(e){
 document.addEventListener("change",function(e){
   var t=e.target,id=t.id;
   if(exportChange(id,t.value))return;
-  if(CLASSROOM.change(t))return;
   if(id==="pfile"&&t.files[0]){act(async function(){var p=await readPhoto(t.files[0],360,true),r=await api("PUT","/me/photo",{photo:p});me=r.user;toast("Photo updated");shellKey="";return render()});return}
   if(id==="postph"&&t.files[0]){act(async function(){pendingPhoto=await readPhoto(t.files[0],640,false);$("phprev").innerHTML='<img class="phprev" src="'+pendingPhoto+'" alt="">'});return}
   if(t.classList&&t.classList.contains("lv")){act(function(){return saveListRow(t.dataset.uid,{value:t.value.trim()})});return}
@@ -1690,10 +1704,10 @@ document.addEventListener("keydown",function(e){
   if(b)b.click();
 });
 (async function(){
-  try{var r=await api("GET","/me");me=r.user;cfg=r.settings}catch(e){}
+  try{var r=await api("GET","/me");me=r.user;initialCovers=r.covers||null;cfg=r.settings}catch(e){}
   if(navigator.serviceWorker)navigator.serviceWorker.register("/sw.js").catch(function(){});
   var hh=(location.hash||"").slice(1);
-  if(me){await pushSync();pollUnread();if(hh&&tabsFor().list.indexOf(hh)>=0)tab=hh;setTimeout(askPush,1500)}
+  if(me){pushSync();pollUnread();if(hh&&tabsFor().list.indexOf(hh)>=0)tab=hh;setTimeout(askPush,1500)}
   render(true);
 })();
 

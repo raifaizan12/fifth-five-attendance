@@ -1,6 +1,17 @@
+let initialCovers=null;
+async function selectCover(button){
+ const gallery=button.closest(".welcome"), images=gallery.querySelectorAll(".cover");
+ const img=images[Number(button.dataset.id)];
+ gallery.dataset.selection=button.dataset.id;
+ if(!img.src&&img.dataset.url)img.src=img.dataset.url;
+ try{await img.decode()}catch{toast("Could not load photo. Try again.");img.dataset.url=img.src;img.removeAttribute("src");return}
+ if(gallery.dataset.selection!==button.dataset.id)return;
+ images.forEach(el=>el.hidden=el!==img);
+ gallery.querySelectorAll(".slidebar button").forEach(el=>el.setAttribute("aria-pressed",String(el===button)));
+}
 function coverUrl(c){return "/api/covers/"+c.slot+"?v="+c.version}
 function coverSlides(rows){
- return rows.map((c,i)=>`<img class="cover" alt="" src="${coverUrl(c)}" ${i?'hidden':''}>`).join("")+
+ return rows.map((c,i)=>`<img class="cover" style="${cropStyle(c.framing)}" alt="" ${i?'hidden data-url':'fetchpriority="high" src'}="${coverUrl(c)}">`).join("")+
  (rows.length>1?`<div class="slidebar">${rows.map((c,i)=>`<button aria-label="Show picture ${i+1}" aria-pressed="${i===0}" data-act="slide" data-id="${i}"></button>`).join("")}</div>`:"")
 }
 async function coverSettings(){
@@ -10,7 +21,7 @@ async function coverSettings(){
  return `<div>${c?`<img alt="Header ${i}" src="${coverUrl(c)}">`:'<div class="blankphoto">'+ic('plus',20)+'</div>'}
  <input type="file" hidden accept="image/jpeg,image/png,image/webp" id="pic${i}" data-photo="${i}">
  <button class="btn ghost sm" data-act="photo" data-id="${i}">${c?'Replace':'Add photo'}</button>
- ${c?`<button class="btn ghost sm" data-act="delphoto" data-id="${i}">Remove</button>`:''}</div>`
+ ${c?`<button class="btn sm" data-act="frame" data-id="${i}">Adjust</button><button class="btn ghost sm" data-act="delphoto" data-id="${i}">Remove</button>`:''}</div>`
  }).join("")}</div></section>`
 }
 document.addEventListener("change",async e=>{
@@ -19,14 +30,14 @@ document.addEventListener("change",async e=>{
  try{
  if(file.size>15*1024*1024)throw Error("Choose a photo under 15 MB.");
  const img=await createImageBitmap(file),canvas=document.createElement('canvas');
- const scale=Math.min(1,1600/img.width,1000/img.height);
+ const scale=Math.min(1,1440/img.width,900/img.height);
  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
  canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);img.close();
  let photo;
- for(let quality=.86;quality>.15;quality-=.1){
- photo=canvas.toDataURL("image/jpeg",quality).split(",")[1];if(photo.length<290000)break;
+ for(let quality=.80;quality>.15;quality-=.1){
+ photo=canvas.toDataURL("image/jpeg",quality).split(",")[1];if(photo.length<160000)break;
  }
- await api("PUT","/covers/"+slot,{photo});toast("Header photo saved");await render();
+ await api("PUT","/covers/"+slot,{photo});initialCovers=null;toast("Header photo saved");await render();
  }catch(err){fail(err)}finally{e.target.value=""}
 });
 function sessionOptions(){

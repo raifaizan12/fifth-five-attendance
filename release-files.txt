@@ -5,7 +5,6 @@ Update-Portal.ps1
 api/index.js
 app.js
 live.js
-classroom.js
 db.js
 enhancements.js
 notify.js
@@ -13,7 +12,6 @@ package-lock.json
 package.json
 public/live.css
 public/live.js
-public/classroom.js
 public/icon-192.png
 public/icon-512.png
 public/icon.svg
@@ -28,3 +26,6 @@ server.js
 tests/integration.js
 tests/ui-smoke.js
 vercel.json
+memories.js
+public/memories.js
+public/memories.css

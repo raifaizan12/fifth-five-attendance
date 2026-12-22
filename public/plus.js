@@ -1,7 +1,7 @@
 /* Portal Plus: role-specific tools, workspaces and attendance analytics. */
 var plusTab="overview",plusSession=null, focusEnd=0, focusRemaining=25*60, focusRunning=false;
 function portalLogo(size){
-  return cfg.logo?'<img class="portal-logo-image" src="/api/portal-logo?v='+esc(cfg.logo_version)+'" alt="Class logo">':ic("cap",size||22);
+  return cfg.logo?'<img fetchpriority="high" class="portal-logo-image" src="/api/portal-logo?v='+esc(cfg.logo_version)+'" alt="Class logo">':ic("cap",size||22);
 }
 function logoCard(){
   return `<div class="card"><div class="row nw"><span class="logo logo-preview">${portalLogo(30)}</span><div class="grow"><h3>Portal branding</h3><p class="meta">Upload your university or class logo. It appears on login, navigation, and PDF / Excel reports.</p></div></div>
