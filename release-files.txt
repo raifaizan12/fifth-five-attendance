@@ -29,3 +29,11 @@ vercel.json
 memories.js
 public/memories.js
 public/memories.css
+mobile.js
+public/hub.js
+public/offline.html
+public/pdf/pdf.min.mjs
+public/pdf/pdf.worker.min.mjs
+public/pdf/LICENSE
+tests/mobile.js
+Backup-Portal.ps1

@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5M offline</title>
+<style>body{font:16px/1.6 system-ui;margin:30px auto;padding:0 22px;max-width:600px;background:#102c42;color:white}a,b{color:#91efe4}p{border-bottom:1px solid #ffffff30;padding-bottom:14px}</style>
+<b>BS IT 5M · OFFLINE</b><h1>Weekly timetable</h1><main></main><a href="/">Reconnect</a> · <button onclick="localStorage.removeItem('5m-offline');location.reload()">Clear saved copy</button>
+<script>const data=JSON.parse(localStorage.getItem('5m-offline')||'null'),m=document.querySelector('main');m.textContent=data?'Saved '+data.saved+' PKT':'Save the timetable in Hub while online to see it here.';for(const [d,a,b,t,r] of data?.items||[]){const p=document.createElement('p');p.textContent=['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'][d]+' '+a+'–'+b+' · '+t+' · '+r;m.append(p)}</script></html>

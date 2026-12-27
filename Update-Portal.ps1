@@ -1,7 +1,7 @@
-# Run from the extracted v13.1 project folder. Requires Git, Node.js 22 and npm.
+# Run from the extracted v14 project folder. Requires Git, Node.js 22 and npm.
 $ErrorActionPreference = 'Stop'
 $Repository = 'https://github.com/raifaizan12/fifth-five-attendance.git'
-$Destination = Join-Path $env:TEMP ("BSIT13-" + [guid]::NewGuid())
+$Destination = Join-Path $env:TEMP ("BSIT14-" + [guid]::NewGuid())
 foreach ($Name in 'git','node','npm.cmd') { Get-Command $Name -ErrorAction Stop | Out-Null }
 git clone $Repository $Destination
 if ($LASTEXITCODE -ne 0) { throw 'Clone failed.' }
@@ -32,7 +32,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed. Nothing pushed.' }
     git diff --cached --stat
     if ((Read-Host "Type PUSH to update $Repository on branch $Branch") -cne 'PUSH') { Write-Host "Stopped before commit. Review $Destination"; return }
-    git commit -m "Portal v13.1: photo adjustments and class memories"
+    git commit -m "Portal v14: mobile hub and student services"
     if ($LASTEXITCODE -ne 0) { throw 'Commit failed.' }
     $UseCli = $false
     if (Get-Command gh.exe -ErrorAction SilentlyContinue) {

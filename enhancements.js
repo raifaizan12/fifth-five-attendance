@@ -63,7 +63,7 @@ module.exports = function(d) {
    const existing=await one("SELECT status FROM attendance WHERE date=$1 AND subject_id=$2 AND user_id=$3",[date,sid,req.user.id]);
    if(!await one("SELECT 1 FROM attendance WHERE subject_id=$1 AND date=$2 LIMIT 1",[sid,date])) return fail(res,"No attendance register exists for that subject and date.");
    if(existing&&existing.status===requested) return fail(res,"Your attendance already has that status.");
-   const row=await one(`INSERT INTO attendance_reviews(user_id,subject_id,date,reason,requested,original,created_at) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING RETURNING id`,[req.user.id,sid,date,reason,requested,existing?.status||"",Date.now()]);
+   const row=await one(`INSERT INTO attendance_reviews(user_id,subject_id,date,reason,requested,original,created_at,proof) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING RETURNING id`,[req.user.id,sid,date,reason,requested,existing?.status||"",Date.now(),/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(req.body.proof)?req.body.proof:""]);
    if(!row) return fail(res,"You already have a pending request for this class.",409);
    res.json(row);
  }));

@@ -430,7 +430,7 @@ table.heat{min-width:0}.hc{display:inline-block;min-width:46px;text-align:center
 <div id="toast" role="status"></div>
 <script src="/memories.js"></script>
 <script src="/live.js"></script>
-<script src="/plus.js"></script>
+<script src="/hub.js"></script><script src="/plus.js"></script>
 <script>
 var me=null,cfg={maint:false,message:"",min_pct:75,features:{}},tab="Home",adate=today(),mode="login",seq=0,asub=null,asearch="",
 rfrom=today().slice(0,8)+"01",rto=today(),rsub="",rview="summary",ronly=false,lastRep=null,lastAtt=null,lastSess=[],lastStu=null,ssearch="",ssort="roll",showAdd=false,
@@ -597,7 +597,7 @@ function authView(){
   <div class="card flat" style="padding:0;border:0;background:none;margin:0">
   ${su?`<label class="lbl" for="rn">Your name</label><input class="field" id="rn" placeholder="e.g. Ayesha Khan" autocomplete="name"><label class="lbl" for="rr">Roll number</label><input class="field" id="rr" placeholder="e.g. 24-IT-01"><label class="lbl" for="rc">Class code</label><input class="field" id="rc" placeholder="From your CR">`:""}
   <label class="lbl" for="un">Username</label><input class="field" id="un" placeholder="Username" autocomplete="username" autocapitalize="none"><label class="lbl" for="pw">Password</label><input class="field" id="pw" type="password" placeholder="Password" autocomplete="${su?"new-password":"current-password"}"><div class="err" id="aerr"></div>
-  <button class="btn block" data-act="${su?"signup":"login"}">${su?"Create account":"Log in"}</button></div></div></div></div>`;
+  <button class="btn block" data-act="${su?"signup":"login"}">${su?"Create account":"Log in"}</button>${su?"":'<button class="btn ghost block" data-hub="recover">Use recovery key</button>'}</div></div></div></div>`;
 }
 function maintView(){return `<div class="maint"><div class="logo">${ic("tool",30)}</div><h2>Under maintenance</h2><div class="meta">${esc(cfg.message)}</div><button class="btn ghost" data-act="logout">Log out</button></div>`}
 
@@ -652,7 +652,7 @@ async function home(){
   var s=R[0],l=R[1],x=R[2],tt=R[3],ex=R[4],op=R[5],ls=R[6],evs=R[7],qd=R[8],gm=R[9]&&R[9].game;
   pend=s.pending_leaves||0;
   var h=welcomeHeader(R[10]||[],s,cr);
-  h+=`<div class="shortcut">${[["Memories","Class memories","camera"],["Plus","Receipts & corrections","check"],["Lessons","Lesson feedback","cap"],["Assignments","Assignments","list"]].map(([key,label,icon])=>`<button data-act="tab" data-t="${key}">${ic(icon,19)}${label}</button>`).join("")}</div>`;
+  h+=`<div class="shortcut">${[["Hub","Mobile hub","sparkle"],["Memories","Class memories","camera"],["Plus","Receipts & corrections","check"],["Lessons","Lesson feedback","cap"],["Assignments","Assignments","list"]].map(([key,label,icon])=>`<button data-act="tab" data-t="${key}">${ic(icon,19)}${label}</button>`).join("")}</div>`;
   if(cr){
     var risk=x?x.items.filter(function(z){return z.pct!==null&&z.pct<MIN()}).sort(function(a,b){return a.pct-b.pct}):[];
     var openL=ls?ls.filter(function(z){return z.members&&z.done<z.members}).length:0;
@@ -1481,10 +1481,10 @@ function exportChange(id,v){
 }
 
 /* ---------- shell ---------- */
-var VIEWS={Memories:Memories.view,Lessons:lessonView,Plus:plusView,Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
-var META={Memories:["Class memories","Photos, milestones and scheduled surprises","camera"],Lessons:["Lesson feedback","Questions and understanding after check-in","cap"],Plus:["Portal Plus","Attendance insights, corrections, planner and polls",'sparkle'],Alerts:["Notifications","Alerts, deadlines and class updates",'bell'],Battle:["Class Battle","Everyone answers together, live",'zap'],Quiz:["Daily Quiz","One question a day. Rankings for everyone",'help'],Countdown:["Countdown","Exams, presentations and holidays",'clock'],Community:["Community","Confessions, lost & found and marketplace",'chat'],ID:["ID Card","Your student card, XP and badges",'idcard'],Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
+var VIEWS={Hub:Hub.view,Memories:Memories.view,Lessons:lessonView,Plus:plusView,Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
+var META={Hub:["Hub","BS IT 5M · Student services","sparkle"],Memories:["Class memories","Photos, milestones and scheduled surprises","camera"],Lessons:["Lesson feedback","Questions and understanding after check-in","cap"],Plus:["Portal Plus","Attendance insights, corrections, planner and polls",'sparkle'],Alerts:["Notifications","Alerts, deadlines and class updates",'bell'],Battle:["Class Battle","Everyone answers together, live",'zap'],Quiz:["Daily Quiz","One question a day. Rankings for everyone",'help'],Countdown:["Countdown","Exams, presentations and holidays",'clock'],Community:["Community","Confessions, lost & found and marketplace",'chat'],ID:["ID Card","Your student card, XP and badges",'idcard'],Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
 function tabsFor(){
-  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves",Quiz:"quiz",Countdown:"countdown",Community:"community",Battle:"battle"},t=["Home","Alerts","Attendance","Lists","Memories","Lessons","Plus"];
+  var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves",Quiz:"quiz",Countdown:"countdown",Community:"community",Battle:"battle"},t=["Home","Hub","Alerts","Attendance","Lists","Memories","Lessons","Plus"];
   if(cr)t.push("Report");
   t.push("Assignments");
   ["Timetable","Resources","Exams","Leave","Quiz","Battle","Countdown","Community"].forEach(function(x){if(F[FT[x]]!==false||cr)t.push(x)});
@@ -1502,9 +1502,9 @@ function drawShell(){
     <div class="me">${avatarP(me,38)}<div style="min-width:0"><b>${esc(me.name)}</b><span class="sub">${isCR?"CR / teacher":"Roll "+esc(me.roll||"–")}</span></div>${tbtn}<button class="out" data-act="logout" title="Log out" aria-label="Log out">${ic("out",18)}</button></div>`;
   $("top").innerHTML=`<div class="brand">${brandHtml(20)}</div><div style="display:flex;align-items:center;gap:6px"><button class="themebtn bellbtn" data-act="tab" data-t="Alerts" aria-label="Notifications">${ic("bell",18)}${nUnread?`<small class="dockdot">${nUnread>99?"99+":nUnread}</small>`:""}</button>${tbtn}${avatarP(me,36)}</div>`;
   var main=T.list.slice(0,4),more=T.list.slice(4),onMore=more.indexOf(tab)>=0;
-  $("dock").innerHTML=main.map(function(t){return `<button data-act="tab" data-t="${t}"${t===tab?' aria-current="page"':""}>${ic(META[t][2],22)}${t==="Alerts"&&nUnread?`<small class="dockdot">${nUnread>99?"99+":nUnread}</small>`:""}${META[t][0].split(" ")[0]}</button>`}).join("")+`<button data-act="opensheet"${onMore?' aria-current="page"':""}>${ic("more",22)}More${isCR&&pend?' <small style="color:var(--absent)">●</small>':""}</button>`;
+  $("dock").innerHTML=main.map(function(t){return `<button data-act="tab" data-t="${t}"${t===tab?' aria-current="page"':""}>${ic(META[t][2],22)}${t==="Alerts"&&nUnread?`<small class="dockdot">${nUnread>99?"99+":nUnread}</small>`:""}${t==="Alerts"?"Alerts":META[t][0].split(" ")[0]}</button>`}).join("")+`<button data-act="opensheet"${onMore?' aria-current="page"':""}>${ic("more",22)}More${isCR&&pend?' <small style="color:var(--absent)">●</small>':""}</button>`;
   $("sheet").className="sheet"+(sheetOpen?" open":"");
-  $("sheet").innerHTML=`<div class="panel" data-stop="1"><div class="grab"></div><div class="grid">${more.map(function(t){return `<button data-act="tab" data-t="${t}"${t===tab?' aria-current="page"':""}>${ic(META[t][2],24)}${META[t][0].split(" ")[0]}</button>`}).join("")}<button data-act="logout">${ic("out",24)}Log out</button></div></div>`;
+  $("sheet").innerHTML=`<div class="panel" data-stop="1"><div class="grab"></div><div class="grid">${more.map(function(t){return `<button data-act="tab" data-t="${t}"${t===tab?' aria-current="page"':""}>${ic(META[t][2],24)}${t==="Alerts"?"Alerts":META[t][0].split(" ")[0]}</button>`}).join("")}<button data-act="logout">${ic("out",24)}Log out</button></div></div>`;
 }
 async function render(skel){
   var my=++seq,v=$("view"),sh=$("shell");
@@ -1515,7 +1515,7 @@ async function render(skel){
   var T=tabsFor(),isCR=me.role==="cr";
   if(T.list.indexOf(tab)<0)tab="Home";
   drawShell();
-  var hideHead=tab==="Home"||tab==="Battle"&&false||tab==="ID"||(tab==="Exams"&&mexam)||(tab==="Lists"&&curList);
+  var hideHead=tab==="Hub"||tab==="Home"||tab==="Battle"&&false||tab==="ID"||(tab==="Exams"&&mexam)||(tab==="Lists"&&curList);
   var head=hideHead?"":`<div class="ph"><h1>${META[tab][0]}</h1><p>${tab==="Attendance"&&!isCR?"Your attendance in every subject":META[tab][1]}</p></div>`;
   var banner=(!isCR&&tab!=="Alerts"?pushBannerHtml():"")+(cfg.maint&&isCR?`<div class="banner">${ic("tool",20)}Maintenance mode is on. Students currently see the maintenance screen.</div>`:"");
   if(skel)v.innerHTML=banner+head+`<div id="vb">${tab==="Home"?'<div id="quickHeader"></div>':""}${skeleton()}</div>`;
@@ -1573,7 +1573,7 @@ document.addEventListener("click",function(e){
     if(a==="login"||a==="signup"){
       $("aerr").textContent="";
       try{
-        var r=a==="login"?await api("POST","/login",{username:val("un"),password:$("pw").value}):await api("POST","/register",{name:val("rn"),roll:val("rr"),code:val("rc"),username:val("un"),password:$("pw").value});
+        var r=a==="login"?await Hub.login():await api("POST","/register",{name:val("rn"),roll:val("rr"),code:val("rc"),username:val("un"),password:$("pw").value});
         me=r.user;initialCovers=r.covers||null;cfg=r.settings;tab="Home";shellKey="";pushSync();pollUnread();setTimeout(askPush,900);return render(true);
       }catch(er){
         if(er.status===503&&er.data&&er.data.error==="maintenance"){cfg.maint=true;cfg.message=er.data.message}

@@ -1,3 +1,36 @@
+# BS IT 5M mobile portal • v14
+
+This release builds on the saved v13.1 ZIP. It includes both the web app and the API. The phone app is an installable PWA. Use a single HTTPS address on desktop and phone.
+
+## Windows update
+
+1. Install Git, Node.js 22 and npm. Save a database backup and check whether your repository has newer changes. This updater copies complete release files to a fresh clone. It can overwrite edits you made to the same files since v13.1.
+2. Extract the ZIP. Open PowerShell inside the folder containing package.json. Run the following command.
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Update-Portal.ps1
+
+3. The updater targets raifaizan12/fifth-five-attendance. It removes retired modules, stages changes, runs tests and waits for PUSH. Review the staged changes before typing PUSH. Publishing requires write access. If your Vercel project follows the default branch, it can deploy automatically. No secrets belong in Git.
+4. Keep the existing Neon DATABASE_URL and Vercel settings. Use a separate Neon branch for preview testing. On first API use the app creates tables, columns and an attendance trigger. The database role must be able to perform these operations. Existing sessions must sign in again. Open /api/health and verify database is ok. Test one CR and two student accounts before rollout.
+5. On Android open the deployed address in Chrome and select Install app or Add to Home screen. On iPhone use Safari, Share, Add to Home Screen. Launch from the icon, sign in and enable push in Alerts. Open Hub on the bottom bar. Choose Save timetable offline only on a personal device. The weekly schedule persists across sign-outs until cleared in Hub → Account. No offline edits.
+
+For a local disposable demo, run npm ci --include=dev and npm test. In PowerShell set $env:PGLITE="1", $env:ADMIN_PASSWORD="choose-a-local-password", and $env:CLASS_CODE="choose-a-local-code" on separate lines, then run npm start and open http://localhost:3000. Default administrator username is cr. Local test data disappears on restart. Never set PGLITE in production.
+
+## Setup and boundaries
+
+- Today shows timetable overlaps, lecture status, available rooms, presentation order, deadlines and the daily PDF. The CR posts live changes manually. Status updates do not rewrite the timetable. Hub feeds poll about every 15 seconds while visible, pausing for forms. Use Refresh for the summary. WhatsApp sharing opens a draft.
+- Attendance shows streaks, impact and recovery. Leave is excluded and late counts as attended. Freeze locks all dates through the selected date inclusive, including corrections. Clear the date to unlock. The most recent 100 mark changes support individual undo if the current mark still matches. Portal Plus handles evidence and approval. Use the existing register for bulk edits. The archive restores Hub entries only. Legacy deletions and other changes do not have universal undo.
+- Study contains GPA simulations, manually recorded course coverage and credit hours, random presentation groups, queues and viva entries. Use Exams for graded assessments and Resources for past paper links. Enter grade points using the university's current scale. These are estimates.
+- Services entries are maintained by staff. Add Honhaar deadlines, verification appointments, document checklists, transport times, office hours and fee reminders. No automatic IUB data feed. Use Countdown for the event calendar.
+- Funds uses whole PKR and manual confirmation. Match the budget title exactly when recording contributions. Budget shares use all registered student accounts. Enrollment labels are informational and do not disable accounts. Receipts are visible to CRs. Members see their own payments and public expenses. Use Print → Save as PDF. No money is transferred.
+- Voice supports suggestions and private complaints. Complaint entries omit the author's ID, but timing, content or hosting logs could identify someone. Manage allows expiring permission to publish a chosen category, without granting access to marks or payment records. Recent API activity is best effort.
+- Set JWT_SECRET, CRON_SECRET and a valid VAPID_SUBJECT on Vercel. Daily notifications use /api/cron/daily. Scheduled notices appear by server time. For prompt scheduled push, configure an authenticated scheduler to GET /api/cron/notices every few minutes with Authorization Bearer plus your CRON_SECRET. Without this, delivery waits for an alerts check or the daily job. Push requires permission and device support.
+- Optional CR_TOTP_SECRET is a Base32 authenticator secret. Generate it privately with node -e "console.log(new (require('otpauth').Secret)({size:20}).base32)" and enroll it in your authenticator before enabling. It applies to every CR login, so use only for a single CR setup. Recovery keys reset passwords only. Generate one in Hub → Account and store privately. For recovery enter your username and desired new password on the login screen then choose Use recovery key. Browser-change alerts compare user agent strings only.
+- Optional OPENAI_API_KEY and OPENAI_MODEL enable AI. Usage may incur charges. Only submit material you can share. PDF extraction uses the first 12,000 characters of readable text. For scanned pages upload a photo. Review schedule JSON before importing. Rows publish sequentially. Exam imports can notify the class. The AI has limited summary context and does not see the entire database.
+- Optional Windows automatic backup requires pg_dump.exe and pg_restore.exe on PATH, compatible with your Neon server. Run powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Backup-Portal.ps1 -Setup and enter the direct Neon connection URL. This creates an initial dump and registers a daily 8 PM local task under your Windows account. Keep the PC available and signed in. Credentials use Windows user protection. Dumps in %LOCALAPPDATA%\BSIT5M-Private contain private data. Use encrypted storage, control access and manage retention. Verify restoration with pg_restore into an empty test database before relying on it.
+- Tests cover local PGlite API behavior. Device installation, live push, AI, Neon migration, Windows scheduling and Vercel deployment require separate checks in your environment.
+
+## Previous release notes
+
 # BS IT 5M (2024-28) Portal
 The Islamia University of Bahawalpur · Department of Information Technology
 ## Version 13.1

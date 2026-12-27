@@ -72,3 +72,19 @@ html[data-theme=dark]{--bg:#102331;--surface:#152f40;--surface2:#19394b;--ink:#e
 @media(prefers-reduced-motion:reduce){.fade{animation:none!important}}
 @media(min-width:901px){.gg{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.feature-grid{grid-template-columns:1fr}}
+
+#mobileHub{overflow-wrap:anywhere}
+#mobileHub header{padding:22px;border-radius:22px;background:radial-gradient(circle at 105% -10%,transparent 28%,#ffffff12 28.5%,transparent 29%,transparent 38%,#ffffff14 38.5%,transparent 39%),linear-gradient(125deg,#102c42,#086b71);color:#fff;font-size:14px}
+#mobileHub header small{letter-spacing:.12em;color:#97eee0;font-size:11px;font-weight:700}
+#mobileHub header h2{margin:14px 0 6px;font-size:25px;color:white}
+#mobileHub .mstats{display:flex;justify-content:space-between;border-top:1px solid #ffffff35;padding-top:15px;margin-top:18px;color:#ccedea;font-size:12px}
+#mobileHub .mstats b{font-size:21px;color:white;display:block}
+#mobileHub .mnav{display:flex;flex-wrap:wrap;gap:5px;margin:16px auto}
+#mobileHub .mnav button{flex:1 0 auto;padding:9px 11px;border-radius:12px}
+#mobileHub .card{margin:12px 0;line-height:1.6}
+#mobileHub summary{cursor:pointer;font-weight:750;color:var(--brand)}
+#mobileHub p{white-space:pre-wrap;font-size:14px;margin:9px 0}
+#mobileHub .field{display:block;width:100%;margin:6px 0 14px;font-size:16px}
+#mobileHub .btn{min-height:41px}
+#mobileHub .row h2{font-size:20px}
+@media print{body:has(#mobileHub) :is(.side,.dock,.top,.btn,.mnav,#mhCompose,.ph,#mobileHub header){display:none!important}#mobileHub .card{break-inside:avoid}}

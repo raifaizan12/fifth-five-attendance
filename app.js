@@ -115,7 +115,7 @@ function init() {
     await exec(SCHEMA);
     await exec(`ALTER TABLE open_sessions ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'code';
 CREATE TABLE IF NOT EXISTS self_marks(session_id INT NOT NULL REFERENCES open_sessions(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, at DOUBLE PRECISION NOT NULL, PRIMARY KEY(session_id,user_id));`);
-    await exec(PLUS.SCHEMA);
+    await exec(PLUS.SCHEMA);await exec(require("./mobile").schema);
     await exec(require("./live").SCHEMA);
     await exec(require("./memories").schema);
     // migrate older single-subject attendance into a "General" subject
@@ -169,8 +169,12 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "nume
 const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d));
 const byRoll = (a, b) => String(a.roll).localeCompare(String(b.roll), undefined, { numeric: true }) || a.name.localeCompare(b.name);
 const intId = (v) => { const n = parseInt(v, 10); return Number.isInteger(n) && n > 0 && n < 2147483647 ? n : null; };
-function setCookie(req, res, id) {
-  res.cookie("token", jwt.sign({ id }, JWT_SECRET, { expiresIn: "7d" }), { httpOnly: true, sameSite: "lax", secure: req.secure, maxAge: 7 * 864e5, path: "/" });
+async function setCookie(req, res, id,v) {
+  const device='Login '+String(req.get('user-agent')||'Unknown').slice(0,170);
+  const prior=await one("SELECT event FROM mobile_log WHERE uid=$1 AND event LIKE 'Login %' ORDER BY id DESC LIMIT 1",[id]);
+  await require('./mobile').audit(id,device);
+  if(prior&&prior.event!==device)await notify({target:id,title:'New browser sign-in',body:device,tab:'Hub',important:true});
+  res.cookie("token", jwt.sign({ id,v }, JWT_SECRET, { expiresIn: "7d" }), { httpOnly: true, sameSite: "lax", secure: req.secure, maxAge: 7 * 864e5, path: "/" });
 }
 
 // Open this in the browser (/api/health) to see exactly what is wrong if the portal shows a server error.
@@ -189,7 +193,7 @@ app.use("/api", (req, res, next) => {
 app.use("/api", A(async (req, res, next) => {
   const t = parseCookies(req.headers.cookie).token;
   if (t) {
-    try { const { id } = jwt.verify(t, JWT_SECRET); const u = await one("SELECT id,name,username,roll,created_at,role,pass_hash"+(req.path==="/me"?",photo":"")+" FROM users WHERE id=$1", [id]); if (u) req.user = u; } catch (e) { /* bad token */ }
+    try { const { id,v } = jwt.verify(t, JWT_SECRET); const u = await one("SELECT auth_version,id,name,username,roll,created_at,role,pass_hash"+(req.path==="/me"?",photo":"")+" FROM users WHERE id=$1", [id]); if (u && v===u.auth_version) req.user = u; } catch (e) { /* bad token */ }
   }
   next();
 }));
@@ -232,10 +236,11 @@ app.post("/api/login", A(async (req, res) => {
   if (await throttled(key)) return res.status(429).json({ error: "Too many attempts. Try again in 15 minutes." });
   const u = await one("SELECT * FROM users WHERE lower(username)=lower($1)", [username]);
   if (!u || !bcrypt.compareSync(password, u.pass_hash)) return res.status(401).json({ error: "Wrong username or password" });
+  if(u.role==="cr"&&!require("./mobile").check(req.body.otp))return res.status(401).json({error:"Enter your authenticator code",otp:true});
   const s = await settings();
   if (s.maint && u.role !== "cr") return res.status(503).json({ error: "maintenance", message: s.message });
   await q("DELETE FROM throttle WHERE key=$1", [key]);
-  setCookie(req, res, u.id);
+  await setCookie(req, res, u.id,u.auth_version);
   res.json({ user: userOut(u), settings: s, covers:await coverList() });
 }));
 app.post("/api/register", A(async (req, res) => {
@@ -248,7 +253,7 @@ app.post("/api/register", A(async (req, res) => {
   const u = await one("INSERT INTO users(username,name,roll,role,pass_hash,created_at) VALUES($1,$2,$3,'student',$4,$5) ON CONFLICT DO NOTHING RETURNING *",
     [username, name, roll, bcrypt.hashSync(password, 10), Date.now()]);
   if (!u) return res.status(409).json({ error: "That username is taken" });
-  setCookie(req, res, u.id);
+  await setCookie(req, res, u.id,u.auth_version);
   res.json({ user: userOut(u), settings: await settings(), covers:await coverList() });
 }));
 app.post("/api/logout", (req, res) => { res.clearCookie("token", { path: "/" }); res.json({ ok: true }); });
@@ -279,7 +284,8 @@ app.post("/api/me/password", need, A(async (req, res) => {
   const cur = String(req.body.current || ""), nw = String(req.body.password || "");
   if (!bcrypt.compareSync(cur, req.user.pass_hash)) return res.status(400).json({ error: "Current password is wrong" });
   if (nw.length < 6) return res.status(400).json({ error: "New password must be at least 6 characters" });
-  await q("UPDATE users SET pass_hash=$1 WHERE id=$2", [bcrypt.hashSync(nw, 10), req.user.id]);
+  await q("UPDATE users SET pass_hash=$1,recovery=NULL,auth_version=auth_version+1 WHERE id=$2", [bcrypt.hashSync(nw, 10), req.user.id]);
+  await setCookie(req,res,req.user.id,req.user.auth_version+1);
   res.json({ ok: true });
 }));
 
@@ -357,7 +363,7 @@ app.post("/api/students", needCR, A(async (req, res) => {
 app.post("/api/students/:id/password", needCR, A(async (req, res) => {
   const pw = String(req.body.password || ""), id = intId(req.params.id);
   if (pw.length < 6) return res.status(400).json({ error: "Password must be at least 6 characters" });
-  const r = id && await one("UPDATE users SET pass_hash=$1 WHERE id=$2 AND role='student' RETURNING id", [bcrypt.hashSync(pw, 10), id]);
+  const r = id && await one("UPDATE users SET pass_hash=$1,recovery=NULL,auth_version=auth_version+1 WHERE id=$2 AND role='student' RETURNING id", [bcrypt.hashSync(pw, 10), id]);
   res.status(r ? 200 : 404).json(r ? { ok: true } : { error: "Student not found" });
 }));
 app.put("/api/students/:id", needCR, A(async (req, res) => {
@@ -1246,6 +1252,7 @@ app.post("/api/battles/:id/answer", need, A(async (req, res) => {
 const NT = require("./notify")({ q, one, today, clean, intId, A, need, needCR, settings, byRoll });
 const notify = NT.notify;
 NT.register(app);
+require("./mobile").register({app,A,need,needCR,notify,today,validDate,NT,throttled});
 require("./reports")({ q, one, today, intId, validDate, byRoll, settings, A, need }).register(app);
 app.NT = NT;
 PLUS({app,q,one,need,needCR,A,intId,today,validDate,clean,settings,notify});
@@ -1254,6 +1261,7 @@ app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
 app.use(express.static(path.join(__dirname, "public"), { maxAge: "5m" }));
 app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") return res.status(400).json({ error: "Bad request" });
+  if(err.message==="Attendance frozen")return res.status(409).json({error:"Attendance frozen. Review the lock in Hub first."});
   console.error(err);
   res.status(500).json({ error: "Server error. Open /api/health on your site to see what is wrong.", code: err.code || undefined });
 });
