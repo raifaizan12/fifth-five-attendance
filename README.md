@@ -1,4 +1,4 @@
-# BS IT 5M v14.1 • Assignment files
+# BS IT 5M v14.2 • Assignment files
 
 Extract the ZIP. In the folder containing Update-Portal.ps1 open PowerShell and run
 
@@ -8,7 +8,7 @@ The updater stages the entire release against the GitHub default branch. Review 
 
 ## How submissions work
 
-Open Assignment files from Home or More → Assignments. New assignments require files to count as completed. Old completion records remain in the database. Only files actually submitted appear in the upload count and ZIP. A student selects up to 10 non-empty files of any format (100 MiB combined). Choose all files together. A complete replacement supersedes the old set. The server closes uploads at midnight after the due date in Pakistan. Leave the date blank to keep submissions open.
+Students tap Upload Assignment on Home or Upload in the phone navigation. CR accounts use Assignment files on Home or More → Assignments. New assignments require files to count as completed. Old completion records remain in the database. Only files actually submitted appear in the upload count and ZIP. A student selects up to 10 non-empty files of any format (100 MiB combined). Choose all files together. A complete replacement supersedes the old set. The server closes uploads at midnight after the due date in Pakistan. Leave the date blank to keep submissions open.
 
 Files are private to their submitter and CR accounts. The CR can see pending names, send a reminder once per day, save one file or download roll-numbered ZIPs. Large class exports are grouped into separate ZIPs around 150 MiB each for browser memory. Use a desktop for large exports. The portal does not scan or preview attachments. Treat them as untrusted and scan before opening. Do not run unfamiliar programs.
 

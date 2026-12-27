@@ -1,6 +1,6 @@
 {
   "name": "bsit-5m-portal",
-  "version": "14.1.0",
+  "version": "14.2.0",
   "private": true,
   "description": "Class portal (CR + student logins) for Vercel with Neon Postgres",
   "main": "server.js",

@@ -18,7 +18,7 @@ var Submissions = (() => {
     `<button type="button" class="btn ghost sm" data-upload="${action}" data-key="${id}" data-index="${i}">${esc(t)}</button>`;
   function entry(s) {
     const student = users.find((u) => u.id === s.uid);
-    return `<div class="subentry"><strong>${student ? esc(label(student)) : "✓ Submitted"}</strong><div class="meta">${new Date(s.stamp).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })} PKT</div>${s.files.map((f, i) => `<div class="row"><div class="grow">${esc(f.name)} <small>${size(f.size)}</small></div>${button("download", s.id, "Save", i)}</div>`).join("")}</div>`;
+    return `<div class="subentry"><strong>${student ? esc(label(student)) : `✓ Submitted · Receipt #${s.id}`}</strong><div class="meta">${new Date(s.stamp).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })} PKT</div>${s.files.map((f, i) => `<div class="row"><div class="grow">${esc(f.name)} <small>${size(f.size)}</small></div>${button("download", s.id, "Save", i)}</div>`).join("")}</div>`;
   }
   async function view() {
     const [r, info] = await Promise.all([
@@ -29,12 +29,17 @@ var Submissions = (() => {
     users = info.users;
     groups = {};
     const cr = me.role === "cr";
+    if (!cr) {
+      const rank = a => a.due && a.due < info.today ? 2 : records.some(s=>s.aid===a.id) ? 1 : 0;
+      r.items.sort((a,b)=>rank(a)-rank(b));
+    }
     let h = cr
       ? `<div class="card"><h3>New assignment</h3><label class="lbl">Title<input class="field" id="gt" maxlength="120"></label><label class="lbl">Subject<input class="field" id="gs"></label><label class="lbl">Due by end of day in Pakistan<input type="date" class="field" id="gd" min="${info.today}"></label><button class="btn" data-act="postasg">Add assignment</button></div>`
       : "";
-    h += `<div class="card subhelp"><h3>All file formats accepted</h3><p>MP3, MP4, PDF, Word, ZIP, source code and more. Choose up to 10 files, 100 MB total.</p><small>Only the submitter and CR accounts can download files. Scan files before opening.</small></div>`;
+    if (!cr) h += `<div class="card subhelp"><h3>Upload Assignment</h3><p>Choose the task below, select your files and tap <b>Submit Assignment</b>. Wait for your receipt before closing this page.</p><small>Any format · Up to 10 files · 100 MB total</small></div>`;
+    else h += `<div class="card subhelp"><h3>All file formats accepted</h3><p>MP3, MP4, PDF, Word, ZIP, source code and more. Choose up to 10 files, 100 MB total.</p><small>Only the submitter and CR accounts can download files. Scan files before opening.</small></div>`;
     if (!r.items.length)
-      h += empty("tasks", "No assignments yet", "New work will appear here.");
+      h += empty("tasks", "No assignments yet", "The CR must post an assignment before you can upload files.");
     for (const a of r.items) {
       const id = a.id,
         sub = records.filter((s) => s.aid === id),
@@ -62,10 +67,11 @@ var Submissions = (() => {
      <button class="btn ghost sm danger" data-act="delasg" data-id="${id}">Delete assignment</button>`;
       } else {
         if (sub.length) h += entry(sub[0]);
+        else if (closed) h += '<p>Deadline passed. Uploads are closed.</p>';
         else if (!a.files_required)
           h += `<p>Legacy checklist · ${a.done ? "Marked complete" : "Pending"} · no files uploaded</p>`;
         if (!closed)
-          h += `<label class="lbl">${sub.length ? "Replace all submitted files" : "Select files"}<input id="pick${id}" class="field" type="file" multiple></label><div class="meta" id="chosen${id}"></div><button class="btn" data-upload="submit" data-key="${id}">${sub.length ? "Replace submission" : "Submit files"}</button>`;
+          h += `<label class="lbl">${sub.length ? "Replace all submitted files" : "Choose files from your phone or computer"}<input id="pick${id}" class="field" type="file" multiple></label><div class="meta" id="chosen${id}"></div><button class="btn" data-upload="submit" data-key="${id}">${sub.length ? "Replace submission" : "Submit Assignment"}</button>`;
       }
       h += '<div role="status" class="substatus"></div></section>';
     }
@@ -183,7 +189,10 @@ var Submissions = (() => {
           }
         await api("POST", "/submissions/" + draft.id + "/finish", {});
         toast("Files submitted");
-        if (tab === "Assignments") await render(false);
+        if (tab === "Assignments" && card.isConnected) {
+          await render(false);
+          document.querySelector(`[data-assignment="${id}"] .subentry`)?.scrollIntoView({block:"center"});
+        }
         return;
       }
       if (a === "remind") {

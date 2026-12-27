@@ -1,4 +1,4 @@
-# Run from the extracted v14.1 project folder. Requires Git, Node.js 22 and npm.
+# Run from the extracted v14.2 project folder. Requires Git, Node.js 22 and npm.
 $ErrorActionPreference = 'Stop'
 $Repository = 'https://github.com/raifaizan12/fifth-five-attendance.git'
 $Destination = Join-Path $env:TEMP ("BSIT14-" + [guid]::NewGuid())
@@ -32,7 +32,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed. Nothing pushed.' }
     git diff --cached --stat
     if ((Read-Host "Type PUSH to update $Repository on branch $Branch") -cne 'PUSH') { Write-Host "Stopped before commit. Review $Destination"; return }
-    git commit -m "Portal v14.1 assignment file submissions"
+    git commit -m "Portal v14.2 assignment file submissions"
     if ($LASTEXITCODE -ne 0) { throw 'Commit failed.' }
     $UseCli = $false
     if (Get-Command gh.exe -ErrorAction SilentlyContinue) {

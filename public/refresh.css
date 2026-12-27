@@ -96,3 +96,8 @@ html[data-theme=dark]{--bg:#102331;--surface:#152f40;--surface2:#19394b;--ink:#e
 .subcard input::file-selector-button{padding:10px;border:0;border-radius:8px;background:var(--brand-soft);color:var(--brand);font-weight:bold}
 .subentry{padding:14px;background:var(--surface2);border-radius:14px}
 .substatus{font-weight:bold;color:var(--brand)}
+#studentUpload{display:flex;justify-content:center;gap:10px;align-items:center;min-height:53px;margin:14px 0;font-size:16px;border-radius:15px}
+#studentUpload span{font-size:21px}
+.subcard [data-upload=submit]{width:100%;min-height:48px}
+.subentry strong{color:var(--present)}
+.subhelp p{margin:8px 0}
