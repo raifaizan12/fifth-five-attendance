@@ -430,7 +430,7 @@ table.heat{min-width:0}.hc{display:inline-block;min-width:46px;text-align:center
 <div id="toast" role="status"></div>
 <script src="/memories.js"></script>
 <script src="/live.js"></script>
-<script src="/hub.js"></script><script src="/plus.js"></script>
+<script src="/jszip.min.js"></script><script src="/submissions.js"></script><script src="/hub.js"></script><script src="/plus.js"></script>
 <script>
 var me=null,cfg={maint:false,message:"",min_pct:75,features:{}},tab="Home",adate=today(),mode="login",seq=0,asub=null,asearch="",
 rfrom=today().slice(0,8)+"01",rto=today(),rsub="",rview="summary",ronly=false,lastRep=null,lastAtt=null,lastSess=[],lastStu=null,ssearch="",ssort="roll",showAdd=false,
@@ -652,7 +652,7 @@ async function home(){
   var s=R[0],l=R[1],x=R[2],tt=R[3],ex=R[4],op=R[5],ls=R[6],evs=R[7],qd=R[8],gm=R[9]&&R[9].game;
   pend=s.pending_leaves||0;
   var h=welcomeHeader(R[10]||[],s,cr);
-  h+=`<div class="shortcut">${[["Hub","Mobile hub","sparkle"],["Memories","Class memories","camera"],["Plus","Receipts & corrections","check"],["Lessons","Lesson feedback","cap"],["Assignments","Assignments","list"]].map(([key,label,icon])=>`<button data-act="tab" data-t="${key}">${ic(icon,19)}${label}</button>`).join("")}</div>`;
+  h+=`<div class="shortcut">${[["Assignments","Assignment files","tasks"],["Hub","Mobile hub","sparkle"],["Memories","Class memories","camera"],["Plus","Receipts & corrections","check"],["Lessons","Lesson feedback","cap"]].map(([key,label,icon])=>`<button data-act="tab" data-t="${key}">${ic(icon,19)}${label}</button>`).join("")}</div>`;
   if(cr){
     var risk=x?x.items.filter(function(z){return z.pct!==null&&z.pct<MIN()}).sort(function(a,b){return a.pct-b.pct}):[];
     var openL=ls?ls.filter(function(z){return z.members&&z.done<z.members}).length:0;
@@ -680,18 +680,6 @@ async function home(){
 }
 
 /* ---------- assignments ---------- */
-async function assignments(){
-  var r=await api("GET","/assignments"),cr=me.role==="cr",h="";
-  if(cr)h+='<div class="card"><h3>New assignment</h3><div class="grid2"><div><input class="field" id="gt" placeholder="Title"></div><div><input class="field" id="gs" placeholder="Subject"></div></div><label class="lbl" for="gd">Due date</label><input class="field" id="gd" type="date"><button class="btn" data-act="postasg">'+ic("plus",18)+'Add assignment</button></div>';
-  if(!r.items.length)h+=empty("tasks","No assignments yet","Nothing due right now.");
-  r.items.forEach(function(a){
-    h+='<label class="card task'+(a.done&&!cr?' done':'')+'">'+(cr?'':'<input type="checkbox" data-act="tick" data-id="'+a.id+'"'+(a.done?' checked':'')+'>')+'<div class="grow"><h3>'+esc(a.title)+'</h3><div class="fl"><span class="tag brand">'+esc(a.subject||"General")+'</span><span class="meta">Due '+esc(a.due||"–")+(cr?' · '+a.done_count+'/'+r.total_students+' done':'')+'</span></div></div>'+(cr?'<button class="btn ghost sm danger" data-act="delasg" data-id="'+a.id+'" aria-label="Delete assignment">'+ic("trash",16)+'</button>':'')+'</label>';
-  });
-  return h;
-}
-
-
-
 /* ---------- attendance: student ---------- */
 var lastMe=null;
 function dayStatus(rs){if(!rs)return"";var a=0,l=0,p=0,e=0;rs.forEach(function(r){if(r.status==="A")a++;else if(r.status==="L")l++;else if(r.status==="P")p++;else if(r.status==="E")e++});return a?"A":l?"L":p?"P":e?"E":""}
@@ -1481,7 +1469,7 @@ function exportChange(id,v){
 }
 
 /* ---------- shell ---------- */
-var VIEWS={Hub:Hub.view,Memories:Memories.view,Lessons:lessonView,Plus:plusView,Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:assignments,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
+var VIEWS={Hub:Hub.view,Memories:Memories.view,Lessons:lessonView,Plus:plusView,Alerts:notifs,Battle:battle,Quiz:quiz,Countdown:countdown,Community:community,ID:idcard,Home:home,Assignments:Submissions.view,Attendance:attendance,Lists:lists,Timetable:timetable,Resources:resources,Exams:exams,Leave:leave,Report:report,Students:students,Account:account};
 var META={Hub:["Hub","BS IT 5M · Student services","sparkle"],Memories:["Class memories","Photos, milestones and scheduled surprises","camera"],Lessons:["Lesson feedback","Questions and understanding after check-in","cap"],Plus:["Portal Plus","Attendance insights, corrections, planner and polls",'sparkle'],Alerts:["Notifications","Alerts, deadlines and class updates",'bell'],Battle:["Class Battle","Everyone answers together, live",'zap'],Quiz:["Daily Quiz","One question a day. Rankings for everyone",'help'],Countdown:["Countdown","Exams, presentations and holidays",'clock'],Community:["Community","Confessions, lost & found and marketplace",'chat'],ID:["ID Card","Your student card, XP and badges",'idcard'],Home:["Home","Your class at a glance",'home'],Assignments:["Assignments","Track what is due",'tasks'],Attendance:["Attendance","Mark and review attendance subject by subject",'check'],Lists:["Lists","Submissions, fees, forms, marks and more",'list'],Timetable:["Timetable","Your weekly schedule",'cal'],Resources:["Resources","Notes, videos and links",'link'],Exams:["Exams and marks","Tests and results",'award'],Leave:["Leave","Requests and approvals",'leaf'],Report:["Reports","Attendance by subject",'chart'],Students:["Students","Accounts and passwords",'userplus'],Account:["Account","Your details and settings",'user']};
 function tabsFor(){
   var F=cfg.features||{},cr=me.role==="cr",FT={Timetable:"timetable",Resources:"resources",Exams:"exams",Leave:"leaves",Quiz:"quiz",Countdown:"countdown",Community:"community",Battle:"battle"},t=["Home","Hub","Alerts","Attendance","Lists","Memories","Lessons","Plus"];
@@ -1587,7 +1575,7 @@ document.addEventListener("click",function(e){
     if(a==="pinann"){await api("PUT","/announcements/"+id+"/pin",{pinned:b.dataset.p==="1"});return render()}
     if(a==="delann"){if(!await confirmD("Delete announcement?","Students will no longer see it."))return;await api("DELETE","/announcements/"+id);return render()}
     if(a==="postasg"){if(!val("gt"))return toast("Add a title");await api("POST","/assignments",{title:val("gt"),subject:val("gs"),due:val("gd")});return render()}
-    if(a==="delasg"){if(!await confirmD("Delete assignment?","This removes it for everyone."))return;await api("DELETE","/assignments/"+id);return render()}
+    if(a==="delasg"){if(!await confirmD("Delete assignment?","This permanently deletes all submitted files for this assignment."))return;await api("DELETE","/assignments/"+id);return render()}
     /* student self-marking */
     if(a==="selfmark"){const code=val("sc"+id);if(!/^\d{4}$/.test(code))return toast("Enter the four-digit code");const result=await api("POST","/attendance/self",{id,code,channel:val("channel"+id),answer:val("answer"+id)});toast(result.already?"Already recorded":result.status==="L"?"Marked late":"Marked present");return render()}
     /* attendance (CR) */

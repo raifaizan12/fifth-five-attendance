@@ -1,3 +1,21 @@
+# BS IT 5M v14.1 • Assignment files
+
+Extract the ZIP. In the folder containing Update-Portal.ps1 open PowerShell and run
+
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Update-Portal.ps1
+
+The updater stages the entire release against the GitHub default branch. Review the changes before entering PUSH, especially if you have edited the portal since v14. Back up Neon before upgrading. See v14 setup below.
+
+## How submissions work
+
+Open Assignment files from Home or More → Assignments. New assignments require files to count as completed. Old completion records remain in the database. Only files actually submitted appear in the upload count and ZIP. A student selects up to 10 non-empty files of any format (100 MiB combined). Choose all files together. A complete replacement supersedes the old set. The server closes uploads at midnight after the due date in Pakistan. Leave the date blank to keep submissions open.
+
+Files are private to their submitter and CR accounts. The CR can see pending names, send a reminder once per day, save one file or download roll-numbered ZIPs. Large class exports are grouped into separate ZIPs around 150 MiB each for browser memory. Use a desktop for large exports. The portal does not scan or preview attachments. Treat them as untrusted and scan before opening. Do not run unfamiliar programs.
+
+The app stores original bytes in 2 MiB chunks in Neon. Check database capacity and data transfer costs before inviting video uploads. For example, 45 submissions of 100 MiB require about 4.4 GiB for a single assignment before database overhead, backups and replacements. Incomplete drafts are cleaned on the next upload by that student for the same assignment, or on an upload after 24 hours. Deleting an assignment or student also deletes linked files. Keep downloaded ZIPs private.
+
+No additional storage keys are needed. The database role must be able to create tables and functions. Browser ZIP library is JSZip with its license in public/jszip-license.md.
+
 # BS IT 5M mobile portal • v14
 
 This release builds on the saved v13.1 ZIP. It includes both the web app and the API. The phone app is an installable PWA. Use a single HTTPS address on desktop and phone.

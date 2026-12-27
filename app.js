@@ -112,7 +112,7 @@ const DEFAULT_MSG = "The portal is being updated. Please check back soon.";
 let ready = null, configError = "";
 function init() {
   if (!ready) ready = (async () => {
-    await exec(SCHEMA);
+    await exec(SCHEMA);await exec(require("./submissions").schema);
     await exec(`ALTER TABLE open_sessions ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'code';
 CREATE TABLE IF NOT EXISTS self_marks(session_id INT NOT NULL REFERENCES open_sessions(id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE, at DOUBLE PRECISION NOT NULL, PRIMARY KEY(session_id,user_id));`);
     await exec(PLUS.SCHEMA);await exec(require("./mobile").schema);
@@ -313,7 +313,7 @@ app.delete("/api/announcements/:id", needCR, A(async (req, res) => { const id = 
 
 // ---------- assignments ----------
 app.get("/api/assignments", need, A(async (req, res) => {
-  const rows = await q(`SELECT a.id,a.title,a.subject,a.due,
+  const rows = await q(`SELECT a.id,a.title,a.subject,a.due,a.files_required,
     (SELECT COUNT(*) FROM completions c WHERE c.assignment_id=a.id)::int AS done_count,
     EXISTS(SELECT 1 FROM completions c WHERE c.assignment_id=a.id AND c.user_id=$1) AS done
     FROM assignments a ORDER BY CASE WHEN a.due='' THEN 1 ELSE 0 END, a.due, a.id`, [req.user.id]);
@@ -324,7 +324,7 @@ app.post("/api/assignments", needCR, A(async (req, res) => {
   const title = clean(req.body.title, 120), due = clean(req.body.due, 10);
   if (!title) return res.status(400).json({ error: "Add a title" });
   if (due && !validDate(due)) return res.status(400).json({ error: "Invalid due date" });
-  const r = await one("INSERT INTO assignments(title,subject,due,created_at) VALUES($1,$2,$3,$4) RETURNING id", [title, clean(req.body.subject, 60), due, Date.now()]);
+  const r = await one("INSERT INTO assignments(title,subject,due,created_at,files_required) VALUES($1,$2,$3,$4,true) RETURNING id", [title, clean(req.body.subject, 60), due, Date.now()]);
   await notify({ kind: "assignment", title: "New assignment: " + title, body: (clean(req.body.subject, 60) ? clean(req.body.subject, 60) + " · " : "") + (due ? "Due " + due : "No due date"), tab: "Assignments", by: req.user.id });
   res.json({ id: r.id });
 }));
@@ -332,6 +332,7 @@ app.delete("/api/assignments/:id", needCR, A(async (req, res) => { const id = in
 app.post("/api/assignments/:id/done", need, A(async (req, res) => {
   const id = intId(req.params.id);
   if (!id || !(await one("SELECT 1 AS x FROM assignments WHERE id=$1", [id]))) return res.status(404).json({ error: "Not found" });
+  if(await one("SELECT 1 FROM assignments WHERE id=$1 AND (files_required OR EXISTS(SELECT 1 FROM upload_sets WHERE aid=$1 AND uid=$2 AND submitted))",[id,req.user.id]))return res.status(409).json({error:"Upload files to complete this assignment"});
   if (req.body.done) await q("INSERT INTO completions(user_id,assignment_id) VALUES($1,$2) ON CONFLICT DO NOTHING", [req.user.id, id]);
   else await q("DELETE FROM completions WHERE user_id=$1 AND assignment_id=$2", [req.user.id, id]);
   res.json({ ok: true });
@@ -1252,6 +1253,7 @@ app.post("/api/battles/:id/answer", need, A(async (req, res) => {
 const NT = require("./notify")({ q, one, today, clean, intId, A, need, needCR, settings, byRoll });
 const notify = NT.notify;
 NT.register(app);
+require("./submissions").register({app,A,need,needCR,today,intId,notify});
 require("./mobile").register({app,A,need,needCR,notify,today,validDate,NT,throttled});
 require("./reports")({ q, one, today, intId, validDate, byRoll, settings, A, need }).register(app);
 app.NT = NT;

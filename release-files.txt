@@ -37,3 +37,8 @@ public/pdf/pdf.worker.min.mjs
 public/pdf/LICENSE
 tests/mobile.js
 Backup-Portal.ps1
+submissions.js
+public/submissions.js
+public/jszip.min.js
+public/jszip-license.md
+tests/submissions.js

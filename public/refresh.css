@@ -88,3 +88,11 @@ html[data-theme=dark]{--bg:#102331;--surface:#152f40;--surface2:#19394b;--ink:#e
 #mobileHub .btn{min-height:41px}
 #mobileHub .row h2{font-size:20px}
 @media print{body:has(#mobileHub) :is(.side,.dock,.top,.btn,.mnav,#mhCompose,.ph,#mobileHub header){display:none!important}#mobileHub .card{break-inside:avoid}}
+.subcard,.subhelp{overflow-wrap:anywhere;line-height:1.6}
+.subcard h3,.subcard details,.subentry,.subcard .btn,.subcard .field,.substatus{margin-top:12px}
+.subcard progress{width:100%;accent-color:var(--brand)}
+.subcard summary{cursor:pointer;font-weight:700}
+.subcard .field{max-width:100%;display:block;margin-bottom:8px}
+.subcard input::file-selector-button{padding:10px;border:0;border-radius:8px;background:var(--brand-soft);color:var(--brand);font-weight:bold}
+.subentry{padding:14px;background:var(--surface2);border-radius:14px}
+.substatus{font-weight:bold;color:var(--brand)}
