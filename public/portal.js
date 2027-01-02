@@ -117,16 +117,23 @@ async function start() {
   const tabs = cr
     ? {
         Attendance: attendance,
+        Students: studentsPage,
+        Subjects: subjectsPage,
+        Assignments: assignmentsPage,
+        History: historyPage,
         "Quiz lists": lists,
         Seating: seating,
         Reports: reports,
         "Video ZIP": videoPage,
         "Recovery plan": recovery,
+        "Class board": classPage,
       }
     : {
         "My attendance": personal,
+        Assignments: assignmentsPage,
         "My lists": lists,
         "Recovery plan": recovery,
+        "Class board": classPage,
       };
   nav.innerHTML =
     Object.keys(tabs)
@@ -327,6 +334,25 @@ async function lists(id) {
     msg.textContent = "List saved.";
   });
   exportsFor({ type: "list", list_id: l.id });
+  $("section").insertAdjacentHTML(
+    "beforeend",
+    button("copyList", "Duplicate list") + button("deleteList", "Delete list"),
+  );
+  on("copyList", async () => {
+    if (!leave()) return;
+    const copy = await api("lists/" + l.id + "/duplicate", {});
+    dirty = false;
+    await lists(copy.id);
+  });
+  erase(
+    "deleteList",
+    "lists/" + l.id,
+    "Delete this list and its results?",
+    () => {
+      dirty = false;
+      return lists();
+    },
+  );
 }
 async function seating() {
   const { students } = await api("attendance");

@@ -62,7 +62,61 @@ const server = app.listen(0, async () => {
     await call("videos", null, "GET", 403);
     await call("videos/1/0/0", null, "GET", 403);
     await call("reports/export?type=attendance", null, "GET", 403);
+    await call("students", null, "GET", 403);
+    await call("subjects/1", { name: "x" }, "PUT", 403);
+    const leave = await call("leaves", {
+      from_date: "2027-01-01",
+      to_date: "2027-01-02",
+      reason: "Test",
+    });
     cookie = cr;
+    await call("leaves/" + leave.id, { status: "approved" }, "PUT");
+    assert.equal((await call("leaves"))[0].status, "approved");
+    const demo = await call("students", {
+      name: "Demo",
+      roll: "TEST100",
+      username: "userdemo",
+      password: "temporary",
+    });
+    await call(
+      "students/" + demo.id,
+      { name: "Demo 2", roll: "TEST101" },
+      "PUT",
+    );
+    await call("students/" + demo.id + "/password", { password: "another123" });
+    assert.equal(
+      (await call("students")).items.find((u) => u.id === demo.id).roll,
+      "TEST101",
+    );
+    await call("students/" + demo.id, {}, "DELETE");
+    const temp = await call("subjects", { name: "Test 1" });
+    await call("subjects/" + temp.id, { name: "Test 2" }, "PUT");
+    const schedule = await call("timetable", {
+      subject_id: temp.id,
+      day: 2,
+      start: "10:00",
+      finish: "11:00",
+    });
+    assert.equal((await call("timetable"))[0].title, "Test 2");
+    await call("timetable/" + schedule.id, {}, "DELETE");
+    const ex = await call("exams", {
+      title: "Test",
+      subject_id: temp.id,
+      date: "2026-12-21",
+      max_marks: 10,
+    });
+    await call("exams/" + ex.id + "/marks", { scores: { [uid]: 8 } }, "PUT");
+    assert.equal(
+      (await call("exams/" + ex.id + "/marks")).students.find(
+        (x) => x.id === uid,
+      ).score,
+      8,
+    );
+    await call("exams/" + ex.id, {}, "DELETE");
+    await call("subjects/" + temp.id, {}, "DELETE");
+    console.log(
+      "PASS • subjects, students, leave, exams, timetable and permissions",
+    );
     assert.equal((await call("videos")).students.length, 44);
     const sub = await call("subjects", { name: "Operating Systems" });
     const list = await call("lists", { title: "Quiz", kind: "tick" });

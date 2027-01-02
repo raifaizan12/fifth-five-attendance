@@ -292,3 +292,75 @@ td select {
     margin: 10mm;
   }
 }
+.editor {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px;
+  background: #f5f7fc;
+  max-width: none;
+}
+.editor label {
+  min-width: 0;
+  flex: 1 1 175px;
+}
+.editor input,
+.editor button {
+  width: auto;
+  margin: 0;
+  min-width: 0;
+}
+textarea {
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid #c8d3e8;
+  border-radius: 7px;
+  padding: 10px;
+  font: inherit;
+}
+summary {
+  cursor: pointer;
+  color: #263780;
+  font-weight: 600;
+  padding: 10px 0;
+}
+td button {
+  font-size: 13px;
+  padding: 5px 8px;
+  margin: 2px;
+}
+button[id^="delete"],
+button[id^="remove"],
+button[id^="del"] {
+  color: #a02c33;
+}
+nav button {
+  font-size: 14px;
+  padding: 8px 10px;
+}
+#progress {
+  color: #233880;
+  font-weight: 600;
+}
+td {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding-bottom: 5px;
+  }
+  nav button {
+    white-space: normal;
+    font-size: 12px;
+    min-height: 40px;
+    padding: 4px;
+  }
+  .editor {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

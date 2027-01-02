@@ -36,11 +36,9 @@ module.exports = ({ app, q, one, A, needCR, byRoll }) => {
         ids,
       );
       if (!row)
-        return res
-          .status(404)
-          .json({
-            error: "Upload changed or missing. Refresh the video list.",
-          });
+        return res.status(404).json({
+          error: "Upload changed or missing. Refresh the video list.",
+        });
       res
         .set({
           "Cache-Control": "private, no-store",

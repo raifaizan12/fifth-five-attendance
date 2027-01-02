@@ -1,11 +1,12 @@
-async function videoPage() {
+async function videoPage(selected) {
   const { students, tasks, sets } = await api("videos");
   if (!tasks.length) {
-    main.innerHTML = "<h2>Video ZIP</h2><p>No saved assignments found.</p>";
+    main.innerHTML =
+      "<h2>Submission downloads</h2><p>No saved assignments found.</p>";
     return;
   }
   main.innerHTML =
-    '<h2>Video ZIP</h2><div class="bar"><label>Assignment<select id="task"><option value="">All assignments</option>' +
+    '<h2>Submission downloads</h2><div class="bar"><label>Assignment<select id="task"><option value="">All assignments</option>' +
     options(
       tasks.map((t) => ({
         ...t,
@@ -14,7 +15,7 @@ async function videoPage() {
           .join(" · "),
       })),
     ) +
-    '</select></label><button class="primary" id="bundle">Download videos + list</button><button id="csv">List only</button></div><p>Includes submitted video files and an Excel-compatible CSV. Original uploads stay in the portal.</p><div id="progress" role="status"></div><div id="preview"></div>';
+    '</select></label><label>Include<select id="scope"><option value="all">All submitted files</option><option value="video">Videos only</option></select></label><button class="primary" id="bundle">Download ZIP + list</button><button id="csv">List only</button></div><p>The ZIP includes an Excel-compatible CSV. Files are sorted by roll number. Keep this tab open until verification finishes. Original uploads stay in the portal.</p><div id="progress" role="status"></div><div id="preview"></div>';
   const safe = (s) =>
     String(s)
       .replace(/[^A-Za-z0-9_-]/g, "_")
@@ -29,6 +30,7 @@ async function videoPage() {
   const progress = $("#progress"),
     btn = $("#bundle"),
     select = $("#task");
+  if (selected) select.value = selected;
   function render() {
     progress.textContent = "";
     const chosen = tasks.filter((t) => !select.value || t.id === +select.value),
@@ -43,9 +45,12 @@ async function videoPage() {
           const ext = f.name.match(
             /\.(mp4|mov|m4v|webm|avi|wmv|mkv|3gp|3g2|flv|mpeg|mpg|mts|m2ts|ts|ogv|vob|asf|mxf|hevc|qt|f4v|divx)$/i,
           )?.[1];
-          if (!ext) return;
+          if (!ext && val("scope") === "video") return;
+          const suffix =
+            ext || f.name.match(/\.([a-zA-Z0-9]{1,12})$/)?.[1] || "";
+
           const name =
-            "Videos/" +
+            (ext ? "Videos/" : "Other/") +
             String(index + 1).padStart(3, "0") +
             "_" +
             safe(u.roll) +
@@ -56,9 +61,8 @@ async function videoPage() {
             "_" +
             (i + 1) +
             "_" +
-            safe(f.name.slice(0, -ext.length - 1)) +
-            "." +
-            ext.toLowerCase();
+            safe(suffix ? f.name.slice(0, -suffix.length - 1) : f.name) +
+            (suffix ? "." + suffix.toLowerCase() : "");
           files.push({ name, size: f.size, id: batch.id, i, roll: u.roll });
           names.push(name);
           seen.add(u.id);
@@ -70,7 +74,7 @@ async function videoPage() {
           t.title,
           t.id,
           names.length
-            ? "Video submitted"
+            ? "Submitted"
             : batch
               ? "Other files only"
               : "No submission",
@@ -85,12 +89,12 @@ async function videoPage() {
     $("#preview").innerHTML =
       stats({
         Students: students.length,
-        "With video": seen.size,
-        Videos: files.length,
+        "With files": seen.size,
+        Files: files.length,
         "Size (MB)": size,
       }) +
       table(
-        ["Roll number", "Student", "Assignment", "Status", "Videos"],
+        ["Roll number", "Student", "Assignment", "Status", "Files"],
         rows.map((r) => [r[0], r[1], r[3] + " #" + r[4], r[5], r[6]].map(esc)),
       );
     const csv =
@@ -103,7 +107,7 @@ async function videoPage() {
           "Assignment",
           "ID",
           "Status",
-          "Videos",
+          "Files",
           "File paths",
           "Submitted UTC",
         ],
@@ -132,31 +136,28 @@ async function videoPage() {
     btn.disabled = !files.length;
     if (!files.length)
       progress.textContent =
-        "No submitted video files found. You can still download the list.";
+        "No matching submitted files. Check the filter or ask students to finish uploading. You can still download the list.";
     on("bundle", async () => {
-      let sink;
-      btn.disabled = select.disabled = true;
+      let sink, root, tmp;
+      btn.disabled = select.disabled = $("#scope").disabled = true;
+      progress.textContent = "Preparing the ZIP…";
       const old = window.onbeforeunload;
       window.onbeforeunload = (e) => {
         e.preventDefault();
         e.returnValue = true;
       };
       try {
-        if (window.showSaveFilePicker) {
-          const handle = await showSaveFilePicker({
-            suggestedName: base + ".zip",
-            types: [
-              {
-                description: "ZIP archive",
-                accept: { "application/zip": [".zip"] },
-              },
-            ],
-          });
-          sink = await handle.createWritable();
-        } else if (bytes > 1024 ** 3)
-          throw Error(
-            "For an archive over 1 GB, use desktop Chrome or Edge to stream it to disk.",
-          );
+        if (bytes > 400 * 1024 ** 2) {
+          if (!navigator.storage?.getDirectory)
+            throw Error(
+              "Large downloads require recent Chrome or Edge. Try one assignment at a time.",
+            );
+          root = await navigator.storage.getDirectory();
+          tmp = "dit-" + crypto.randomUUID() + ".zip";
+          sink = await (
+            await root.getFileHandle(tmp, { create: true })
+          ).createWritable();
+        }
         const writer = new zip.ZipWriter(
           sink || new zip.BlobWriter("application/zip"),
           { level: 0, useWebWorkers: false, zip64: bytes > 3900000000 },
@@ -165,7 +166,7 @@ async function videoPage() {
         let completed = 0;
         for (const [k, f] of files.entries()) {
           if (!Number.isSafeInteger(f.size) || f.size < 1)
-            throw Error("Invalid video size for " + f.roll);
+            throw Error("Invalid file size for " + f.roll);
           let offset = 0;
           const stream = new ReadableStream({
             async pull(controller) {
@@ -190,7 +191,7 @@ async function videoPage() {
                       ?.includes("application/octet-stream")
                   )
                     throw Error(
-                      "Cannot read video for " +
+                      "Cannot read file for " +
                         f.roll +
                         ". Refresh the page and retry.",
                     );
@@ -210,7 +211,7 @@ async function videoPage() {
               offset += buf.length;
               completed += buf.length;
               progress.textContent =
-                "Video " +
+                "File " +
                 (k + 1) +
                 " of " +
                 files.length +
@@ -223,12 +224,45 @@ async function videoPage() {
             },
           });
           await writer.add(f.name, stream, { level: 0 });
-          if (offset !== f.size) throw Error("Incomplete video for " + f.roll);
+          if (offset !== f.size) throw Error("Incomplete file for " + f.roll);
         }
         const result = await writer.close();
-        if (!sink) download(result, base + ".zip");
+        const output = sink
+          ? await (await root.getFileHandle(tmp)).getFile()
+          : result;
+        if (!output?.size || output.size <= bytes)
+          throw Error("No complete archive was produced.");
+        progress.textContent = "Checking archive contents…";
+        const reader = new zip.ZipReader(new zip.BlobReader(output), {
+          useWebWorkers: false,
+        });
+        const entries = await reader.getEntries();
+        if (
+          entries.length !== files.length + 1 ||
+          entries[0].filename !== "Roll-list.csv" ||
+          !entries[0].uncompressedSize
+        )
+          throw Error("Missing list or submissions.");
+        for (const [i, f] of files.entries()) {
+          const entry = entries[i + 1];
+          if (entry.filename !== f.name || entry.uncompressedSize !== f.size)
+            throw Error("Incomplete ZIP entry for " + f.roll);
+          progress.textContent =
+            "Checking file " + (i + 1) + " of " + files.length;
+          await entry.getData(new WritableStream({ write() {} }), {
+            checkSignature: true,
+            useWebWorkers: false,
+          });
+        }
+        await reader.close();
+        download(output, base + ".zip");
+        if (root && tmp) {
+          const name = tmp;
+          tmp = null;
+          setTimeout(() => root.removeEntry(name).catch(() => {}), 3600000);
+        }
         progress.textContent =
-          "ZIP ready · " + files.length + " videos and Roll-list.csv";
+          "ZIP ready · " + files.length + " files and Roll-list.csv";
       } catch (e) {
         if (sink) await sink.abort().catch(() => {});
         progress.textContent =
@@ -237,10 +271,12 @@ async function videoPage() {
             : "Export failed. " + e.message;
       } finally {
         window.onbeforeunload = old;
-        btn.disabled = select.disabled = false;
+        btn.disabled = select.disabled = $("#scope").disabled = false;
+        if (root && tmp) await root.removeEntry(tmp).catch(() => {});
       }
     });
   }
   on("task", render, "onchange");
+  on("scope", render, "onchange");
   render();
 }
