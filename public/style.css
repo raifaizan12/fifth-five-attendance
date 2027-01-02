@@ -1,0 +1,294 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: auto;
+  padding: 0 4% 60px;
+  max-width: 1190px;
+  background: #f5f7fc;
+  font: 15px/1.5 system-ui;
+  color: #18294d;
+}
+header,
+nav,
+.bar,
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  background: white;
+  justify-content: space-between;
+  padding: 24px 4%;
+  text-align: center;
+  color: #263780;
+  font-size: clamp(14px, 2.2vw, 25px);
+  font-weight: 730;
+  flex-wrap: nowrap;
+  border-bottom: 3px solid;
+  border-image: linear-gradient(
+      90deg,
+      #273680 41%,
+      #edac24 41% 59%,
+      #273680 59%
+    )
+    1;
+}
+header img {
+  width: clamp(46px, 9vw, 86px);
+}
+strong,
+small {
+  display: block;
+  font-size: 0.75em;
+  color: #203351;
+}
+small {
+  font-size: 0.7em;
+  color: #526388;
+}
+nav {
+  margin-top: 18px;
+  gap: 5px;
+}
+nav button:last-child {
+  margin-left: auto;
+}
+main,
+.box,
+form {
+  background: white;
+  border: 1px solid #d6deee;
+  border-radius: 12px;
+  padding: clamp(14px, 3vw, 32px);
+}
+form {
+  max-width: 420px;
+  margin: 20px auto;
+}
+form input,
+form button {
+  width: 100%;
+  margin: 5px 0 12px;
+}
+button,
+input,
+select {
+  font: inherit;
+  padding: 9px 13px;
+  border: 1px solid #c8d3e8;
+  border-radius: 7px;
+  max-width: 100%;
+  background: white;
+  color: #223471;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover {
+  background: #edf1fc;
+}
+button.active,
+.primary {
+  background: #273680;
+  color: white;
+  border-color: #273680;
+}
+button.primary:hover {
+  background: #182552;
+}
+button:disabled {
+  opacity: 0.5;
+}
+label {
+  display: grid;
+  gap: 4px;
+  color: #516283;
+  font-size: 14px;
+}
+h2,
+h3 {
+  color: #25377d;
+  margin: 0 0 14px;
+}
+h2 {
+  font-size: 22px;
+}
+p {
+  color: #516283;
+}
+#msg {
+  color: #a23d1d;
+  white-space: pre-wrap;
+}
+#msg:empty {
+  height: 4px;
+  margin: 8px;
+}
+.bar {
+  margin: 14px 0;
+  align-items: end;
+}
+.stats {
+  margin: 18px 0;
+}
+.stats div {
+  padding: 13px;
+  text-align: center;
+  flex: 1;
+  min-width: 90px;
+  border: 1px solid #ccd6ed;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.stats b {
+  display: block;
+  font-size: 22px;
+  color: #273680;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+th,
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #d9e2f2;
+}
+th {
+  background: #273680;
+  color: white;
+}
+tr:nth-child(even) {
+  background: #f4f7fc;
+}
+td input {
+  max-width: 160px;
+}
+input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+  accent-color: #273680;
+}
+td:first-child {
+  white-space: nowrap;
+}
+td select {
+  padding: 6px;
+}
+.ok {
+  color: #087254;
+}
+.risk {
+  color: #a4460b;
+}
+#room {
+  display: grid;
+  gap: 7px;
+  min-width: var(--width);
+}
+.seat {
+  text-align: center;
+  padding: 10px 3px;
+  border: 1px solid #bfcde6;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  break-inside: avoid;
+}
+.seat b {
+  display: block;
+  color: #273680;
+  font-size: 16px;
+}
+.pin {
+  border: 2px solid #e1a422;
+  background: #fff7dc;
+}
+.front {
+  text-align: center;
+  background: #273680;
+  color: white;
+  margin-bottom: 12px;
+  padding: 6px;
+  border-radius: 4px;
+}
+@media (max-width: 640px) {
+  body {
+    padding: 0 2% 25px;
+  }
+  header {
+    padding: 16px 2%;
+    gap: 3px;
+  }
+  nav button,
+  button,
+  input,
+  select {
+    font-size: 14px;
+    padding: 8px;
+  }
+  main {
+    padding: 12px;
+  }
+  .stats {
+    gap: 4px;
+  }
+  .stats div {
+    min-width: 65px;
+    padding: 7px 2px;
+  }
+  th,
+  td {
+    padding: 7px;
+  }
+  nav button:last-child {
+    margin: 0;
+  }
+}
+@media print {
+  nav,
+  button,
+  .bar,
+  #msg,
+  details,
+  form,
+  .screen {
+    display: none !important;
+  }
+  body,
+  main,
+  header {
+    padding: 0;
+    border: 0;
+    background: white;
+  }
+  .scroll {
+    overflow: visible;
+  }
+  #room {
+    min-width: 0;
+  }
+  .seat {
+    font-size: 10px;
+    padding: 4px;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  * {
+    print-color-adjust: exact;
+  }
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+}

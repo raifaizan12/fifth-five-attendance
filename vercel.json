@@ -8,15 +8,9 @@
       "destination": "/api"
     }
   ],
-  "crons": [
-    {
-      "path": "/api/cron/daily",
-      "schedule": "0 3 * * *"
-    }
-  ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "node_modules/pdfkit/js/data/**",
+      "includeFiles": "{node_modules/pdfkit/js/data/**,public/*.png}",
       "maxDuration": 30
     }
   }
